@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Claude Templates Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ---- Vault-specific styles (brand-consistent) ---- */
+.controls {
+  display: grid;
+  grid-template-columns: 2fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 16px;
+}
+.controls .field { display: flex; flex-direction: column; }
+.results-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+}
+.results-count { color: var(--text-muted); font-weight: 600; }
+.btn.secondary {
+  background: transparent; color: var(--text-secondary);
+  border: 1px solid var(--accent); padding: 10px 18px;
+}
+.btn.secondary:hover { background: rgba(255, 255, 255,0.12); box-shadow: 0 0 14px rgba(255, 255, 255,0.35); }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.tcard {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 20px;
+  display: flex; flex-direction: column;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.tcard:hover { box-shadow: 0 0 30px var(--purple-glow); transform: translateY(-2px); }
+.badge {
+  display: inline-block; align-self: flex-start;
+  background: var(--gold-gradient); color: var(--bg-primary);
+  font-weight: 800; font-size: 0.72rem; letter-spacing: .3px;
+  padding: 4px 10px; border-radius: 20px; margin-bottom: 10px;
+}
+.tcard h3 { color: var(--text-primary); font-size: 1.08rem; margin-bottom: 6px; line-height: 1.3; }
+.tcard .desc { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 12px; }
+.tcard .preview {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 12px;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.86rem; margin-bottom: 12px; flex: 1;
+}
+.tcard .full { display: none; }
+.tcard .full.open { display: block; }
+.tcard .preview.hide { display: none; }
+.card-actions { display: flex; gap: 10px; margin-top: auto; }
+.card-actions .btn { flex: 1; padding: 10px 12px; font-size: 0.88rem; }
+.load-more-wrap { text-align: center; margin: 24px 0 8px; }
+.no-results { text-align: center; color: var(--text-muted); padding: 40px 20px; font-size: 1.05rem; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 768px) {
+  .controls { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The Claude Templates Vault</h1>
+  <p class="tagline">500 fill-in-the-bracket Claude templates for every business situation</p>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="controls">
+      <div class="field">
+        <label for="search">Search templates</label>
+        <input type="text" id="search" placeholder="Search by title, description, or text...">
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category">
+          <option value="">All categories</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn secondary" id="clearFilters">Clear filters</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="results-bar">
+    <span class="results-count" id="resultsCount">Showing 0 templates</span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="no-results" id="noResults" style="display:none;">No templates match your search. Try clearing filters.</div>
+
+  <div class="load-more-wrap">
+    <button class="btn" id="loadMore" style="display:none;">Load More</button>
+  </div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+</script>
+
+<script>
+/* =====================================================================
+   THE CLAUDE TEMPLATES VAULT — 500 templates (50 per category)
+   Generated via combinatorial builders that splice real sub-topics,
+   angles and formats into complete, professional fill-in-the-bracket
+   prompts. Each rendered item is unique with a meaningful title + desc.
+   ===================================================================== */
+
+var TEMPLATES = [];
+var _id = 0;
+function add(category, title, description, template) {
+  TEMPLATES.push({ id: ++_id, category: category, title: title, description: description, template: template.trim() });
+}
+
+/* ---------- 1. PRODUCT CREATION (50) ---------- */
+(function(){
+  var C = "Product Creation";
+  var items = [
+    ["Digital Product Idea Generator","Brainstorm digital product ideas tailored to a niche and audience.",
+"Act as a digital product strategist. My niche is [niche] and my audience is [target audience]. Brainstorm [number] digital product ideas I can create and sell, such as [product types: ebook/template/course/toolkit]. For each idea give: a working title, who it's for, the core problem it solves, the price range, and why it would sell."],
+    ["Lead Magnet Builder","Create an irresistible free lead magnet for list building.",
+"Help me design a free lead magnet for [audience] in the [niche] space. The goal is to grow my email list. Suggest [number] lead magnet formats (checklist, template, mini-guide, swipe file), then fully draft the best one. It should solve [specific quick win] in under [time to value] and naturally lead into my paid offer, [paid product]."],
+    ["Mini-Course Outline","Outline a sellable mini-course from start to finish.",
+"Create a complete outline for a mini-course called [course name] that teaches [audience] how to [outcome]. Break it into [number] modules. For each module give the title, 3-5 lessons, the key takeaway, and a small action step. End with a bonus resource idea and a suggested price of [price]."],
+    ["Ebook Chapter Plan","Plan a full ebook structure chapter by chapter.",
+"I'm writing an ebook titled [ebook title] for [audience] about [topic]. Outline [number] chapters. For each chapter give a compelling title, the main promise, 3 key points, and a transition into the next chapter. Suggest an intro hook and a closing call to action toward [next step]."],
+    ["Template Pack Concept","Design a bundle of done-for-you templates.",
+"Help me create a template pack for [audience] called [pack name]. List [number] individual templates I should include for [use case], describe what each template does, and explain how to position the whole pack as a time-saving solution worth [price]."],
+    ["Notion Product Blueprint","Build the structure for a sellable Notion product.",
+"Design a Notion [dashboard/planner/system] for [audience] that helps them [outcome]. List every page, database, and view it should contain, the properties for each database, and how the pieces connect. Add a setup guide outline and a suggested selling price of [price]."],
+    ["Swipe File Outline","Compile a high-value swipe file product.",
+"Create the structure for a swipe file product aimed at [audience] in [niche]. It should contain [number] proven [emails/hooks/scripts/captions] organized by [categories]. Describe each section, what makes the examples valuable, and how to present it as a plug-and-play resource priced at [price]."],
+    ["Workbook Designer","Turn knowledge into an interactive workbook.",
+"Turn my expertise in [topic] into an interactive workbook for [audience]. Outline [number] exercises that take the reader from [starting point] to [desired result]. For each exercise give a prompt, space-for-answer guidance, and a reflection question. Suggest a title and cover concept."],
+    ["Product Naming Session","Generate memorable product names.",
+"Brainstorm [number] memorable names for my [product type] that helps [audience] achieve [outcome]. Mix clever, descriptive, and benefit-driven styles. For each name add a one-line tagline and note the vibe (premium, playful, bold). Then recommend your top 3 and explain why."],
+    ["Product Roadmap","Sequence a suite of products into a journey.",
+"I sell to [audience] in [niche]. Map a product roadmap that takes a customer from a free [lead magnet] to a low-ticket [tripwire] to a core offer [main product] to a premium [high-ticket offer]. For each stage describe the product, price, and the transformation it delivers."]
+  ];
+  var topics = ["productivity for solopreneurs","faith-based goal setting","social media growth","email list building","passive income","wellness habit tracking","budget planning","content repurposing","personal branding","time management","meal planning","journaling for clarity","client onboarding","digital decluttering","mindset and confidence","selling on Beacons","building a Skool community","writing a Substack","launching a first offer","monetizing a hobby"];
+  var forms = [
+    ["Printable Planner Concept","Spec a printable planner product.","Design a printable planner that helps [audience] master [TOPIC]. List the pages it should include, the layout of each page, and the order they appear in. Add a cover concept, a quick-start instruction page, and a suggested price of [price]."],
+    ["Resource Library Plan","Plan a paid resource library.","Outline a paid resource library teaching [audience] about [TOPIC]. Group the resources into [number] collections, name each one, and list 3-4 assets per collection. Describe how members navigate it and why ongoing access is worth a [monthly price] subscription."],
+    ["Checklist Product","Create a sellable checklist.","Write a complete checklist product that walks [audience] through [TOPIC] step by step. Group the steps into clear phases, keep each item action-oriented, and add a pro tip after each phase. Suggest a punchy title and how to bundle it with [related product]."],
+    ["Toolkit Outline","Assemble a multi-asset toolkit.","Design a toolkit that helps [audience] get results with [TOPIC]. List the tools, templates, and guides inside, explain the purpose of each, and arrange them in the order a user would use them. Position it as a complete solution priced at [price]."],
+    ["Audio/Guide Product","Plan a guided audio or PDF guide.","Create the outline for a guided [audio series / PDF guide] on [TOPIC] for [audience]. Break it into [number] sessions, give each a theme and a single takeaway, and describe the calming, clear tone. End with how it leads listeners toward [next offer]."]
+  ];
+  for (var i=0;i<items.length;i++) add(C, items[i][0], items[i][1], items[i][2]);
+  var made = items.length;
+  outer: for (var f=0; f<forms.length; f++) {
+    for (var t=0; t<topics.length && made<50; t++) {
+      var tp = topics[t];
+      add(C,
+        forms[f][0] + ": " + tp.charAt(0).toUpperCase()+tp.slice(1),
+        forms[f][1].replace("[TOPIC]", tp),
+        forms[f][2].replace(/\[TOPIC\]/g, tp));
+      made++;
+      if (made>=50) break outer;
+    }
+  }
+})();
+
+/* ---------- 2. CONTENT CREATION (50) ---------- */
+(function(){
+  var C = "Content Creation";
+  var platforms = ["Instagram","TikTok","LinkedIn","YouTube","Pinterest","Facebook","X (Twitter)","a blog"];
+  var formats = [
+    ["Scroll-Stopping Hooks","Generate hooks that stop the scroll.",
+     "Write [number] scroll-stopping hooks for PLATFORM about [topic] aimed at [audience]. Mix curiosity, bold claims, relatable pain points, and contrarian angles. Keep each under 12 words and make the reader need to know what comes next."],
+    ["Caption Pack","Write engaging captions with a clear CTA.",
+     "Write [number] engaging captions for PLATFORM in the [niche] space. Each should open with a strong first line, tell a micro-story or give one tip about [topic], and end with a CTA to [desired action]. Match a [tone: warm/bold/professional] voice for [audience]."],
+    ["Carousel Outline","Outline a high-value carousel post.",
+     "Outline a value-packed PLATFORM carousel for [audience] on [topic]. Give the title slide, [number] content slides (one idea each), and a final CTA slide pointing to [offer/link]. Add a hook line for the caption and a suggested design note per slide."],
+    ["Short-Form Video Script","Script a short-form video that retains viewers.",
+     "Write a [length]-second PLATFORM video script teaching [audience] about [topic]. Start with a pattern interrupt hook, deliver [number] quick points with on-screen text cues, and close with a CTA to [action]. Keep the language conversational and punchy."],
+    ["Story Sequence","Plan a story sequence that drives action.",
+     "Plan a [number]-frame PLATFORM story sequence for [audience] about [topic]. Map each frame's purpose (hook, value, proof, soft pitch, CTA), the visual, and the text overlay. End by driving viewers to [link/DM keyword]."],
+    ["Content Repurposing Plan","Turn one piece into many.",
+     "I have a [long-form piece: blog/video/podcast] about [topic]. Repurpose it into content for PLATFORM. Pull out [number] standalone ideas and for each give the format, the angle, and a draft caption or script for [audience]."],
+    ["Content Calendar","Build a themed content calendar.",
+     "Create a [number]-day content calendar for PLATFORM in the [niche] space for [audience]. Assign a theme to each post, rotate formats (educational, story, promo, engagement), tie everything to my offer [offer], and note the best posting day for each."]
+  ];
+  var extras = [
+    ["Viral Reel Idea Bank","Brainstorm trend-ready reel concepts.",
+     "Give me [number] reel/short-video concepts for [audience] in [niche] that have viral potential. For each: the hook, the on-trend format, the core message about [topic], and the CTA. Note which ones use trending audio or relatable scenarios."],
+    ["Blog Post Outline","Outline an SEO-friendly blog post.",
+     "Outline an SEO blog post titled [title] targeting the keyword [keyword] for [audience]. Include an intro hook, [number] H2 sections with bullet sub-points, an FAQ block, and a conclusion with a CTA to [offer]. Suggest a meta description."],
+    ["Newsletter Content Idea","Plan a value newsletter edition.",
+     "Plan one edition of my newsletter for [audience] about [topic]. Give a subject line, a personal opening hook, the main value section with [number] takeaways, and a soft CTA to [offer]. Keep the voice [tone]."],
+    ["Engagement Question Pack","Spark comments and saves.",
+     "Write [number] engagement-driving questions and prompts for [audience] in [niche]. Mix opinion polls, fill-in-the-blanks, this-or-that, and reflective questions about [topic]. Each should be easy to answer and encourage sharing."],
+    ["Thread Writer","Write a value thread.",
+     "Write a [number]-post thread for [audience] about [topic]. Open with a bold hook post, deliver one insight per post with concrete detail, and close with a recap and CTA to [action]. Keep each post tight and quotable."]
+  ];
+  var made = 0;
+  outer: for (var f=0; f<formats.length; f++) {
+    for (var p=0; p<platforms.length && made<45; p++) {
+      add(C,
+        formats[f][0] + " for " + platforms[p],
+        formats[f][1] + " (" + platforms[p] + ")",
+        formats[f][2].replace(/PLATFORM/g, platforms[p]));
+      made++;
+      if (made>=45) break outer;
+    }
+  }
+  for (var e=0; e<extras.length; e++) add(C, extras[e][0], extras[e][1], extras[e][2]);
+})();
+
+/* ---------- 3. EMAIL MARKETING (50) ---------- */
+(function(){
+  var C = "Email Marketing";
+  var items = [
+    ["Welcome Email Sequence","Map a 5-email welcome sequence for new subscribers.",
+"Write a 5-email welcome sequence for new subscribers of [brand] who joined to get [lead magnet]. Email 1: deliver + set expectations. Email 2: my story and why I do this. Email 3: best free value on [topic]. Email 4: handle the top objection about [offer]. Email 5: invite to buy [offer]. Give subject lines and bodies in a [tone] voice."],
+    ["Abandoned Cart Email","Recover sales from abandoned carts.",
+"Write an abandoned-cart email for someone who left [product] in their cart at [price]. Remind them of the transformation, address the likely hesitation [objection], add light urgency, and include a clear button CTA. Provide 3 subject line options."],
+    ["Re-engagement Email","Win back cold subscribers.",
+"Write a re-engagement email for subscribers who haven't opened in [time period]. Acknowledge the silence, remind them why they joined, offer one quick win on [topic], and ask if they want to stay. Add a 'click to stay' CTA and 3 subject lines."],
+    ["Sales Email (PAS)","Sell with the Problem-Agitate-Solution framework.",
+"Write a sales email using Problem-Agitate-Solution for [product] priced at [price], aimed at [audience]. Open with the painful problem [problem], agitate the cost of staying stuck, then present [product] as the solution. End with a deadline CTA and give 3 subject lines."],
+    ["Launch Announcement Email","Announce a new offer with excitement.",
+"Write a launch announcement email introducing [product] to my list of [audience]. Build anticipation, explain the core transformation and what's included, share the launch price [price] and any bonus, and drive to the sales page. Provide a subject line and preview text."],
+    ["Cart-Close / Last Chance Email","Drive final-day urgency.",
+"Write a last-chance email for the final hours of my [product] launch. The cart closes at [time/date]. Recap the offer and bonuses, restate the price [price], stack genuine urgency without being sleazy, and give a single clear CTA. Provide 3 urgent subject lines."],
+    ["Testimonial / Proof Email","Use social proof to convert fence-sitters.",
+"Write an email that uses customer results to sell [product]. Feature a story of [customer type] who went from [before] to [after]. Connect their result to the reader's situation and CTA to [offer]. Tell me what testimonial details to insert and give a subject line."],
+    ["Value Nurture Email","Deliver pure value to build trust.",
+"Write a value-only nurture email for [audience] teaching one actionable lesson about [topic]. No hard sell. Open with a relatable hook, give a step-by-step or framework, and end with a soft mention of [offer]. Voice should be [tone]. Add a subject line."],
+    ["Survey / Feedback Email","Get replies and insights from subscribers.",
+"Write an email asking [audience] to share their biggest struggle with [topic]. Make it feel personal and easy to reply to, explain why their answer helps me serve them better, and ask one focused question. Provide a curiosity-driven subject line."],
+    ["Discount / Promo Email","Promote a limited-time discount.",
+"Write a promo email offering [discount]% off [product] for [audience]. Lead with the deal, justify why now, list what they get at the new price [sale price], add a deadline [date], and CTA to buy. Provide 3 subject lines with the offer in them."]
+  ];
+  for (var i=0;i<items.length;i++) add(C, items[i][0], items[i][1], items[i][2]);
+  var emailTopics = ["a digital planner","an online course","a coaching program","a template bundle","a membership","a workshop","an ebook","a challenge","a service package","a flash sale"];
+  var emailForms = [
+    ["Story-Driven Email","Sell through a personal story.","Write a story-driven email that sells ITEM to [audience]. Open with a personal or client story about [moment of struggle], reveal the turning point, and connect it to ITEM as the path forward. End with a CTA and 3 subject lines in a [tone] voice."],
+    ["Objection-Buster Email","Crush a common buying objection.","Write an email for [audience] that directly handles the objection '[objection]' about ITEM. Validate the concern, reframe it, give proof or a guarantee, and CTA to buy at [price]. Provide a subject line that hints at the objection."],
+    ["Countdown Email","Add urgency with a countdown.","Write a countdown email for ITEM with [days/hours] left before [price increase / cart close]. Make the deadline feel real, recap the value, and CTA strongly. Provide 3 urgent subject lines for [audience]."],
+    ["FAQ Email","Answer buyer questions in one email.","Write an email answering the top [number] questions [audience] ask before buying ITEM. Keep answers short and reassuring, weave in benefits, and end each with momentum toward the CTA to purchase at [price]."],
+    ["Bonus-Stack Email","Boost value with a bonus offer.","Write an email announcing a limited bonus for anyone who buys ITEM before [deadline]. Describe the bonus [bonus], explain its standalone value, stack it on the core offer, and CTA. Provide a subject line that leads with the bonus."]
+  ];
+  var made = items.length;
+  outer: for (var f=0; f<emailForms.length; f++) {
+    for (var t=0; t<emailTopics.length && made<50; t++) {
+      add(C,
+        emailForms[f][0] + ": " + emailTopics[t].replace(/^an? /,'').replace(/\b\w/, function(c){return c.toUpperCase();}),
+        emailForms[f][1],
+        emailForms[f][2].replace(/ITEM/g, emailTopics[t]));
+      made++;
+      if (made>=50) break outer;
+    }
+  }
+})();
+
+/* ---------- 4. SALES AND SELLING (50) ---------- */
+(function(){
+  var C = "Sales and Selling";
+  var items = [
+    ["Sales Page Copy","Write a full long-form sales page.",
+"Write long-form sales page copy for [product] priced at [price], aimed at [audience]. Include a headline, subhead, the problem, the solution, who it's for, what's inside (bullets with benefits), bonuses, social proof placeholders, a guarantee, an FAQ, and a strong CTA. Use a [tone] voice."],
+    ["Offer Stack Builder","Package an irresistible offer.",
+"Help me build an irresistible offer for [audience]. Core deliverable is [main thing]. Stack supporting elements (bonuses, fast-action incentive, guarantee) so the value clearly exceeds the price [price]. Present the full stack with a value figure for each item and the final 'all this for' line."],
+    ["Objection Handling Scripts","Prepare answers to common objections.",
+"List the top [number] objections [audience] have before buying [product], and write a confident, empathetic response to each. Cover price, time, 'will it work for me', and trust. Frame each response to move them toward saying yes."],
+    ["Discovery Call Script","Run a high-converting discovery call.",
+"Write a discovery call script to sell [offer] to [audience]. Include rapport opening, questions to uncover their goal [goal] and pain [pain], a transition to presenting the offer, how to state the price [price], and how to handle hesitation and close."],
+    ["DM Sales Script","Sell through direct messages without being pushy.",
+"Write a natural DM conversation flow to sell [offer] to [audience] who replied to [trigger: story/post/ad]. Include the opener, a qualifying question, how to surface their pain [pain], the soft pitch, and the close. Keep it human, not salesy."],
+    ["Pricing Strategy Advisor","Decide how to price an offer.",
+"Act as a pricing strategist. My offer is [offer] for [audience] and delivers [transformation]. Suggest a pricing model (one-time, tiered, payment plan, subscription), recommend a price point and justify it, and propose a price anchor and a fast-action incentive."],
+    ["Upsell / Order Bump","Increase average order value.",
+"Suggest an upsell and an order bump for someone buying [main product] at [price]. The upsell should be [related higher-value thing] and the bump a low-cost add-on. Write the order-bump copy and the upsell pitch, each emphasizing why it makes the main purchase better."],
+    ["Webinar Pitch Section","Pitch your offer at the end of a webinar.",
+"Write the pitch section of a webinar that sells [offer] to [audience]. Transition from teaching to selling, recap the transformation, reveal the offer and price [price], stack bonuses and a deadline, address objections quickly, and close with a clear next step."],
+    ["Guarantee Writer","Craft a risk-reversing guarantee.",
+"Write a strong, believable guarantee for [product] aimed at [audience]. Reverse the risk, be specific about terms, and make it reassuring without sounding desperate. Give me 3 versions ranging from conservative to bold."],
+    ["Follow-Up Sequence","Follow up with prospects who didn't buy.",
+"Write a [number]-message follow-up sequence (email or DM) for [audience] who showed interest in [offer] but didn't buy. Each message should add value or proof, address a likely reason for waiting, and gently re-invite them to purchase at [price]."]
+  ];
+  for (var i=0;i<items.length;i++) add(C, items[i][0], items[i][1], items[i][2]);
+  var offers = ["a 1:1 coaching package","a group program","a digital course","a done-for-you service","a monthly membership","a high-ticket mastermind","a starter template kit","a strategy session","a productized service","a VIP day"];
+  var salesForms = [
+    ["Cold Outreach Message","Open a cold conversation that gets replies.","Write a cold outreach message to sell OFFER to [ideal client]. Personalize the opener around [observation about them], name a problem they likely have [problem], hint at the outcome, and end with a low-pressure question, not a pitch."],
+    ["Value Ladder Pitch","Position an offer within a value ladder.","Explain how to position OFFER within my value ladder for [audience]. What free and low-ticket steps lead into it, how to pitch the jump, and the exact words to use when inviting someone to move up to OFFER at [price]."],
+    ["Proposal Template","Send a proposal that closes the deal.","Write a proposal to sell OFFER to [prospect]. Include their goal, my recommended approach, scope and deliverables, the investment [price], timeline, and the next step to get started. Keep it confident and outcome-focused."],
+    ["Closing Script","Ask for the sale with confidence.","Write a closing script for OFFER aimed at [audience]. Summarize the value, confirm it's the right fit, state the price [price] plainly, present payment options, and ask directly for the yes while handling last-second hesitation."],
+    ["Limited Spots Pitch","Create scarcity around limited availability.","Write a pitch for OFFER that uses genuine scarcity: only [number] spots available. Explain why spots are limited, what someone gets, the price [price], and the deadline. Drive [audience] to claim a spot now."]
+  ];
+  var made = items.length;
+  outer: for (var f=0; f<salesForms.length; f++) {
+    for (var o=0; o<offers.length && made<50; o++) {
+      var nice = offers[o].replace(/^an? /,'').replace(/\b\w/, function(c){return c.toUpperCase();});
+      add(C,
+        salesForms[f][0] + ": " + nice,
+        salesForms[f][1],
+        salesForms[f][2].replace(/OFFER/g, offers[o]));
+      made++;
+      if (made>=50) break outer;
+    }
+  }
+})();
+
+/* ---------- 5. LAUNCH STRATEGY (50) ---------- */
+(function(){
+  var C = "Launch Strategy";
+  var items = [
+    ["Full Launch Plan","Map an end-to-end launch timeline.",
+"Create a complete launch plan for [product] to [audience]. Cover pre-launch (audience warming, waitlist, content), launch week (open cart, daily emails, social), and post-launch (cart close, follow-up, debrief). Give a day-by-day timeline over [number] weeks with the goal of [revenue/sales goal]."],
+    ["Waitlist Campaign","Build a waitlist before you open cart.",
+"Design a waitlist campaign for [product] launching on [date]. Tell me the incentive to join, the copy for the waitlist page, [number] warm-up emails, and the social posts to drive sign-ups from [audience]. Include how to convert the waitlist when cart opens."],
+    ["Pre-Launch Content Plan","Warm your audience before launch.",
+"Plan [number] pieces of pre-launch content for [audience] in the [number] weeks before I sell [product]. Each piece should seed the problem, build belief in my solution, or share proof — without pitching yet. Give the topic, format, and angle for each."],
+    ["Launch Email Calendar","Schedule every launch email.",
+"Build a launch email calendar for [product] with cart open on [open date] and close on [close date]. List every email by day with its purpose (open, value, proof, objection, urgency, last chance) and a subject line. Audience is [audience]."],
+    ["Beta / Founding Member Launch","Launch with a founding cohort.",
+"Help me run a founding-member launch for [product/membership]. Define the founding offer and price [price], the cap [number of spots], the perks they keep, the messaging that rewards early action, and the [number]-day plan to fill the spots from [audience]."],
+    ["Flash Sale Plan","Run a short, high-urgency sale.",
+"Plan a [number]-day flash sale for [product] at [discount]. Give the announcement, the daily emails, the social posts, and the final-hours push. Make urgency genuine and tie everything to a clear deadline [date] for [audience]."],
+    ["Affiliate / JV Launch","Recruit partners to amplify a launch.",
+"Outline an affiliate launch for [product]. Tell me how to recruit [number] partners from [niche], what commission and assets to offer, the promo timeline, and the swipe copy partners can use to promote to their audiences. Goal: [sales goal]."],
+    ["Launch Debrief Template","Review a launch and improve the next one.",
+"Create a launch debrief framework for [product]. Prompt me to capture the numbers (revenue, conversion, list growth), what worked, what flopped, the biggest lesson, and 3 changes to make next launch. Audience was [audience]."],
+    ["Evergreen Funnel Plan","Turn a launch into an always-on funnel.",
+"Design an evergreen funnel to sell [product] year-round to [audience]. Map the traffic source, lead magnet, nurture sequence, sales sequence with a real deadline, and the offer at [price]. Explain how to keep urgency authentic in evergreen."],
+    ["Live Workshop Funnel","Launch via a free live workshop.",
+"Plan a free live workshop funnel that sells [offer] to [audience]. Give the workshop title and promise, the registration page copy, the [number] reminder emails, the teaching outline, and where/how to pitch [offer] at [price] during and after."]
+  ];
+  for (var i=0;i<items.length;i++) add(C, items[i][0], items[i][1], items[i][2]);
+  var products = ["a signature course","a digital planner bundle","a coaching program","a paid community","a template vault","a group challenge","a low-ticket tripwire","a membership","an ebook","a workshop series"];
+  var launchForms = [
+    ["Launch Hook Angles","Generate launch messaging angles.","Give me [number] different messaging angles to launch PRODUCT to [audience]. For each angle name the core promise, the emotion it taps, and a sample headline. Then recommend the strongest angle and why it fits this audience."],
+    ["Countdown Sequence","Build a launch countdown.","Write a [number]-day countdown sequence to launch PRODUCT. For each day give the platform, the message focus, and the CTA, building urgency toward the [open date / close date]. Audience is [audience]."],
+    ["Social Launch Posts","Draft launch-week social posts.","Draft [number] social posts for launch week of PRODUCT. Rotate between teaser, behind-the-scenes, testimonial, value, and direct-pitch posts. Each should drive [audience] toward [link] and reflect a [tone] voice."],
+    ["Early-Bird Strategy","Reward early buyers strategically.","Design an early-bird strategy for PRODUCT. Tell me the early price [early price] vs full price [full price], the deadline, the bonus for acting fast, and the copy that creates urgency for [audience] without discounting the brand."],
+    ["Launch Goal Planner","Reverse-engineer a launch from the revenue goal.","Help me reverse-engineer a launch for PRODUCT. My goal is [revenue goal] at a price of [price]. Calculate the sales needed, the leads required at an assumed conversion rate, and the traffic/list size to make it realistic for [audience]."]
+  ];
+  var made = items.length;
+  outer: for (var f=0; f<launchForms.length; f++) {
+    for (var p=0; p<products.length && made<50; p++) {
+      var nice = products[p].replace(/^an? /,'').replace(/\b\w/, function(c){return c.toUpperCase();});
+      add(C,
+        launchForms[f][0] + ": " + nice,
+        launchForms[f][1],
+        launchForms[f][2].replace(/PRODUCT/g, products[p]));
+      made++;
+      if (made>=50) break outer;
+    }
+  }
+})();
+
+/* ---------- 6. BEACONS STORE (50) ---------- */
+(function(){
+  var C = "Beacons Store";
+  var items = [
+    ["Beacons Bio Writer","Write a magnetic Beacons bio.",
+"Write a short, magnetic bio for my Beacons store. I help [audience] to [outcome] through [what you offer]. Make it clear, personality-filled, and ending with an invitation to explore my links. Give me 3 versions: warm, bold, and minimal."],
+    ["Link-in-Bio Layout","Organize links for maximum clicks.",
+"Help me organize my Beacons / link-in-bio page for [audience]. My main goal is [primary action]. Suggest the order of link blocks, the button labels (benefit-driven, not boring), and which link to feature at the top. I offer [list of offers]."],
+    ["Product Block Description","Sell a product right on your link page.",
+"Write a punchy product block description for my Beacons store selling [product] at [price]. In 2-3 lines, name the outcome, who it's for, and why to grab it now. Add a button label that beats 'Buy now'."],
+    ["Beacons Store Headline","Headline your store to convert.",
+"Write [number] headline options for the top of my Beacons store. I help [audience] achieve [transformation]. Each headline should communicate value fast and make visitors want to scroll. Include a supporting subhead for the best one."],
+    ["Email Capture Block","Grow your list from your link page.",
+"Write the copy for an email-capture block on my Beacons page. The freebie is [lead magnet] for [audience]. Give a benefit headline, one line of supporting text, the button label, and the confirmation message after they sign up."],
+    ["Beacons Tip Jar / Support Copy","Invite support tastefully.",
+"Write tasteful copy for a 'support my work' / tip block on my Beacons store. My content helps [audience] with [topic]. Keep it warm and guilt-free, explain what support enables, and add a friendly button label."],
+    ["Store Section Organizer","Group your offers into clear sections.",
+"I sell [list of products/services] to [audience] on Beacons. Group them into clear store sections with headers, recommend the section order based on my goal [goal], and write a one-line intro for each section."],
+    ["Beacons Announcement Bar","Promote a current offer at the top.",
+"Write [number] short announcement-bar messages for my Beacons store promoting [current offer/promo]. Each must fit one line, create a little urgency, and drive clicks for [audience]. Include emoji-light and emoji-free versions."],
+    ["Featured Offer Spotlight","Spotlight your best-seller.",
+"Write a spotlight block for my best-selling [product] on Beacons, priced at [price]. Lead with the result customers get, add one proof point, and close with a strong button label. Audience is [audience]."],
+    ["Beacons FAQ Block","Pre-answer buyer questions on your store.",
+"Write a short FAQ block for my Beacons store covering the top [number] questions [audience] ask about [product/service]. Keep answers brief, reassuring, and nudging toward purchase. Cover delivery, fit, and refunds."]
+  ];
+  for (var i=0;i<items.length;i++) add(C, items[i][0], items[i][1], items[i][2]);
+  var bproducts = ["a digital download","a coaching call","a freebie opt-in","a template pack","an affiliate link","a course","a paid newsletter","a service booking","a merch item","a membership"];
+  var bForms = [
+    ["Button Label Ideas","Write click-worthy button labels.","Write [number] button label options for BITEM on my Beacons store for [audience]. Each should be benefit-driven and action-oriented, not generic. Note the vibe of each and pick the top 3."],
+    ["Block Description","Describe a store block to drive clicks.","Write a 2-3 line Beacons block description for BITEM aimed at [audience]. Name the outcome, add a hint of urgency or exclusivity, and end with a reason to tap now. It's priced at [price]."],
+    ["Mini Sales Pitch","Sell a store item in a few lines.","Write a mini sales pitch for BITEM on my link-in-bio page. Audience is [audience]. In 3-4 short lines cover the problem, the promise, and the CTA. Keep the scroll-friendly tone of a link page."],
+    ["Cross-Promo Note","Point visitors from one block to another.","Write copy that cross-promotes BITEM to visitors who came for [other thing] on my Beacons store. Bridge the two naturally for [audience] and end with a tap-through CTA."],
+    ["Urgency Tag","Add a short urgency line to a block.","Write [number] short urgency or scarcity tags I can add to BITEM on Beacons (e.g. 'only X left', 'ends [date]'). Keep each under 8 words and credible for [audience]."]
+  ];
+  var made = items.length;
+  outer: for (var f=0; f<bForms.length; f++) {
+    for (var p=0; p<bproducts.length && made<50; p++) {
+      var nice = bproducts[p].replace(/^an? /,'').replace(/\b\w/, function(c){return c.toUpperCase();});
+      add(C,
+        bForms[f][0] + ": " + nice,
+        bForms[f][1],
+        bForms[f][2].replace(/BITEM/g, bproducts[p]));
+      made++;
+      if (made>=50) break outer;
+    }
+  }
+})();
+
+/* ---------- 7. SKOOL COMMUNITY (50) ---------- */
+(function(){
+  var C = "Skool Community";
+  var items = [
+    ["Skool About Page","Write a compelling community About page.",
+"Write the About page for my Skool community [community name] for [audience]. Cover who it's for, the transformation members get, what's inside (classroom, discussions, events), the vibe, and a clear CTA to join at [price/free]. Make it inviting and specific."],
+    ["Welcome Post","Onboard new members warmly.",
+"Write a pinned welcome post for new members of my Skool community for [audience]. Greet them, tell them the 3 first things to do, point to the classroom and community guidelines, and invite them to introduce themselves. Keep it warm and energizing."],
+    ["Community Guidelines","Set clear, friendly community rules.",
+"Write community guidelines for my Skool group for [audience] focused on [topic]. Cover respect, no-spam, how to ask for help, and how we celebrate wins. Keep the tone positive and culture-building, not corporate."],
+    ["Engagement Post Ideas","Spark daily discussion in the community.",
+"Give me [number] engagement post ideas for my Skool community of [audience] in the [niche] space. Mix wins-celebration, questions, hot takes, polls, and challenges around [topic]. For each give the post hook and the prompt."],
+    ["Weekly Challenge","Run a member challenge that drives action.",
+"Design a [number]-day challenge for my Skool community of [audience] around [goal]. Give the challenge name, the daily task, the post I'll share each day, and how members report progress. End with how to celebrate finishers."],
+    ["Classroom Module Outline","Structure a course module inside Skool.",
+"Outline a classroom module for my Skool community teaching [audience] how to [outcome]. Break it into [number] lessons with titles, key points, and an action step each. Suggest a module title and what members unlock after completing it."],
+    ["Member Win Spotlight","Celebrate and amplify member results.",
+"Write a member-win spotlight post template for my Skool community. It should celebrate [member]'s result of [achievement], tie it back to the community's method, and inspire others to take action. Add a CTA for others to share their wins."],
+    ["Re-Engagement Post","Reactivate quiet members.",
+"Write a post to re-engage quiet members of my Skool community for [audience]. Acknowledge that life gets busy, offer one easy re-entry action on [topic], and remind them of the value waiting inside. Keep it kind and motivating."],
+    ["Founding Member Invite","Invite people to a paid community.",
+"Write the invitation to join my paid Skool community [community name] for [audience] at [price]/month. Cover the transformation, what's inside, the founding-member perk, and why now is the time. End with a confident, friendly CTA."],
+    ["Event / Call Promo","Promote a live call inside the community.",
+"Write a post promoting an upcoming live [call/workshop] in my Skool community on [topic] for [audience]. Give the date/time, what members will learn, why they shouldn't miss it, and a reminder to add it to their calendar."]
+  ];
+  for (var i=0;i<items.length;i++) add(C, items[i][0], items[i][1], items[i][2]);
+  var sthemes = ["accountability","celebrating wins","weekly goals","mindset resets","skill-building","Q&A threads","feedback requests","networking intros","resource sharing","monthly themes"];
+  var sForms = [
+    ["Discussion Prompt","Start a thread that gets replies.","Write a Skool discussion prompt centered on STHEME for my community of [audience] in [niche]. Open with a relatable hook, ask one clear question about [topic], and make it easy and inviting to reply."],
+    ["Weekly Ritual Post","Create a repeatable weekly post.","Design a repeatable weekly Skool post around STHEME for [audience]. Give the recurring format, the prompt, and a sentence on why this ritual builds community. Make it copy-paste ready for each week."],
+    ["Engagement Challenge","Run a mini challenge on a theme.","Create a short Skool challenge built around STHEME for my community of [audience]. Give it a name, a simple daily/weekly action about [topic], and the post that kicks it off and the one that wraps it up."],
+    ["Poll Post","Drive quick interaction with a poll.","Write a Skool poll post about STHEME for [audience]. Give the question, [number] answer options, and a follow-up comment prompt to deepen the discussion around [topic]."],
+    ["Spotlight Prompt","Invite members to share around a theme.","Write a Skool post inviting members to share something tied to STHEME. Audience is [audience] in [niche]. Make it feel safe and celebratory, give a clear share-format, and react-and-reply guidance to build momentum."]
+  ];
+  var made = items.length;
+  outer: for (var f=0; f<sForms.length; f++) {
+    for (var t=0; t<sthemes.length && made<50; t++) {
+      add(C,
+        sForms[f][0] + ": " + sthemes[t].charAt(0).toUpperCase()+sthemes[t].slice(1),
+        sForms[f][1].replace("STHEME", sthemes[t]),
+        sForms[f][2].replace(/STHEME/g, sthemes[t]));
+      made++;
+      if (made>=50) break outer;
+    }
+  }
+})();
+
+/* ---------- 8. SUBSTACK (50) ---------- */
+(function(){
+  var C = "Substack";
+  var items = [
+    ["Substack About Page","Write a Substack About page that converts.",
+"Write the About page for my Substack [publication name] for [audience]. Explain what readers get each week, who it's for, my unique angle on [topic], what makes me worth following, and a CTA to subscribe (free and paid at [price]). Keep it authentic."],
+    ["Welcome Email","Welcome new Substack subscribers.",
+"Write the welcome email new subscribers receive when they join my Substack about [topic]. Thank them, set expectations on cadence and value, point to [number] best past posts, and invite them to reply with what they want to read. Voice: [tone]."],
+    ["Essay Outline","Outline a thoughtful Substack essay.",
+"Outline a Substack essay titled [title] for [audience] about [topic]. Give a hooky opening, [number] main sections that build an argument or story, a memorable insight, and a closing reflection with a soft CTA to subscribe or comment."],
+    ["Newsletter Issue Plan","Plan a full newsletter issue.",
+"Plan one issue of my Substack for [audience]. Give the subject line, the opening hook, the main piece on [topic], a short 'one thing worth sharing' section, and a CTA. Keep my voice [tone] and the length [short/medium/long]."],
+    ["Paid Subscription Pitch","Convert free readers to paid.",
+"Write the pitch to convert free Substack readers to paid at [price]/month. Audience is [audience]. Explain what paid subscribers get (extra posts, archive, community), why it's worth it, and make the ask warmly without guilt. Include 3 subject lines."],
+    ["Subject Line Pack","Boost open rates with strong subjects.",
+"Write [number] subject line options for my Substack issue about [topic] for [audience]. Mix curiosity, benefit, story, and bold-statement styles. Keep each under 60 characters and note which work best for open rates."],
+    ["Series Concept","Design a multi-part Substack series.",
+"Design a [number]-part Substack series for [audience] on [theme]. Give the series title, each part's title and angle, and how each builds on the last. Explain how the series grows subscribers and leads toward [offer]."],
+    ["Reader Survey Post","Learn what your readers want.",
+"Write a Substack post asking [audience] what they want more of. Make it feel like a conversation, ask [number] focused questions about [topic], and explain how their input shapes the publication. End with a thank-you and CTA to reply."],
+    ["Cross-Promotion / Recommendation","Grow through Substack recommendations.",
+"Write a post or note recommending complementary Substacks to my readers of [audience], and a short pitch I can send to other writers in [niche] proposing a mutual recommendation. Explain the value to both audiences."],
+    ["Repurpose to Social","Turn a Substack post into social content.",
+"Take my Substack essay about [topic] and repurpose it into social content for [platform]. Pull out [number] standalone ideas — quotes, lists, hot takes — each with a hook and a CTA to read the full post and subscribe."]
+  ];
+  for (var i=0;i<items.length;i++) add(C, items[i][0], items[i][1], items[i][2]);
+  var subAngles = ["a personal story","a contrarian take","a how-to guide","a curated roundup","a behind-the-scenes","a lessons-learned post","a trend analysis","a reader Q&A","a framework breakdown","a year-in-review"];
+  var subForms = [
+    ["Post Concept","Develop a full post idea.","Develop a Substack post built as ANGLE for [audience] about [topic]. Give the working title, the hook, the structure, the key takeaway, and a closing CTA to subscribe. Keep my voice [tone]."],
+    ["Hook + Intro","Write an opening that earns the read.","Write 3 opening hooks and a full intro paragraph for a Substack post that is ANGLE about [topic] for [audience]. Each hook should make the reader unable to stop. Pick the strongest and explain why."],
+    ["Title + Subtitle Pack","Headline a post for clicks and clarity.","Write [number] title-and-subtitle pairs for a Substack post that is ANGLE about [topic] for [audience]. Balance curiosity with clarity, and note which leans clicky vs. which leans evergreen."],
+    ["Outline","Structure the post end to end.","Outline a Substack post that is ANGLE about [topic] for [audience]. Give the hook, [number] sections with sub-points, the central insight, and the close with a CTA. Make the structure easy to skim."],
+    ["Repurpose Pack","Spin the post into other formats.","I'm writing a Substack post that is ANGLE about [topic]. Repurpose it into [number] pieces for [platform] for [audience]. For each give the format, the hook, and a draft, ending with a CTA to read and subscribe."]
+  ];
+  var made = items.length;
+  outer: for (var f=0; f<subForms.length; f++) {
+    for (var a=0; a<subAngles.length && made<50; a++) {
+      var nice = subAngles[a].replace(/^an? /,'').replace(/\b\w/, function(c){return c.toUpperCase();});
+      add(C,
+        subForms[f][0] + ": " + nice,
+        subForms[f][1],
+        subForms[f][2].replace(/ANGLE/g, subAngles[a]));
+      made++;
+      if (made>=50) break outer;
+    }
+  }
+})();
+
+/* ---------- 9. COACHING AND SERVICES (50) ---------- */
+(function(){
+  var C = "Coaching and Services";
+  var items = [
+    ["Coaching Offer Builder","Design a clear coaching offer.",
+"Help me design a coaching offer for [audience] who want [outcome]. Define the format (1:1, group, hybrid), the length, the deliverables, the transformation, and a price [price]. Then write a one-paragraph description I can use anywhere."],
+    ["Client Onboarding Sequence","Onboard new clients smoothly.",
+"Create an onboarding sequence for new [coaching/service] clients. Include the welcome message, the intake questions, what to send before our first session, expectations and boundaries, and how we'll measure success on [goal]. Keep it warm and professional."],
+    ["Discovery Questionnaire","Qualify and understand prospects.",
+"Write a discovery questionnaire for prospects interested in my [service] for [audience]. Ask [number] questions that uncover their goal, current struggle [pain], past attempts, budget readiness, and timeline. Order them to build toward a booked call."],
+    ["Session Framework","Structure a high-impact coaching session.",
+"Give me a framework for running a [length]-minute coaching session for [audience] on [topic]. Include the check-in, setting the session goal, the core coaching, the action commitment, and the close. Add powerful questions I can ask in each phase."],
+    ["Service Package Tiers","Create good-better-best service tiers.",
+"Design three service tiers (good / better / best) for my [service] for [audience]. For each tier define what's included, the ideal client, and a price [price range]. Make the middle tier the obvious best value and write a one-line pitch per tier."],
+    ["Client Results Case Study","Turn a client win into a case study.",
+"Help me write a case study from a client result. The client [client type] came to me with [problem], we did [process], and they achieved [result]. Structure it as before / during / after with a quote placeholder and a CTA to work with me."],
+    ["Proposal / Scope Document","Send a clear scope and proposal.",
+"Write a proposal for a [service] engagement with [client]. Include their objective, my recommended approach, deliverables and milestones, timeline, investment [price], terms, and the next step to begin. Confident and outcome-focused."],
+    ["Boundary / Policy Script","Communicate policies kindly but firmly.",
+"Write scripts for communicating my policies to coaching/service clients: rescheduling, late payments, scope creep, and ending an engagement. Keep each kind, clear, and firm, protecting both the relationship and my boundaries."],
+    ["Testimonial Request","Collect powerful testimonials.",
+"Write a message asking a happy [coaching/service] client for a testimonial. Make it easy by giving [number] guiding questions about their before, the experience, and the after [result]. Keep it appreciative and low-pressure."],
+    ["Group Program Curriculum","Build a group coaching curriculum.",
+"Design the curriculum for a [number]-week group coaching program for [audience] to achieve [outcome]. Give each week a theme, the teaching focus, the action, and the group activity. Include onboarding and a graduation/next-step plan."]
+  ];
+  for (var i=0;i<items.length;i++) add(C, items[i][0], items[i][1], items[i][2]);
+  var services = ["a 1:1 coaching package","a group coaching program","a VIP intensive day","a done-for-you service","a consulting retainer","a strategy audit","a 90-day transformation","a mastermind","an accountability program","a workshop facilitation"];
+  var svcForms = [
+    ["Sales Conversation","Sell the service in a conversation.","Write a consultative sales conversation flow to enroll [audience] into SERVICE. Cover rapport, uncovering their goal [goal] and obstacle [obstacle], presenting SERVICE as the bridge, stating the price [price], and closing with a clear next step."],
+    ["Offer Description","Describe the service so it sells itself.","Write a compelling description of SERVICE for [audience]. Lead with the transformation, clarify what's included and who it's for, handle the 'is this for me' question, and end with a CTA to apply or book at [price]."],
+    ["Application Form","Filter for ideal clients with an application.","Create an application form for SERVICE aimed at [audience]. Ask [number] questions that qualify for fit, readiness, and budget, and that get them to articulate their goal [goal]. End with how they'll hear back."],
+    ["Follow-Up Message","Re-engage a prospect after a call.","Write a follow-up message to a prospect who was interested in SERVICE but hasn't committed. Recap the value, address their likely hesitation [objection], add a gentle deadline or incentive, and re-invite them at [price]."],
+    ["Delivery Plan","Map how you deliver the service.","Map the delivery plan for SERVICE for [audience] aiming at [outcome]. Outline the phases from kickoff to wrap-up, the touchpoints, the deliverables, and how you keep the client accountable and excited throughout."]
+  ];
+  var made = items.length;
+  outer: for (var f=0; f<svcForms.length; f++) {
+    for (var s=0; s<services.length && made<50; s++) {
+      var nice = services[s].replace(/^an? /,'').replace(/\b\w/, function(c){return c.toUpperCase();});
+      add(C,
+        svcForms[f][0] + ": " + nice,
+        svcForms[f][1],
+        svcForms[f][2].replace(/SERVICE/g, services[s]));
+      made++;
+      if (made>=50) break outer;
+    }
+  }
+})();
+
+/* ---------- 10. MINDSET AND PRODUCTIVITY (50) ---------- */
+(function(){
+  var C = "Mindset and Productivity";
+  var items = [
+    ["Morning Routine Designer","Build a routine that sets up your day.",
+"Design a morning routine for [me / my role] that supports [goal] and fits a [time available]-minute window. Include mindset, movement, planning, and one high-leverage task. Explain why each piece matters and how to make it stick."],
+    ["Weekly Planning Ritual","Plan a focused, intentional week.",
+"Guide me through a weekly planning ritual. Ask me to define my top [number] priorities tied to [bigger goal], time-block them, anticipate obstacles, and choose one thing that would make the week a win. Give me the prompts to fill in."],
+    ["Limiting Belief Reframe","Replace a belief that's holding you back.",
+"Help me reframe the limiting belief '[belief]' that's blocking me from [goal]. Question its truth, find evidence against it, and craft 3 empowering replacement beliefs I can repeat. End with one small action that proves the new belief."],
+    ["Goal Breakdown","Turn a big goal into doable steps.",
+"Break my goal '[goal]' down into a clear plan. Define what done looks like, the milestones, the weekly actions, the first step I can take today, and how I'll track progress. Flag the biggest risk and how to handle it."],
+    ["Focus / Deep Work Protocol","Eliminate distraction and do deep work.",
+"Create a deep-work protocol for me to make progress on [project] despite [distraction/challenge]. Include how long to work, how to prep the environment, what to do with intrusive thoughts, and how to reward focus. Make it realistic for my [schedule]."],
+    ["Procrastination Buster","Get unstuck and take action now.",
+"I keep procrastinating on [task]. Diagnose the likely real reason (fear, overwhelm, unclear next step, low energy), then give me a 5-minute starting action and a way to make the task less intimidating. Be direct and encouraging."],
+    ["Energy / Burnout Audit","Protect your energy and avoid burnout.",
+"Run an energy audit with me. Ask what's draining me and what's filling me right now around [area of life]. Then suggest what to cut, delegate, or boundary, and one restorative practice. Help me rebalance toward [desired feeling]."],
+    ["Confidence Pep Talk","Get a mindset boost before something hard.",
+"Give me a grounded, no-fluff pep talk before I [big moment: launch / pitch / hard conversation]. Remind me of what I'm capable of, reframe the fear, and leave me with one mantra and one action. Speak to me like a wise, honest coach."],
+    ["Habit Builder","Install a habit that sticks.",
+"Help me build the habit of [habit] to support [goal]. Use habit-stacking and tiny-start principles: anchor it to [existing routine], make the first version laughably small, and design a cue, action, and reward. Add how to recover from a missed day."],
+    ["End-of-Day Reflection","Close the day with intention.",
+"Guide me through an end-of-day reflection. Prompt me to capture what went well, what I learned, one thing I'm grateful for, what to let go of, and the single most important thing for tomorrow tied to [goal]. Keep it under 5 minutes."]
+  ];
+  for (var i=0;i<items.length;i++) add(C, items[i][0], items[i][1], items[i][2]);
+  var areas = ["business growth","content consistency","work-life balance","financial goals","health and fitness","faith and purpose","creative projects","learning a new skill","launching an offer","showing up online"];
+  var mindForms = [
+    ["Journaling Prompts","Get prompts for clarity and insight.","Give me [number] journaling prompts to gain clarity around AREA. Move from where I am now, to what I really want, to what's in the way, to my next step. Make them reflective and specific, not generic."],
+    ["Affirmation Set","Create affirmations you'll actually believe.","Write [number] believable, present-tense affirmations to support me with AREA. Avoid hype — make them grounded and specific to someone working toward [goal]. Add a one-line note on how to use them daily."],
+    ["Weekly Reset Plan","Reset and refocus on an area of life.","Design a weekly reset focused on AREA for me. Include a review of last week, a release of what's not serving me, the top [number] priorities for next week, and one supportive habit. Give me the fill-in prompts."],
+    ["Mindset Reframe","Shift your thinking around a struggle.","Help me reframe my thinking about AREA where I feel [stuck feeling]. Identify the unhelpful story I'm telling, challenge it, and offer a more empowering, realistic perspective plus one action that supports the new mindset."],
+    ["Accountability Check-In","Run a self-accountability check-in.","Create a self-accountability check-in for AREA. Prompt me to score my week 1-10, name my biggest win and my biggest excuse, recommit to [goal], and choose the one non-negotiable action for the coming week."]
+  ];
+  var made = items.length;
+  outer: for (var f=0; f<mindForms.length; f++) {
+    for (var a=0; a<areas.length && made<50; a++) {
+      add(C,
+        mindForms[f][0] + ": " + areas[a].charAt(0).toUpperCase()+areas[a].slice(1),
+        mindForms[f][1].replace("AREA", areas[a]),
+        mindForms[f][2].replace(/AREA/g, areas[a]));
+      made++;
+      if (made>=50) break outer;
+    }
+  }
+})();
+
+/* =====================================================================
+   RENDER + SEARCH / FILTER / PAGINATION
+   ===================================================================== */
+(function(){
+  var PAGE_SIZE = 24;
+  var searchEl = document.getElementById('search');
+  var categoryEl = document.getElementById('category');
+  var clearEl = document.getElementById('clearFilters');
+  var gridEl = document.getElementById('grid');
+  var countEl = document.getElementById('resultsCount');
+  var loadMoreEl = document.getElementById('loadMore');
+  var noResultsEl = document.getElementById('noResults');
+
+  var shown = PAGE_SIZE;
+  var filtered = TEMPLATES.slice();
+
+  // Populate category dropdown
+  var cats = [];
+  TEMPLATES.forEach(function(t){ if (cats.indexOf(t.category) === -1) cats.push(t.category); });
+  cats.forEach(function(c){
+    var o = document.createElement('option');
+    o.value = c; o.textContent = c + ' (' + TEMPLATES.filter(function(t){return t.category===c;}).length + ')';
+    categoryEl.appendChild(o);
+  });
+
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function applyFilters(){
+    var q = searchEl.value.trim().toLowerCase();
+    var cat = categoryEl.value;
+    filtered = TEMPLATES.filter(function(t){
+      if (cat && t.category !== cat) return false;
+      if (!q) return true;
+      return (t.title + ' ' + t.description + ' ' + t.template).toLowerCase().indexOf(q) !== -1;
+    });
+    shown = PAGE_SIZE;
+    render();
+  }
+
+  function render(){
+    var slice = filtered.slice(0, shown);
+    gridEl.innerHTML = '';
+    slice.forEach(function(t){
+      var preview = t.template.length > 100 ? t.template.slice(0,100).trim() + '…' : t.template;
+      var fullId = 'tpl-' + t.id;
+      var card = document.createElement('div');
+      card.className = 'tcard';
+      card.innerHTML =
+        '<span class="badge">' + esc(t.category) + '</span>' +
+        '<h3>' + esc(t.title) + '</h3>' +
+        '<p class="desc">' + esc(t.description) + '</p>' +
+        '<div class="preview" data-preview>' + esc(preview) + '</div>' +
+        '<div class="full" id="' + fullId + '">' + esc(t.template) + '</div>' +
+        '<div class="card-actions">' +
+          '<button class="btn secondary" data-expand>Expand</button>' +
+          '<button class="btn" data-copy-target="' + fullId + '">Copy</button>' +
+        '</div>';
+      gridEl.appendChild(card);
+    });
+
+    countEl.textContent = 'Showing ' + slice.length + ' of ' + filtered.length + ' templates';
+    noResultsEl.style.display = filtered.length === 0 ? 'block' : 'none';
+    loadMoreEl.style.display = shown < filtered.length ? 'inline-block' : 'none';
+  }
+
+  // Expand / collapse (delegated)
+  gridEl.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-expand]');
+    if (!btn) return;
+    var card = btn.closest('.tcard');
+    var full = card.querySelector('.full');
+    var prev = card.querySelector('[data-preview]');
+    var open = full.classList.toggle('open');
+    prev.classList.toggle('hide', open);
+    btn.textContent = open ? 'Collapse' : 'Expand';
+  });
+
+  searchEl.addEventListener('input', applyFilters);
+  categoryEl.addEventListener('change', applyFilters);
+  clearEl.addEventListener('click', function(){
+    searchEl.value = ''; categoryEl.value = ''; applyFilters();
+  });
+  loadMoreEl.addEventListener('click', function(){
+    shown += PAGE_SIZE; render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

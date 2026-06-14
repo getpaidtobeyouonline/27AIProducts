@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Launch Email Writer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+/* ---- Product-specific (uses brand tokens only) ---- */
+.input-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.field { margin-bottom: 4px; }
+.full { grid-column: 1 / -1; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.subject-line {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: 8px;
+  padding: 14px 16px; margin: 10px 0;
+}
+.subject-line .sl-text { flex: 1; font-weight: 600; }
+.subject-line .btn { padding: 8px 14px; font-size: 0.82rem; white-space: nowrap; }
+.sl-label { font-size: 0.72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 4px; }
+.hidden { display: none; }
+.history-item {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: 8px;
+  padding: 14px 16px; margin: 10px 0;
+}
+.history-item .hi-meta { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
+.history-item .hi-subject { font-weight: 800; color: var(--text-secondary); margin-bottom: 6px; }
+.history-item .hi-body { white-space: pre-wrap; font-size: 0.88rem; max-height: 140px; overflow: hidden; position: relative; }
+.history-item .hi-actions { margin-top: 10px; display: flex; gap: 10px; }
+.section-header { font-size: 1.5rem; margin: 8px 0 4px; }
+@media (max-width: 768px) { .input-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The Launch Email Writer</h1>
+  <p class="tagline">Write a complete launch email in 60 seconds — ready to send.</p>
+</div>
+
+<div class="container">
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <h2 class="section-header">Tell me about your launch</h2>
+    <div class="input-grid">
+      <div class="field">
+        <label for="productName">Product Name</label>
+        <input type="text" id="productName" placeholder="e.g. The Confident Creator Course" />
+      </div>
+      <div class="field">
+        <label for="price">Price</label>
+        <input type="text" id="price" placeholder="e.g. $97" />
+      </div>
+      <div class="field">
+        <label for="deadline">Deadline</label>
+        <input type="text" id="deadline" placeholder="e.g. Friday at midnight" />
+      </div>
+      <div class="field">
+        <label for="benefit">One Key Benefit</label>
+        <input type="text" id="benefit" placeholder="e.g. land your first paying client" />
+      </div>
+      <div class="field full">
+        <label for="emailType">Email Type</label>
+        <select id="emailType">
+          <option value="launch">Launch Day — Doors Are Open</option>
+          <option value="mid">Mid-Launch — Momentum and Social Proof</option>
+          <option value="last">Last Chance — Price Going Up</option>
+          <option value="flash">Flash Sale — Impulsive Limited Time</option>
+          <option value="post">Post-Launch — It Is Over</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="writeBtn">Write My Email</button>
+    </div>
+  </div>
+
+  <!-- OUTPUT CARD -->
+  <div class="card hidden" id="outputCard">
+    <h2 class="section-header">Your subject lines</h2>
+    <p class="muted" style="margin-bottom:8px;">Pick the one that makes you want to open it.</p>
+    <div id="subjectLines"></div>
+
+    <h2 class="section-header" style="margin-top:24px;">Your email body</h2>
+    <div class="prompt-box" id="emailBody"></div>
+    <div class="btn-row">
+      <button class="btn" data-copy-target="emailBody">Copy Email Body</button>
+      <button class="btn" id="newVersionBtn">Generate New Version</button>
+      <button class="btn" id="saveBtn">Save This Email</button>
+    </div>
+  </div>
+
+  <!-- HISTORY CARD -->
+  <div class="card hidden" id="historyCard">
+    <h2 class="section-header">Saved emails</h2>
+    <p class="muted" style="margin-bottom:8px;">Your last 5 saved drafts. Stored on this device.</p>
+    <div id="historyList"></div>
+  </div>
+
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ============================================================
+   LAUNCH EMAIL GENERATOR — Maria Wendt style
+   warm, casual, hype, short lines, lots of white space
+   ============================================================ */
+
+var STORE_KEY = 'lew_history_v1';
+
+function rand(arr, seed) {
+  if (typeof seed === 'number') return arr[seed % arr.length];
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+function getInputs() {
+  var name = document.getElementById('productName').value.trim() || 'my new thing';
+  var price = document.getElementById('price').value.trim() || '$97';
+  var deadline = document.getElementById('deadline').value.trim() || 'midnight tonight';
+  var benefit = document.getElementById('benefit').value.trim() || 'finally get the result you want';
+  var type = document.getElementById('emailType').value;
+  return { name: name, price: price, deadline: deadline, benefit: benefit, type: type };
+}
+
+/* ---- SUBJECT LINE BANKS (lowercase-friendly, punchy) ---- */
+function subjectLines(d) {
+  var banks = {
+    launch: [
+      "it's open!! " + d.name + " is officially here 🎉",
+      "okay it's real — doors are OPEN",
+      "you asked for this... so i made it ☺️",
+      "this is the one. (" + d.name + " is live)",
+      "drop everything — " + d.name + " just opened"
+    ],
+    mid: [
+      "people are already inside " + d.name + " 👀",
+      "the messages i'm getting rn... wow",
+      "they're already getting results (proof inside)",
+      "so this is happening 😭 (real talk)",
+      "still thinking about it? read this first"
+    ],
+    last: [
+      "this closes " + d.deadline + " ⏰",
+      "last call — price goes up after this",
+      "don't make me say i told you so",
+      "okay this is your final reminder 🥹",
+      "after " + d.deadline + " the price jumps"
+    ],
+    flash: [
+      "24 hours only ⚡ " + d.name,
+      "blink and you'll miss this one",
+      "flash sale: " + d.price + " (today only)",
+      "this deal disappears " + d.deadline,
+      "quick — this is gone tomorrow"
+    ],
+    post: [
+      "it's closed 💌 (but read this)",
+      "well... that's a wrap on " + d.name,
+      "doors are shut. here's what's next.",
+      "missed it? don't panic — read this",
+      "thank you 🥹 (+ a little heads up)"
+    ]
+  };
+  var bank = banks[d.type] || banks.launch;
+  // pick 3 distinct
+  var idx = [];
+  while (idx.length < 3 && idx.length < bank.length) {
+    var i = Math.floor(Math.random() * bank.length);
+    if (idx.indexOf(i) === -1) idx.push(i);
+  }
+  return idx.map(function(i){ return bank[i]; });
+}
+
+/* ---- EMAIL BODY TEMPLATES per type ---- */
+function emailBody(d) {
+  var greet = rand(["hey friend,", "okay friend,", "hey you,", "alright friend,"]);
+  var bullets =
+    "here's what's waiting for you inside:\n" +
+    "✓ everything you need to " + d.benefit + "\n" +
+    "✓ the exact steps (no fluff, no guessing)\n" +
+    "✓ my shortcuts so you skip the hard part\n" +
+    "✓ support so you never feel stuck";
+
+  if (d.type === 'launch') {
+    return greet + "\n\n" +
+      "it's here.\n\n" +
+      d.name + " is officially OPEN.\n\n" +
+      "i've been so excited to share this with you.\n\n" +
+      "because here's the thing —\n\n" +
+      "you were made to " + d.benefit + ".\n\n" +
+      "and this is exactly how you do it.\n\n" +
+      bullets + "\n\n" +
+      "all of it for just " + d.price + ".\n\n" +
+      "doors close " + d.deadline + ".\n\n" +
+      "don't overthink this one, okay?\n\n" +
+      "your future self is already so proud of you.\n\n" +
+      "grab your spot here 👇\n" +
+      "[link]\n\n" +
+      "cheering you on,\n" +
+      "[your name]";
+  }
+
+  if (d.type === 'mid') {
+    var proof = rand([
+      "\"i'm only on day 2 and i already get it 😭\"",
+      "\"why did i wait so long to do this??\"",
+      "\"this is exactly what i needed.\""
+    ]);
+    return greet + "\n\n" +
+      "so... the messages are rolling in.\n\n" +
+      "people are already inside " + d.name + ".\n\n" +
+      "and they're already moving.\n\n" +
+      "one of them literally said:\n\n" +
+      proof + "\n\n" +
+      "(i screamed.)\n\n" +
+      "here's why it's working —\n\n" +
+      bullets + "\n\n" +
+      "you can be next.\n\n" +
+      "it's still just " + d.price + ".\n\n" +
+      "but the doors close " + d.deadline + ".\n\n" +
+      "so if you've been on the fence...\n\n" +
+      "this is your nudge. ☺️\n\n" +
+      "come join us 👇\n" +
+      "[link]\n\n" +
+      "rooting for you,\n" +
+      "[your name]";
+  }
+
+  if (d.type === 'last') {
+    return greet + "\n\n" +
+      "okay, quick one.\n\n" +
+      d.name + " closes " + d.deadline + ".\n\n" +
+      "after that?\n\n" +
+      "the price goes up.\n\n" +
+      "so this is your last chance to grab it for " + d.price + ".\n\n" +
+      "i'm not gonna do a long email today.\n\n" +
+      "you already know if this is for you.\n\n" +
+      "you want to " + d.benefit + ".\n\n" +
+      "this is the way.\n\n" +
+      "don't let " + d.deadline + " pass you by.\n\n" +
+      "grab it now 👇\n" +
+      "[link]\n\n" +
+      "last call,\n" +
+      "[your name]";
+  }
+
+  if (d.type === 'flash') {
+    return greet + "\n\n" +
+      "blink and you'll miss this.\n\n" +
+      "for the next little while only —\n\n" +
+      d.name + " is just " + d.price + ".\n\n" +
+      "no long sales pitch today.\n\n" +
+      "just a deal that's too good to scroll past.\n\n" +
+      bullets + "\n\n" +
+      "but here's the catch —\n\n" +
+      "this disappears " + d.deadline + ".\n\n" +
+      "like, gone gone.\n\n" +
+      "so if you've wanted to " + d.benefit + "...\n\n" +
+      "now's the moment. ⚡\n\n" +
+      "grab it before it's gone 👇\n" +
+      "[link]\n\n" +
+      "go go go,\n" +
+      "[your name]";
+  }
+
+  if (d.type === 'post') {
+    return greet + "\n\n" +
+      "well... that's a wrap.\n\n" +
+      d.name + " is officially closed. 💌\n\n" +
+      "and honestly? i'm so full of gratitude.\n\n" +
+      "to everyone who joined —\n\n" +
+      "thank you. for trusting yourself.\n\n" +
+      "i can't wait to watch you " + d.benefit + ".\n\n" +
+      "now... if you missed it —\n\n" +
+      "i see you. 🥹\n\n" +
+      "don't beat yourself up.\n\n" +
+      "but i won't lie —\n\n" +
+      "this was a special one.\n\n" +
+      "stay close, okay?\n\n" +
+      "because when it opens again,\n\n" +
+      "you'll want to be first in line.\n\n" +
+      "want on the early list? 👇\n" +
+      "[link]\n\n" +
+      "with so much love,\n" +
+      "[your name]";
+  }
+
+  return "";
+}
+
+/* ---- RENDER ---- */
+var current = null;
+
+function renderEmail() {
+  var d = getInputs();
+  var subs = subjectLines(d);
+  var body = emailBody(d);
+  current = { type: d.type, subjects: subs, body: body, savedAt: Date.now() };
+
+  var slWrap = document.getElementById('subjectLines');
+  slWrap.innerHTML = '';
+  subs.forEach(function(s, i){
+    var id = 'sub_' + i;
+    var div = document.createElement('div');
+    div.className = 'subject-line';
+    var txt = document.createElement('div');
+    txt.className = 'sl-text';
+    txt.innerHTML = '<span class="sl-label">Option ' + (i+1) + '</span><span id="' + id + '">' + escapeHtml(s) + '</span>';
+    var btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.setAttribute('data-copy-target', id);
+    btn.textContent = 'Copy';
+    div.appendChild(txt);
+    div.appendChild(btn);
+    slWrap.appendChild(div);
+  });
+
+  document.getElementById('emailBody').textContent = body;
+  document.getElementById('outputCard').classList.remove('hidden');
+  document.getElementById('outputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* ---- HISTORY (localStorage, last 5) ---- */
+function loadHistory(){
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+  catch(e){ return []; }
+}
+function saveHistory(list){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(list)); } catch(e){}
+}
+var TYPE_LABELS = {
+  launch: 'Launch Day', mid: 'Mid-Launch', last: 'Last Chance',
+  flash: 'Flash Sale', post: 'Post-Launch'
+};
+function saveCurrent(){
+  if (!current) return;
+  var list = loadHistory();
+  list.unshift({
+    type: current.type,
+    subject: current.subjects[0],
+    body: current.body,
+    savedAt: Date.now()
+  });
+  list = list.slice(0, 5);
+  saveHistory(list);
+  renderHistory();
+}
+function renderHistory(){
+  var list = loadHistory();
+  var card = document.getElementById('historyCard');
+  var wrap = document.getElementById('historyList');
+  if (!list.length){ card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  wrap.innerHTML = '';
+  list.forEach(function(item, i){
+    var bodyId = 'histBody_' + i;
+    var div = document.createElement('div');
+    div.className = 'history-item';
+    var dt = new Date(item.savedAt);
+    var when = dt.toLocaleDateString() + ' ' + dt.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    div.innerHTML =
+      '<div class="hi-meta">' + (TYPE_LABELS[item.type] || item.type) + ' · ' + when + '</div>' +
+      '<div class="hi-subject">' + escapeHtml(item.subject) + '</div>' +
+      '<div class="hi-body" id="' + bodyId + '">' + escapeHtml(item.body) + '</div>' +
+      '<div class="hi-actions">' +
+        '<button class="btn" data-copy-target="' + bodyId + '">Copy Email</button>' +
+      '</div>';
+    wrap.appendChild(div);
+  });
+}
+
+/* ---- EVENTS ---- */
+document.getElementById('writeBtn').addEventListener('click', renderEmail);
+document.getElementById('newVersionBtn').addEventListener('click', renderEmail);
+document.getElementById('saveBtn').addEventListener('click', function(){
+  saveCurrent();
+  var b = this;
+  var orig = b.dataset.origText || b.textContent;
+  b.dataset.origText = orig;
+  b.textContent = '✓ Saved';
+  b.classList.add('copied');
+  setTimeout(function(){ b.textContent = orig; b.classList.remove('copied'); }, 2000);
+});
+
+renderHistory();
+</script>
+</body>
+</html>

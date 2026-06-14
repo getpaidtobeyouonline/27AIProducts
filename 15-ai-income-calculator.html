@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Income Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ---- Product-specific styles (on-brand) ---- */
+.slider-row { margin-bottom: 22px; }
+.slider-row .slider-label {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 8px;
+}
+.slider-row .slider-label span:first-child { color: var(--text-muted); font-weight: 600; }
+.slider-row .slider-val {
+  font-family: 'Playfair Display', serif; font-weight: 700;
+  color: var(--accent-light); font-size: 1.3rem;
+}
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 8px; padding: 0;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border); border-radius: 6px;
+  cursor: pointer;
+}
+input[type="range"]:focus { box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--gold-gradient); border: 2px solid var(--bg-primary);
+  box-shadow: 0 0 10px rgba(255, 255, 255,0.6); cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent); border: 2px solid var(--bg-primary);
+  box-shadow: 0 0 10px rgba(255, 255, 255,0.6); cursor: pointer;
+}
+.results-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+}
+.result-tile {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 10px; padding: 20px 16px; text-align: center;
+}
+.result-tile .label { color: var(--text-muted); font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
+.result-tile .value {
+  font-family: 'Playfair Display', serif; font-weight: 900;
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  font-size: clamp(1.6rem, 4vw, 2.4rem); line-height: 1.1;
+}
+.mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.mini-tile {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; text-align: center;
+}
+.mini-tile .big {
+  font-family: 'Playfair Display', serif; font-weight: 700;
+  color: var(--accent-light); font-size: 1.5rem;
+}
+.mini-tile .sub { color: var(--text-muted); font-size: 0.85rem; margin-top: 4px; }
+.assumption { color: var(--text-muted); font-size: 0.85rem; margin-top: 10px; font-style: italic; }
+.goal-sentence {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: 8px;
+  padding: 16px; margin-top: 12px; color: var(--text-primary); font-size: 1rem;
+}
+.goal-sentence b { color: var(--accent-light); }
+.chart-wrap { position: relative; height: 340px; }
+@media (max-width: 600px) {
+  .results-grid { grid-template-columns: 1fr; }
+  .mini-grid { grid-template-columns: 1fr; }
+  .chart-wrap { height: 280px; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The AI Income Calculator</h1>
+  <p class="tagline">See exactly what you could earn with digital products — move the sliders and watch the numbers grow</p>
+</div>
+
+<div class="container">
+
+  <!-- Sliders -->
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:18px;">Set Your Numbers</h2>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Product Price</span>
+        <span class="slider-val" id="priceVal">$27</span>
+      </div>
+      <input type="range" id="price" min="7" max="197" step="1" value="27">
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-label">
+        <span>Audience Size</span>
+        <span class="slider-val" id="audienceVal">1,000</span>
+      </div>
+      <input type="range" id="audience" min="100" max="10000" step="100" value="1000">
+    </div>
+
+    <div class="slider-row" style="margin-bottom:0;">
+      <div class="slider-label">
+        <span>Conversion Rate</span>
+        <span class="slider-val" id="convVal">2%</span>
+      </div>
+      <input type="range" id="conv" min="0.5" max="5" step="0.1" value="2">
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:18px;">Your Income Projection</h2>
+    <div class="results-grid">
+      <div class="result-tile">
+        <div class="label">Monthly Income</div>
+        <div class="value" id="monthly">$540</div>
+      </div>
+      <div class="result-tile">
+        <div class="label">Quarterly Income</div>
+        <div class="value" id="quarterly">$1,620</div>
+      </div>
+      <div class="result-tile">
+        <div class="label">Annual Income</div>
+        <div class="value" id="annual">$6,480</div>
+      </div>
+    </div>
+    <p class="assumption">Assumptions: Monthly = price × audience × conversion rate. Quarterly = monthly × 3. Annual = monthly × 12. These figures assume your audience size and conversion rate stay steady each month.</p>
+  </div>
+
+  <!-- Milestones -->
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:6px;">Milestones — Sales Needed</h2>
+    <p class="muted" style="margin-bottom:16px;">How many sales you need each month to hit these income targets at your current price.</p>
+    <div class="mini-grid">
+      <div class="mini-tile">
+        <div class="big" id="ms1k">38</div>
+        <div class="sub">sales/mo for $1K month</div>
+      </div>
+      <div class="mini-tile">
+        <div class="big" id="ms5k">186</div>
+        <div class="sub">sales/mo for $5K month</div>
+      </div>
+      <div class="mini-tile">
+        <div class="big" id="ms10k">371</div>
+        <div class="sub">sales/mo for $10K month</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product count comparison -->
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:6px;">Income With More Products</h2>
+    <p class="muted" style="margin-bottom:16px;">Your current monthly income multiplied across a growing catalogue (same settings per product).</p>
+    <div class="mini-grid">
+      <div class="mini-tile">
+        <div class="big" id="prod1">$540</div>
+        <div class="sub">with 1 product / month</div>
+      </div>
+      <div class="mini-tile">
+        <div class="big" id="prod5">$2,700</div>
+        <div class="sub">with 5 products / month</div>
+      </div>
+      <div class="mini-tile">
+        <div class="big" id="prod10">$5,400</div>
+        <div class="sub">with 10 products / month</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Time to goal -->
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:14px;">Time-to-Goal Calculator</h2>
+    <label for="goal">My income goal is $[amount] per month</label>
+    <input type="number" id="goal" min="0" step="100" value="5000" placeholder="e.g. 5000">
+    <div class="goal-sentence" id="goalSentence"></div>
+  </div>
+
+  <!-- Chart -->
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:6px;">12-Month Growth Projection</h2>
+    <p class="muted" style="margin-bottom:16px;">Monthly income if your audience grows 10% every month (price &amp; conversion held steady).</p>
+    <div class="chart-wrap">
+      <canvas id="growthChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Share -->
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:14px;">Share My Projection</h2>
+    <button class="btn" id="shareBtn">Share My Projection</button>
+    <div class="prompt-box" id="shareBox" style="margin-top:16px; display:none;"></div>
+    <button class="btn" id="copyShareBtn" data-copy-target="shareBox" style="margin-top:12px; display:none;">Copy Summary</button>
+  </div>
+
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---- Calculator logic ---- */
+var priceEl = document.getElementById('price');
+var audienceEl = document.getElementById('audience');
+var convEl = document.getElementById('conv');
+var goalEl = document.getElementById('goal');
+
+function fmtMoney(n) {
+  return '$' + Math.round(n).toLocaleString('en-US');
+}
+function fmtNum(n) {
+  return Math.round(n).toLocaleString('en-US');
+}
+
+var chart;
+function initChart() {
+  var ctx = document.getElementById('growthChart').getContext('2d');
+  Chart.defaults.color = '#A89BC2';
+  Chart.defaults.font.family = "'Nunito', sans-serif";
+  chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: [],
+      datasets: [{
+        label: 'Monthly Income',
+        data: [],
+        backgroundColor: 'rgba(255, 255, 255,0.85)',
+        hoverBackgroundColor: '#EDE9F5',
+        borderColor: '#FFFFFF',
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#A89BC2' } },
+        tooltip: {
+          backgroundColor: '#2D1B4E',
+          titleColor: '#EDE9F5',
+          bodyColor: '#FFFFFF',
+          borderColor: '#5B3F8C',
+          borderWidth: 1,
+          callbacks: {
+            label: function(c){ return fmtMoney(c.parsed.y); }
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#A89BC2' },
+          grid: { color: 'rgba(91,63,140,0.25)' }
+        },
+        y: {
+          ticks: {
+            color: '#A89BC2',
+            callback: function(v){ return '$' + v.toLocaleString('en-US'); }
+          },
+          grid: { color: 'rgba(91,63,140,0.25)' }
+        }
+      }
+    }
+  });
+}
+
+function recalc() {
+  var price = parseFloat(priceEl.value);
+  var audience = parseFloat(audienceEl.value);
+  var convPct = parseFloat(convEl.value);
+  var conv = convPct / 100;
+
+  // Slider readouts
+  document.getElementById('priceVal').textContent = '$' + price;
+  document.getElementById('audienceVal').textContent = fmtNum(audience);
+  document.getElementById('convVal').textContent = convPct + '%';
+
+  var monthly = price * audience * conv;
+
+  // Results
+  document.getElementById('monthly').textContent = fmtMoney(monthly);
+  document.getElementById('quarterly').textContent = fmtMoney(monthly * 3);
+  document.getElementById('annual').textContent = fmtMoney(monthly * 12);
+
+  // Milestones (sales needed = target / price, rounded up)
+  document.getElementById('ms1k').textContent = fmtNum(Math.ceil(1000 / price));
+  document.getElementById('ms5k').textContent = fmtNum(Math.ceil(5000 / price));
+  document.getElementById('ms10k').textContent = fmtNum(Math.ceil(10000 / price));
+
+  // Product count comparison
+  document.getElementById('prod1').textContent = fmtMoney(monthly * 1);
+  document.getElementById('prod5').textContent = fmtMoney(monthly * 5);
+  document.getElementById('prod10').textContent = fmtMoney(monthly * 10);
+
+  // Time to goal
+  var goal = parseFloat(goalEl.value);
+  var sentenceEl = document.getElementById('goalSentence');
+  if (!isFinite(goal) || goal <= 0) {
+    sentenceEl.innerHTML = 'Enter an income goal above to see what it takes to get there.';
+  } else {
+    var salesPerMonth = Math.ceil(goal / price);
+    var salesPerDay = (salesPerMonth / 30);
+    var salesPerDayStr = salesPerDay < 1 ? salesPerDay.toFixed(2) : fmtNum(Math.ceil(salesPerDay));
+    sentenceEl.innerHTML =
+      'At your current settings you need <b>' + fmtNum(salesPerMonth) + '</b> sales per month — ' +
+      'that is <b>' + salesPerDayStr + '</b> sales per day from an audience of <b>' + fmtNum(audience) +
+      '</b> people at <b>' + convPct + '%</b> conversion.';
+  }
+
+  // Chart: 12 months, audience grows 10%/month
+  var labels = [], data = [];
+  var aud = audience;
+  for (var m = 1; m <= 12; m++) {
+    labels.push('Month ' + m);
+    data.push(Math.round(price * aud * conv));
+    aud = aud * 1.10;
+  }
+  if (chart) {
+    chart.data.labels = labels;
+    chart.data.datasets[0].data = data;
+    chart.update();
+  }
+}
+
+function buildShare() {
+  var price = parseFloat(priceEl.value);
+  var audience = parseFloat(audienceEl.value);
+  var convPct = parseFloat(convEl.value);
+  var monthly = price * audience * (convPct / 100);
+  var txt =
+    'My AI Income Projection\n' +
+    '------------------------\n' +
+    'Product Price: $' + price + '\n' +
+    'Audience Size: ' + fmtNum(audience) + '\n' +
+    'Conversion Rate: ' + convPct + '%\n\n' +
+    'Monthly Income: ' + fmtMoney(monthly) + '\n' +
+    'Quarterly Income: ' + fmtMoney(monthly * 3) + '\n' +
+    'Annual Income: ' + fmtMoney(monthly * 12) + '\n\n' +
+    'With 5 products: ' + fmtMoney(monthly * 5) + '/mo\n' +
+    'With 10 products: ' + fmtMoney(monthly * 10) + '/mo\n\n' +
+    'Calculated with The AI Income Calculator — GetPaidToBeYouOnline';
+  var box = document.getElementById('shareBox');
+  box.textContent = txt;
+  box.style.display = 'block';
+  document.getElementById('copyShareBtn').style.display = 'inline-block';
+}
+
+[priceEl, audienceEl, convEl, goalEl].forEach(function(el){
+  el.addEventListener('input', recalc);
+});
+document.getElementById('shareBtn').addEventListener('click', buildShare);
+
+initChart();
+recalc();
+</script>
+</body>
+</html>

@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Claude Income Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ---- Product 09 specific styles ---- */
+.tracker {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 32px;
+  text-align: center;
+}
+.tracker h2 { color: var(--text-secondary); font-size: 1.4rem; margin-bottom: 14px; }
+.tracker-count { font-size: 1.15rem; font-weight: 800; color: var(--text-primary); margin-bottom: 14px; }
+.tracker-count span { color: var(--accent-light); }
+.progress-track {
+  height: 16px; width: 100%; max-width: 600px; margin: 0 auto;
+  background: var(--bg-primary); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; width: 0%;
+  background: var(--gold-gradient);
+  border-radius: 20px; transition: width .4s ease;
+}
+.tracker-dots { margin-top: 16px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.tracker-dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--bg-primary); border: 2px solid var(--border);
+  transition: all .3s ease;
+}
+.tracker-dot.done { background: var(--accent); border-color: var(--accent-light); box-shadow: 0 0 10px rgba(255, 255, 255,0.7); }
+
+.system-head {
+  display: flex; justify-content: space-between; align-items: center;
+  cursor: pointer; gap: 16px;
+}
+.system-head .titles { flex: 1; }
+.system-num {
+  font-family: 'Playfair Display', serif; color: var(--accent-light);
+  font-size: 0.95rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+}
+.system-title {
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.45rem; margin-top: 2px;
+}
+.system-toggle-icon {
+  font-size: 1.6rem; color: var(--accent); transition: transform .3s ease;
+  flex-shrink: 0; line-height: 1; user-select: none;
+}
+.card.open .system-toggle-icon { transform: rotate(45deg); }
+.system-body { display: none; margin-top: 18px; }
+.card.open .system-body { display: block; }
+
+.badges { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0; align-items: center; }
+.badge {
+  background: var(--bg-primary); border: 1px solid var(--border);
+  color: var(--text-primary); border-radius: 20px;
+  padding: 6px 16px; font-size: 0.85rem; font-weight: 600;
+}
+.badge .lbl { color: var(--text-muted); }
+.income-line { color: var(--text-secondary); font-weight: 800; font-size: 1.05rem; margin: 12px 0 4px; }
+.overview { color: var(--text-primary); margin: 6px 0 4px; }
+
+.step { border-top: 1px solid var(--border); padding-top: 18px; margin-top: 18px; }
+.step:first-of-type { border-top: none; }
+.step-title {
+  font-family: 'Playfair Display', serif; color: var(--text-primary);
+  font-size: 1.1rem; font-weight: 700; display: flex; gap: 10px; align-items: baseline;
+}
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 0.9rem; flex-shrink: 0;
+}
+.step-explain { color: var(--text-muted); margin: 8px 0 4px; }
+.prompt-label { color: var(--text-secondary); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-top: 10px; }
+.copy-btn-row { margin-top: 8px; }
+
+.mistake-box {
+  background: rgba(91, 63, 140, 0.25);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-light);
+  border-radius: 8px; padding: 16px; margin: 22px 0 12px;
+}
+.mistake-box .mistake-title { color: var(--accent-light); font-weight: 800; margin-bottom: 6px; }
+.mistake-box p { color: var(--text-primary); }
+.next-line {
+  margin-top: 14px; padding: 14px 16px;
+  background: var(--bg-secondary); border-radius: 8px;
+  border: 1px dashed var(--border); color: var(--text-primary);
+}
+.next-line strong { color: var(--text-secondary); }
+
+.complete-row { display: flex; align-items: center; gap: 14px; margin-top: 20px; flex-wrap: wrap; }
+.complete-btn {
+  background: transparent; color: var(--accent);
+  border: 2px solid var(--accent);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border-radius: 8px; padding: 10px 20px; cursor: pointer;
+  font-size: 0.9rem; transition: all .2s ease;
+}
+.complete-btn:hover { box-shadow: 0 0 18px rgba(255, 255, 255,0.5); }
+.complete-btn.done { background: var(--accent); color: var(--bg-primary); border-color: var(--accent); }
+.complete-status { color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
+.complete-status.done { color: var(--accent-light); }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <div class="page-header">
+    <h1>The Claude Income Stack</h1>
+    <p class="tagline">5 complete income systems built with Claude — each one produces a specific income result.</p>
+  </div>
+
+  <!-- Progress tracker -->
+  <div class="tracker">
+    <h2>Your Progress</h2>
+    <div class="tracker-count"><span id="trackerDone">0</span> of 5 systems complete</div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="tracker-dots" id="trackerDots">
+      <div class="tracker-dot" data-dot="1"></div>
+      <div class="tracker-dot" data-dot="2"></div>
+      <div class="tracker-dot" data-dot="3"></div>
+      <div class="tracker-dot" data-dot="4"></div>
+      <div class="tracker-dot" data-dot="5"></div>
+    </div>
+  </div>
+
+  <!-- ===================== SYSTEM 1 ===================== -->
+  <div class="card" id="system-1">
+    <div class="system-head" onclick="toggleSystem(1)">
+      <div class="titles">
+        <div class="system-num">System 1</div>
+        <div class="system-title">The Digital Product System</div>
+      </div>
+      <div class="system-toggle-icon">+</div>
+    </div>
+    <div class="system-body">
+      <p class="overview">This system takes you from a blank page to a real digital product listed for sale on a free Beacons store page. You use Claude to validate the idea, write the entire product, design the offer, and produce the listing copy. By the end you have a finished PDF or guide, a price, and a public link you can share anywhere. This is the foundation of every other system in the stack — once you can ship one product, you can ship ten.</p>
+      <div class="badges">
+        <span class="badge"><span class="lbl">Time required:</span> 1 weekend (4–6 hours)</span>
+        <span class="badge"><span class="lbl">Steps:</span> 6</span>
+      </div>
+      <div class="income-line">Income outcome: A live, purchasable digital product earning $17–$47 per sale.</div>
+
+      <!-- Step 1 -->
+      <div class="step">
+        <div class="step-title"><span class="step-num">1</span> Validate the idea</div>
+        <p class="step-explain">Before you write anything, confirm people actually want this. Have Claude pressure-test your idea against a real audience and tell you whether to proceed, pivot, or sharpen the angle.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p1-1">I want to create a digital product about [TOPIC] for an audience of [WHO THEY ARE — e.g. new freelancers, busy mums, faith-based entrepreneurs]. Act as a sharp product strategist. Tell me: (1) the 3 most painful problems this audience has around [TOPIC], (2) which one they would happily pay to solve, (3) whether my idea is too broad or too narrow, and (4) a tighter one-sentence product angle that would sell better. Be honest if the idea is weak.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p1-1">Copy prompt</button></div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step">
+        <div class="step-title"><span class="step-num">2</span> Outline the product</div>
+        <p class="step-explain">Turn the validated angle into a clear, deliverable structure. A tight outline is what stops you from rambling and keeps the product short enough to actually finish.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p1-2">Create a complete outline for a digital product called [WORKING TITLE] that solves [THE PROBLEM] for [AUDIENCE]. The format is a [PDF guide / workbook / template pack]. Give me a logical chapter-by-chapter outline with section headings and 2–3 bullet points under each. Keep it focused enough to deliver real transformation in under [20] pages. Flag anything that is filler and should be cut.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p1-2">Copy prompt</button></div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step">
+        <div class="step-title"><span class="step-num">3</span> Write the full product</div>
+        <p class="step-explain">Now draft the content section by section. Writing in chunks keeps quality high and lets you guide the voice. Paste your outline back in and work down it.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p1-3">Here is my product outline: [PASTE OUTLINE]. Write the full content for the section titled "[SECTION NAME]". Write in a [warm, encouraging, no-fluff] voice for [AUDIENCE]. Use short paragraphs, clear subheadings, and at least one practical example or step-by-step they can act on today. Aim for around [400] words. Do not pad it.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p1-3">Copy prompt</button></div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step">
+        <div class="step-title"><span class="step-num">4</span> Name it and price it</div>
+        <p class="step-explain">A strong name and a confident price do half the selling. Let Claude generate options and justify a price based on the transformation, not the page count.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p1-4">My product helps [AUDIENCE] achieve [SPECIFIC RESULT]. Give me: (1) 8 product name options — a mix of clear/benefit-driven and intriguing, (2) the single best name and why, (3) a recommended price between $17 and $47 with a one-line justification based on the value of the result, and (4) one "order bump" idea I could add for an extra $9.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p1-4">Copy prompt</button></div>
+      </div>
+
+      <!-- Step 5 -->
+      <div class="step">
+        <div class="step-title"><span class="step-num">5</span> Write the sales listing</div>
+        <p class="step-explain">Your Beacons listing is your shop window. This copy turns visitors into buyers — headline, benefits, and a clear call to action.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p1-5">Write the sales copy for my product "[PRODUCT NAME]", priced at $[PRICE], that helps [AUDIENCE] achieve [RESULT]. Give me: (1) a benefit-driven headline, (2) a 2-sentence hook, (3) 5 bullet points of what's inside framed as outcomes, (4) a short "who this is for" line, and (5) a confident call-to-action button line. Keep it scannable and free of hype clichés.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p1-5">Copy prompt</button></div>
+      </div>
+
+      <!-- Step 6 -->
+      <div class="step">
+        <div class="step-title"><span class="step-num">6</span> Publish on Beacons</div>
+        <p class="step-explain">Export your product to PDF, create a free Beacons account, add a "Digital Product" block, paste your listing copy, upload the file, set your price, and hit publish. You now have a live link. Use the prompt below to QA the listing before you share it.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p1-6">Here is my finished Beacons product listing: [PASTE LISTING]. Act as a buyer seeing this for the first time. Tell me (1) what's confusing or missing, (2) whether the price feels justified, (3) any trust gaps that would stop me buying, and (4) the one change that would most increase conversions. Then give me the corrected final version.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p1-6">Copy prompt</button></div>
+      </div>
+
+      <div class="mistake-box">
+        <div class="mistake-title">⚠ Common mistake to avoid</div>
+        <p>Trying to make it perfect before you publish. A "good enough" product that is live and earning beats a "perfect" product stuck in your drafts folder forever. Ship version 1, then improve it from real buyer feedback.</p>
+      </div>
+
+      <div class="next-line"><strong>What to do next:</strong> Share your live Beacons link in one place today — your email list, a relevant community, or your social bio. Then move to System 2 to create the content that sells it.</div>
+
+      <div class="complete-row">
+        <button class="complete-btn" onclick="toggleComplete(1)" id="btn-1">Mark Complete</button>
+        <span class="complete-status" id="status-1">Not started</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SYSTEM 2 ===================== -->
+  <div class="card" id="system-2">
+    <div class="system-head" onclick="toggleSystem(2)">
+      <div class="titles">
+        <div class="system-num">System 2</div>
+        <div class="system-title">The Content Income System</div>
+      </div>
+      <div class="system-toggle-icon">+</div>
+    </div>
+    <div class="system-body">
+      <p class="overview">This system lets you create a full month of selling content in a single afternoon. Instead of posting random thoughts and hoping, you build a content engine: one clear offer, a set of proven content angles, and 30 ready-to-post pieces that all point back to what you sell. You batch the work once, schedule it, and free yourself from the daily "what do I post?" panic. Consistency is what builds trust — and trust is what creates sales.</p>
+      <div class="badges">
+        <span class="badge"><span class="lbl">Time required:</span> One afternoon (3 hours)</span>
+        <span class="badge"><span class="lbl">Steps:</span> 5</span>
+      </div>
+      <div class="income-line">Income outcome: 30 days of content that consistently drives traffic to your product link.</div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">1</span> Define your one offer and audience</div>
+        <p class="step-explain">All content must point somewhere. Lock in the single product you want to promote and the exact person you're talking to, so every post pulls in the same direction.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p2-1">I want a month of content that promotes one offer: [PRODUCT NAME], which helps [AUDIENCE] achieve [RESULT]. Help me get crystal clear first. Give me: (1) a one-sentence description of my ideal reader, (2) their top 3 desires and top 3 fears around [TOPIC], and (3) the single transformation my content should keep reinforcing. Keep it specific, not generic.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p2-1">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">2</span> Generate your content pillars</div>
+        <p class="step-explain">Pillars are the 4–5 recurring themes your content rotates through. They keep your feed varied but always on-brand and always selling.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p2-2">Based on this audience and offer — [PASTE STEP 1 OUTPUT] — give me 5 content pillars I can rotate through for a month. For each pillar, explain in one line what it does for the reader and how it subtly moves them toward buying [PRODUCT NAME]. Include at least one pillar for building trust and one for handling objections.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p2-2">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">3</span> Batch 30 content ideas</div>
+        <p class="step-explain">Now turn the pillars into a full calendar of specific hooks. You'll have a titled idea for every day, mapped to its pillar, so you never stare at a blank screen again.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p2-3">Using these 5 pillars — [PASTE PILLARS] — give me a 30-day content calendar. For each day list: the day number, the pillar it belongs to, and a specific scroll-stopping hook/headline for that post. Spread the pillars evenly and make sure roughly every 5th post directly mentions or teases [PRODUCT NAME]. Output as a clean numbered list.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p2-3">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">4</span> Write the posts in batches</div>
+        <p class="step-explain">Write 5–10 posts at a time so the voice stays consistent and you keep momentum. Feed Claude a batch of hooks and let it draft them all.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p2-4">Write full social posts for these hooks: [PASTE 5–10 HOOKS]. Each post should be for [PLATFORM], written in a [warm, direct, conversational] voice for [AUDIENCE]. Each one needs: a strong first line, a short valuable middle, and a soft call to action that fits the post (some pointing to [PRODUCT LINK], some just building trust). Keep them under [120] words each. Number them to match the hooks.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p2-4">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">5</span> Schedule and recycle</div>
+        <p class="step-explain">Load your 30 posts into a free scheduler (or a simple draft doc) so they go out automatically. Then have Claude turn your best performers into next month's content.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p2-5">Here are my 30 posts: [PASTE POSTS]. (1) Suggest the best posting order to build momentum across the month, starting with trust-builders. (2) Pick the 5 posts most likely to drive sales and tell me why. (3) For those 5, give me one "remix" angle each so I can repost them next month without it feeling repetitive.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p2-5">Copy prompt</button></div>
+      </div>
+
+      <div class="mistake-box">
+        <div class="mistake-title">⚠ Common mistake to avoid</div>
+        <p>Making every post a sales pitch. Content that only sells gets ignored. Give real value in most posts and earn the right to sell in a few — the ratio of roughly 4 value posts to 1 offer post is what keeps people following and buying.</p>
+      </div>
+
+      <div class="next-line"><strong>What to do next:</strong> Schedule your first week of posts right now while the momentum is fresh. Then build System 3 so the people who click your links get pulled into an email sequence that sells while you sleep.</div>
+
+      <div class="complete-row">
+        <button class="complete-btn" onclick="toggleComplete(2)" id="btn-2">Mark Complete</button>
+        <span class="complete-status" id="status-2">Not started</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SYSTEM 3 ===================== -->
+  <div class="card" id="system-3">
+    <div class="system-head" onclick="toggleSystem(3)">
+      <div class="titles">
+        <div class="system-num">System 3</div>
+        <div class="system-title">The Email Income System</div>
+      </div>
+      <div class="system-toggle-icon">+</div>
+    </div>
+    <div class="system-body">
+      <p class="overview">This system builds a complete automated email sequence that sells your product on autopilot. When someone joins your list, they enter a sequence you wrote once that warms them up, builds trust, handles their objections, and invites them to buy — without you sending a single manual email. Email consistently outperforms social media for sales because it lands directly in someone's inbox. Set this up once and it works for every new subscriber, forever.</p>
+      <div class="badges">
+        <span class="badge"><span class="lbl">Time required:</span> 2–3 hours</span>
+        <span class="badge"><span class="lbl">Steps:</span> 5</span>
+      </div>
+      <div class="income-line">Income outcome: An automated 5-email sequence that converts new subscribers into buyers 24/7.</div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">1</span> Design the sequence map</div>
+        <p class="step-explain">A sequence needs a journey, not just a stack of emails. Map the emotional arc from "just signed up" to "ready to buy" before writing a word.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p3-1">I'm building a 5-email welcome sequence to sell [PRODUCT NAME] (price $[PRICE]) to [AUDIENCE] who just downloaded my free [LEAD MAGNET]. Map the 5 emails for me: for each, give the goal, the core emotion, and the subject line theme — taking the reader from gratitude/relief to trust to desire to a confident buying decision. Explain why each email comes in that order.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p3-1">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">2</span> Write the welcome + deliver email</div>
+        <p class="step-explain">Email 1 sets the tone. It delivers what they signed up for, introduces you, and tells them what's coming so they stay subscribed and open the rest.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p3-2">Write email 1 of my welcome sequence. It delivers the free [LEAD MAGNET], welcomes the reader warmly, introduces me as [ONE LINE ABOUT YOU], and previews what's coming in the next few emails. Voice: [warm, personal, encouraging]. Give me 3 subject line options, preview text, and the body under [200] words. End with one small, easy action they can take today.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p3-2">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">3</span> Write the story + trust emails</div>
+        <p class="step-explain">Emails 2 and 3 build belief. One shares a relatable story or transformation; the other delivers a quick win so they trust your advice works.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p3-3">Write emails 2 and 3 of my sequence for [AUDIENCE]. Email 2: a short relatable story about [YOUR STRUGGLE OR A CLIENT'S] that shows the reader I understand exactly where they are, ending with hope. Email 3: deliver one genuinely useful quick win related to [TOPIC] they can use immediately, and softly mention [PRODUCT NAME] as the deeper solution. Give subject lines + body under [220] words each.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p3-3">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">4</span> Write the offer + objection email</div>
+        <p class="step-explain">Email 4 makes the offer clearly and handles the biggest reasons people hesitate, so the invitation to buy feels safe rather than pushy.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p3-4">Write email 4 — the main offer email — for [PRODUCT NAME] at $[PRICE], for [AUDIENCE]. Present the offer with a clear benefit-led pitch, list what's inside as outcomes, and pre-handle these 3 objections: [TOO EXPENSIVE / NO TIME / NOT SURE IT'LL WORK FOR ME]. Include one clear call to action linking to [PRODUCT LINK]. Give 3 subject lines and keep the body under [250] words.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p3-4">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">5</span> Write the close + automate</div>
+        <p class="step-explain">Email 5 creates a gentle reason to act now. Then load all 5 into your email tool (MailerLite, Beehiiv, etc.) as an automation triggered on signup.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p3-5">Write email 5 — the final email — for [PRODUCT NAME] at $[PRICE]. It should give an honest, non-pushy reason to act now (e.g. a [bonus / deadline / limited support]), briefly recap the transformation, and make one last warm invitation with a CTA to [PRODUCT LINK]. Then tell me the exact automation settings to use: trigger, delays between each of the 5 emails, and what to do with people who buy partway through.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p3-5">Copy prompt</button></div>
+      </div>
+
+      <div class="mistake-box">
+        <div class="mistake-title">⚠ Common mistake to avoid</div>
+        <p>Waiting until email 5 to ever mention your product. By then most subscribers have gone cold. Plant the seed early and naturally from email 1, so the offer in email 4 feels like a logical next step — not a sudden ambush.</p>
+      </div>
+
+      <div class="next-line"><strong>What to do next:</strong> Activate the automation and send yourself a test subscriber through the whole sequence to check every link and delay. Then move to System 4 to build a community that feeds this list and your products.</div>
+
+      <div class="complete-row">
+        <button class="complete-btn" onclick="toggleComplete(3)" id="btn-3">Mark Complete</button>
+        <span class="complete-status" id="status-3">Not started</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SYSTEM 4 ===================== -->
+  <div class="card" id="system-4">
+    <div class="system-head" onclick="toggleSystem(4)">
+      <div class="titles">
+        <div class="system-num">System 4</div>
+        <div class="system-title">The Community Income System</div>
+      </div>
+      <div class="system-toggle-icon">+</div>
+    </div>
+    <div class="system-body">
+      <p class="overview">This system turns a Skool community into recurring monthly income. Instead of relying on one-off product sales, you build a space people pay to be part of — for the connection, the accountability, and the ongoing support. Claude helps you design the community's promise, plan the content and rituals that keep members engaged, and create the onboarding that stops people cancelling. A community is the highest-leverage income because members pay you every single month.</p>
+      <div class="badges">
+        <span class="badge"><span class="lbl">Time required:</span> 1 day setup + ongoing</span>
+        <span class="badge"><span class="lbl">Steps:</span> 5</span>
+      </div>
+      <div class="income-line">Income outcome: A paid Skool community generating recurring monthly revenue.</div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">1</span> Define the community promise</div>
+        <p class="step-explain">People don't join a "community" — they join a clear outcome and a feeling of belonging. Nail the promise that makes membership worth paying for every month.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p4-1">I want to launch a paid Skool community for [AUDIENCE] around [TOPIC]. Help me define it. Give me: (1) a one-sentence promise that makes monthly membership feel worth it, (2) the specific transformation members get by staying, (3) a memorable community name (5 options), and (4) why someone would stay subscribed month after month rather than just buying a one-time product.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p4-1">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">2</span> Price and structure the membership</div>
+        <p class="step-explain">Set a price and tier structure that's easy to say yes to but sustainable for you. Decide what's included so the value is obvious.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p4-2">For my Skool community "[NAME]" serving [AUDIENCE], recommend a pricing structure. Give me: (1) a recommended monthly price (and whether to offer an annual discount), (2) exactly what's included at that price — calls, resources, classroom modules, community access, (3) one optional higher tier idea, and (4) a free-vs-paid line so I know what to give away to attract members. Justify the price by the value, not by the effort.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p4-2">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">3</span> Build the engagement plan</div>
+        <p class="step-explain">Communities die from silence. Create the weekly rhythm of posts, prompts, and rituals that keep members showing up and talking.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p4-3">Create a weekly engagement plan for my Skool community for [AUDIENCE] about [TOPIC]. Give me a recurring weekly schedule (e.g. Motivation Monday, Win Wednesday, etc.) with a specific post prompt for each day, plus 2 monthly rituals (like a live call or challenge) that build connection and reduce cancellations. Make the prompts easy for members to answer so the feed stays active.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p4-3">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">4</span> Create the onboarding flow</div>
+        <p class="step-explain">The first 7 days decide whether a member stays or refunds. Build a welcome experience that gets them active and getting value fast.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p4-4">Design a 7-day onboarding flow for new members of my Skool community "[NAME]". Include: (1) a warm welcome post template, (2) the first 3 actions a new member should take to feel at home, (3) a quick early win I can deliver in week 1, and (4) a "complete your intro" prompt that gets them posting. Goal: get every new member engaged and proving the value before their first renewal.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p4-4">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">5</span> Launch and fill it</div>
+        <p class="step-explain">Open the doors with a launch that creates urgency. Use your existing content, email list, and products to drive your first members in.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p4-5">Write me a 5-day launch plan to fill my Skool community "[NAME]" (priced $[PRICE]/month) using my email list and social content. For each day give me: the theme, one email I should send, and one social post — building from curiosity to a founding-member offer with a real reason to join now (e.g. founding price locked in). End with the exact CTA and link to use.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p4-5">Copy prompt</button></div>
+      </div>
+
+      <div class="mistake-box">
+        <div class="mistake-title">⚠ Common mistake to avoid</div>
+        <p>Launching to an empty room. Don't open a paid community before you have content inside and a way to keep it active. An empty, silent community feels dead and members cancel fast. Seed it with value and a clear weekly rhythm before you charge anyone.</p>
+      </div>
+
+      <div class="next-line"><strong>What to do next:</strong> Post your first week of engagement prompts and personally welcome every founding member by name. Then use System 5 to run a flash sale that brings in a wave of new members or buyers fast.</div>
+
+      <div class="complete-row">
+        <button class="complete-btn" onclick="toggleComplete(4)" id="btn-4">Mark Complete</button>
+        <span class="complete-status" id="status-4">Not started</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SYSTEM 5 ===================== -->
+  <div class="card" id="system-5">
+    <div class="system-head" onclick="toggleSystem(5)">
+      <div class="titles">
+        <div class="system-num">System 5</div>
+        <div class="system-title">The Flash Sale System</div>
+      </div>
+      <div class="system-toggle-icon">+</div>
+    </div>
+    <div class="system-body">
+      <p class="overview">This system runs a complete 48-hour flash sale that creates a fast spike of income on demand. When you need cash this week, you don't wait for slow organic sales — you create a short, urgent, irresistible offer and promote it hard for two days. Claude builds the entire campaign: the offer, the emails, the social posts, and the closing sequence. Because the window is short and real, people who've been "thinking about it" finally buy. Run this whenever you want to inject income.</p>
+      <div class="badges">
+        <span class="badge"><span class="lbl">Time required:</span> 1 hour prep + 48-hour run</span>
+        <span class="badge"><span class="lbl">Steps:</span> 5</span>
+      </div>
+      <div class="income-line">Income outcome: A concentrated burst of sales in a single 48-hour window.</div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">1</span> Build the irresistible offer</div>
+        <p class="step-explain">A flash sale needs a reason to buy now. Create a genuine, time-limited offer — a discount, a bonus, or a bundle — that's clearly better than usual.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p5-1">I want to run a 48-hour flash sale on [PRODUCT/COMMUNITY], normally $[PRICE], to [AUDIENCE]. Design the offer. Give me 3 options: (1) a discount version, (2) a bonus-stacked version at full price, and (3) a bundle version. For each, give the exact offer, the "now vs after" framing, and which is most likely to convert for my audience. Pick the strongest and explain why.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p5-1">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">2</span> Write the announcement</div>
+        <p class="step-explain">Open the sale with a bang. This is the email and post that tells everyone the sale is live and the clock is ticking.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p5-2">Write the launch announcement for my 48-hour flash sale: [PASTE THE OFFER]. Give me (1) an email with 3 subject line options and a body under [180] words that opens the sale, states the offer, the deadline, and a clear CTA to [LINK], and (2) one matching social/announcement post. Make the urgency real and specific (exact end time), not fake hype.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p5-2">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">3</span> Write the mid-sale reminder</div>
+        <p class="step-explain">Most sales happen near the start and the end. The midpoint message re-engages the people who saw the announcement but haven't acted yet.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p5-3">Write a mid-sale reminder email and social post for my 48-hour flash sale on [PRODUCT], offer: [PASTE OFFER], ending [END TIME]. Angle it around handling hesitation — address the top objection ([OBJECTION]), share a quick proof point or benefit reminder, and re-state the deadline and CTA to [LINK]. Keep the email under [150] words. Make it feel helpful, not naggy.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p5-3">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">4</span> Write the final-hours close</div>
+        <p class="step-explain">The last few hours drive the biggest spike. This is the "doors closing" message that pushes fence-sitters to finally decide.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p5-4">Write a "final hours" closing sequence for my flash sale on [PRODUCT], offer: [PASTE OFFER], ending at [END TIME] tonight. Give me: (1) a short urgent email (under [120] words) sent a few hours before close, (2) a "last call — closing now" email (under [80] words), and (3) one final social post. Reinforce the genuine deadline and what they lose if they wait, with a direct CTA to [LINK].</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p5-4">Copy prompt</button></div>
+      </div>
+
+      <div class="step">
+        <div class="step-title"><span class="step-num">5</span> Close it and review</div>
+        <p class="step-explain">End the sale on time — honouring the deadline builds trust for next time. Then debrief with Claude to make your next flash sale even stronger.</p>
+        <div class="prompt-label">Claude prompt</div>
+        <div class="prompt-box" id="p5-5">My 48-hour flash sale on [PRODUCT] just ended. Here are the results: [SALES, OPENS, CLICKS, ANY FEEDBACK]. Act as a campaign analyst. Tell me: (1) what worked and what underperformed, (2) which email or post likely drove the most sales, (3) the one thing to change next time, and (4) a short, warm "sale has ended" message I can send to non-buyers that leaves the door open without discounting again.</div>
+        <div class="copy-btn-row"><button class="btn copy-btn" data-copy-target="p5-5">Copy prompt</button></div>
+      </div>
+
+      <div class="mistake-box">
+        <div class="mistake-title">⚠ Common mistake to avoid</div>
+        <p>Extending the deadline "just for a few more hours." The moment you break your own deadline, your audience learns your urgency is fake — and every future sale converts worse. End exactly when you said you would. Real deadlines are what make flash sales work.</p>
+      </div>
+
+      <div class="next-line"><strong>What to do next:</strong> Save this campaign as a reusable template so your next flash sale takes minutes to set up. With all 5 systems running, you now have products, content, email, community, and on-demand income working together.</div>
+
+      <div class="complete-row">
+        <button class="complete-btn" onclick="toggleComplete(5)" id="btn-5">Mark Complete</button>
+        <span class="complete-status" id="status-5">Not started</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---- Product 09: collapsible systems + progress tracker ---- */
+var completed = { 1:false, 2:false, 3:false, 4:false, 5:false };
+
+function toggleSystem(n) {
+  var card = document.getElementById('system-' + n);
+  if (card) card.classList.toggle('open');
+}
+
+function toggleComplete(n) {
+  // prevent the header click from also firing
+  if (window.event) window.event.stopPropagation();
+  completed[n] = !completed[n];
+  var btn = document.getElementById('btn-' + n);
+  var status = document.getElementById('status-' + n);
+  if (completed[n]) {
+    btn.classList.add('done');
+    btn.textContent = '✓ Completed';
+    status.textContent = 'System complete';
+    status.classList.add('done');
+  } else {
+    btn.classList.remove('done');
+    btn.textContent = 'Mark Complete';
+    status.textContent = 'Not started';
+    status.classList.remove('done');
+  }
+  updateTracker();
+}
+
+function updateTracker() {
+  var done = 0;
+  for (var i = 1; i <= 5; i++) { if (completed[i]) done++; }
+  document.getElementById('trackerDone').textContent = done;
+  document.getElementById('progressFill').style.width = (done / 5 * 100) + '%';
+  var dots = document.querySelectorAll('.tracker-dot');
+  dots.forEach(function(dot){
+    var idx = dot.getAttribute('data-dot');
+    if (completed[idx]) dot.classList.add('done'); else dot.classList.remove('done');
+  });
+}
+</script>
+</body>
+</html>

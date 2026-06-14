@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Digital Product Idea Machine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* Product-specific styles (using brand tokens) */
+.input-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.field { margin-bottom: 4px; }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.ideas-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 28px; }
+.idea-card { display: flex; flex-direction: column; }
+.idea-name { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--text-secondary); font-size: 1.25rem; margin-bottom: 6px; }
+.idea-format { display: inline-block; font-weight: 800; font-size: 0.75rem; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent-light); margin-bottom: 12px; }
+.idea-line { margin-bottom: 10px; font-size: 0.92rem; }
+.idea-line .lbl { color: var(--text-muted); font-weight: 800; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px; }
+.price-badge { display: inline-block; background: var(--accent); color: var(--bg-primary); font-weight: 800; border-radius: 20px; padding: 4px 14px; font-size: 0.9rem; margin: 6px 0 16px; }
+.idea-card .btn { margin-top: auto; align-self: flex-start; }
+.bottom-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 32px; }
+.hint { text-align: center; color: var(--text-muted); margin-top: 16px; font-size: 0.9rem; }
+@media (max-width: 768px) {
+  .input-grid { grid-template-columns: 1fr; }
+  .ideas-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The Digital Product Idea Machine</h1>
+  <p class="tagline">Generate 10 specific digital product ideas for your niche in 10 seconds</p>
+</div>
+
+<div class="container">
+  <div class="card">
+    <div class="input-grid">
+      <div class="field">
+        <label for="niche">Your Niche</label>
+        <input type="text" id="niche" placeholder="e.g. AI tools for entrepreneurs">
+      </div>
+      <div class="field">
+        <label for="audience">Your Audience</label>
+        <input type="text" id="audience" placeholder="e.g. non-techie women building income online">
+      </div>
+      <div class="field">
+        <label for="price">Your Price Range</label>
+        <input type="text" id="price" placeholder="e.g. $17 to $47">
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" id="generateBtn">Generate My Ideas</button>
+    </div>
+  </div>
+
+  <div id="ideasGrid" class="ideas-grid"></div>
+
+  <div id="bottomActions" class="bottom-actions" style="display:none;">
+    <button class="btn" id="moreBtn">Generate 10 More</button>
+    <button class="btn" id="saveBtn">Save All Ideas</button>
+  </div>
+  <p id="hint" class="hint"></p>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ============================================================
+   THE DIGITAL PRODUCT IDEA MACHINE — generator engine
+   ============================================================ */
+
+// Product formats (with article-friendly labels)
+var FORMATS = [
+  "PDF Guide", "Printable Checklist", "Prompt Pack", "HTML Tool", "Template Pack",
+  "Mini Course", "Swipe File", "Workbook", "Notion Template", "Cheat Sheet",
+  "Email Sequence Pack", "Spreadsheet Tracker", "Planner", "Toolkit", "Script Pack",
+  "Resource Vault", "Worksheet Bundle", "Audio Series", "Video Walkthrough", "Canva Template Bundle",
+  "Starter Kit", "Quick-Start Guide", "Roadmap", "Workshop Recording", "Calculator Tool"
+];
+
+// Building-block adjectives / qualifiers woven into product names
+var NAME_PREFIX = [
+  "The Ultimate", "The Complete", "The 5-Minute", "The No-Fluff", "The Effortless",
+  "The Done-For-You", "The Beginner's", "The Plug-and-Play", "The 30-Day", "The Fast-Track",
+  "The Profitable", "The Simple", "The All-In-One", "The Stress-Free", "The Smart",
+  "The Confident", "The Lazy-Genius", "The First-$1K", "The Weekend", "The Zero-Overwhelm"
+];
+
+// Name pattern templates. {niche}/{nicheTitle} get user niche, {format} the format,
+// {topic} a niche-flavoured topic noun.
+var NAME_PATTERNS = [
+  "{prefix} {nicheTitle} {formatNoun}",
+  "{nicheTitle} {topic} {formatNoun}",
+  "{prefix} Guide to {topic} in {nicheTitle}",
+  "{topic} {formatNoun} for {nicheTitle}",
+  "The {nicheTitle} {topic} Blueprint",
+  "{prefix} {topic} System for {nicheTitle}",
+  "{nicheTitle} {topic} Vault",
+  "{prefix} {nicheTitle} Launch Kit",
+  "{topic} Made Simple: A {nicheTitle} {formatNoun}",
+  "The {nicheTitle} {topic} Playbook"
+];
+
+// Topic nouns — the "thing" the product is about, niche-agnostic but plausible
+var TOPICS = [
+  "Growth", "Launch", "Pricing", "Content", "Conversion", "Productivity", "Branding",
+  "Lead Generation", "Email", "Sales", "Onboarding", "Automation", "Marketing", "Mindset",
+  "Offer", "Funnel", "Audience", "Engagement", "Monetisation", "Workflow", "Outreach",
+  "Storytelling", "Positioning", "Time-Saving", "Repurposing", "Scaling", "Foundations",
+  "Confidence", "Strategy", "Momentum"
+];
+
+// Short noun for the format used inside names
+var FORMAT_NOUN = {
+  "PDF Guide": "Guide", "Printable Checklist": "Checklist", "Prompt Pack": "Prompt Pack",
+  "HTML Tool": "Tool", "Template Pack": "Template Pack", "Mini Course": "Mini Course",
+  "Swipe File": "Swipe File", "Workbook": "Workbook", "Notion Template": "Notion Template",
+  "Cheat Sheet": "Cheat Sheet", "Email Sequence Pack": "Email Pack", "Spreadsheet Tracker": "Tracker",
+  "Planner": "Planner", "Toolkit": "Toolkit", "Script Pack": "Script Pack",
+  "Resource Vault": "Vault", "Worksheet Bundle": "Worksheet Bundle", "Audio Series": "Audio Series",
+  "Video Walkthrough": "Walkthrough", "Canva Template Bundle": "Template Bundle",
+  "Starter Kit": "Starter Kit", "Quick-Start Guide": "Quick-Start Guide", "Roadmap": "Roadmap",
+  "Workshop Recording": "Workshop", "Calculator Tool": "Calculator"
+};
+
+// Problem patterns. {audience}/{niche}/{topic} interpolated.
+var PROBLEM_PATTERNS = [
+  "It removes the overwhelm of figuring out {topic} from scratch in {niche}.",
+  "It saves hours of trial-and-error so {audience} can see results faster.",
+  "It turns a confusing {niche} task into a simple step-by-step process.",
+  "It gives {audience} a proven shortcut instead of guessing what works.",
+  "It fixes the 'I don't know where to start' problem in {niche}.",
+  "It replaces expensive coaching with an instant, do-it-yourself solution.",
+  "It helps {audience} stop procrastinating and actually finish their {topic}.",
+  "It eliminates the tech headaches that hold {niche} beginners back.",
+  "It packages everything {audience} need into one ready-to-use resource.",
+  "It solves the 'blank page' problem with fill-in-the-blank {topic} frameworks.",
+  "It helps {audience} look professional without hiring an expensive expert.",
+  "It cuts the learning curve so {audience} can launch in days, not months.",
+  "It gives {audience} a repeatable {topic} system they can use again and again.",
+  "It answers the most common {niche} questions in one place.",
+  "It helps {audience} get unstuck and build real momentum fast."
+];
+
+// Buyer patterns. {audience}/{niche} interpolated.
+var BUYER_PATTERNS = [
+  "Perfect for {audience} who want results without the steep learning curve.",
+  "Made for {audience} who are tired of piecing free advice together.",
+  "Ideal for {audience} just starting out in {niche}.",
+  "Built for busy {audience} who need a fast, done-for-you shortcut.",
+  "For {audience} ready to take {niche} seriously and get paid for it.",
+  "Great for {audience} who value their time more than their money.",
+  "Designed for {audience} who learn best with templates and examples.",
+  "For {audience} who want to look polished and professional from day one.",
+  "Aimed at {audience} who keep starting but never quite finishing.",
+  "For ambitious {audience} who want a clear plan they can follow today."
+];
+
+// Default price options (used when range not parseable)
+var DEFAULT_PRICES = [7, 9, 12, 17, 19, 24, 27, 33, 37, 47, 57, 67, 77, 97];
+
+// ---- helpers ----
+function rand(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+function titleCase(s){
+  return s.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+}
+function cleanInput(s, fallback){
+  s = (s||"").trim();
+  return s.length ? s : fallback;
+}
+
+// Parse a price range like "$17 to $47", "17-47", "$25", "20 – 60"
+function parsePriceRange(raw){
+  if (!raw) return null;
+  var nums = (raw.match(/\d+(?:\.\d+)?/g) || []).map(Number).filter(function(n){ return !isNaN(n) && n > 0; });
+  if (!nums.length) return null;
+  var min = Math.min.apply(null, nums);
+  var max = Math.max.apply(null, nums);
+  if (min === max){
+    // single price: spread a small sensible band around it
+    min = Math.max(1, Math.round(min * 0.6));
+    max = Math.round(max * 1.4);
+    if (max <= min) max = min + 10;
+  }
+  return { min: min, max: max };
+}
+
+// Generate a list of plausible prices within (or defaulting around) the range
+function pricesFor(range){
+  if (!range) return DEFAULT_PRICES.slice();
+  var pool = DEFAULT_PRICES.filter(function(p){ return p >= range.min && p <= range.max; });
+  if (pool.length >= 3) return pool;
+  // build a custom ladder across the range
+  var ladder = [];
+  var span = range.max - range.min;
+  var step = Math.max(1, Math.round(span / 6));
+  for (var p = range.min; p <= range.max; p += step) ladder.push(Math.round(p));
+  if (ladder[ladder.length-1] !== range.max) ladder.push(range.max);
+  return ladder.length ? ladder : [range.min];
+}
+
+function fmtPrice(n){ return "$" + n; }
+
+// Build a single idea object
+function buildIdea(ctx, usedNames){
+  var attempts = 0, idea;
+  do {
+    var format = rand(FORMATS);
+    var formatNoun = FORMAT_NOUN[format] || format;
+    var topic = rand(TOPICS);
+    var prefix = rand(NAME_PREFIX);
+    var pattern = rand(NAME_PATTERNS);
+
+    var name = pattern
+      .replace(/{prefix}/g, prefix)
+      .replace(/{nicheTitle}/g, ctx.nicheTitle)
+      .replace(/{niche}/g, ctx.niche)
+      .replace(/{topic}/g, topic)
+      .replace(/{formatNoun}/g, formatNoun);
+    name = name.replace(/\s+/g, " ").trim();
+
+    idea = { name: name, format: format, topic: topic };
+    attempts++;
+  } while (usedNames[idea.name.toLowerCase()] && attempts < 12);
+
+  usedNames[idea.name.toLowerCase()] = true;
+
+  var problem = rand(PROBLEM_PATTERNS)
+    .replace(/{audience}/g, ctx.audience)
+    .replace(/{niche}/g, ctx.niche)
+    .replace(/{topic}/g, idea.topic.toLowerCase());
+
+  var buyer = rand(BUYER_PATTERNS)
+    .replace(/{audience}/g, ctx.audience)
+    .replace(/{niche}/g, ctx.niche);
+
+  var price = rand(ctx.prices);
+
+  idea.problem = problem;
+  idea.buyer = buyer;
+  idea.price = fmtPrice(price);
+  return idea;
+}
+
+// Generate 10 distinct ideas
+function generateIdeas(){
+  var niche = cleanInput(document.getElementById('niche').value, "your niche");
+  var audience = cleanInput(document.getElementById('audience').value, "your audience");
+  var priceRaw = document.getElementById('price').value;
+
+  var range = parsePriceRange(priceRaw);
+  var ctx = {
+    niche: niche,
+    nicheTitle: titleCase(niche),
+    audience: audience,
+    prices: pricesFor(range)
+  };
+
+  var ideas = [];
+  var usedNames = {};
+  for (var i=0;i<10;i++){
+    ideas.push(buildIdea(ctx, usedNames));
+  }
+  return ideas;
+}
+
+// ---- rendering ----
+var currentIdeas = [];
+
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function ideaToText(idea){
+  return idea.name + "\n" +
+    "Format: " + idea.format + "\n" +
+    "Problem it solves: " + idea.problem + "\n" +
+    "Target buyer: " + idea.buyer + "\n" +
+    "Suggested price: " + idea.price;
+}
+
+function renderIdeas(ideas){
+  currentIdeas = ideas;
+  var grid = document.getElementById('ideasGrid');
+  grid.innerHTML = "";
+  ideas.forEach(function(idea){
+    var card = document.createElement('div');
+    card.className = "card idea-card";
+    card.innerHTML =
+      '<div class="idea-name">' + escapeHtml(idea.name) + '</div>' +
+      '<span class="idea-format">' + escapeHtml(idea.format) + '</span>' +
+      '<div class="idea-line"><span class="lbl">Problem it solves</span>' + escapeHtml(idea.problem) + '</div>' +
+      '<div class="idea-line"><span class="lbl">Target buyer</span>' + escapeHtml(idea.buyer) + '</div>' +
+      '<span class="price-badge">' + escapeHtml(idea.price) + '</span>' +
+      '<button class="btn copy-idea">Copy this idea</button>';
+    var btn = card.querySelector('.copy-idea');
+    btn.addEventListener('click', function(){ copyText(ideaToText(idea), btn); });
+    grid.appendChild(card);
+  });
+  document.getElementById('bottomActions').style.display = "flex";
+  document.getElementById('hint').textContent = "Tip: each click reshuffles — keep generating until something sparks.";
+}
+
+function saveAllIdeas(){
+  if (!currentIdeas.length) return;
+  var niche = cleanInput(document.getElementById('niche').value, "your niche");
+  var audience = cleanInput(document.getElementById('audience').value, "your audience");
+  var lines = [];
+  lines.push("THE DIGITAL PRODUCT IDEA MACHINE");
+  lines.push("================================");
+  lines.push("Niche: " + niche);
+  lines.push("Audience: " + audience);
+  lines.push("Generated: " + new Date().toLocaleString());
+  lines.push("");
+  currentIdeas.forEach(function(idea, i){
+    lines.push((i+1) + ". " + idea.name);
+    lines.push("   Format: " + idea.format);
+    lines.push("   Problem it solves: " + idea.problem);
+    lines.push("   Target buyer: " + idea.buyer);
+    lines.push("   Suggested price: " + idea.price);
+    lines.push("");
+  });
+  lines.push("— GetPaidToBeYouOnline");
+  var blob = new Blob([lines.join("\n")], { type: "text/plain" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = "digital-product-ideas.txt";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function run(){ renderIdeas(generateIdeas()); }
+
+document.getElementById('generateBtn').addEventListener('click', run);
+document.getElementById('moreBtn').addEventListener('click', run);
+document.getElementById('saveBtn').addEventListener('click', saveAllIdeas);
+</script>
+</body>
+</html>

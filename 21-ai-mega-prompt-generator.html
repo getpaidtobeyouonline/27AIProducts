@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mega-Prompt Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #C7BCDD;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --white-glow: rgba(255, 255, 255, 0.18);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px var(--white-glow); }
+.btn.copied { background: #EDE9F5; }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field { margin-bottom: 4px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.how-card { border-left: 3px solid var(--accent); }
+.how-card ol { margin: 8px 0 0 18px; color: var(--text-muted); }
+.how-card li { margin-bottom: 6px; }
+.saved-item {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: 8px;
+  padding: 14px; margin-bottom: 12px;
+}
+.saved-item .label { color: var(--accent-light); font-weight: 800; font-size: 0.9rem; margin-bottom: 6px; }
+.saved-item .snippet { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 10px; max-height: 60px; overflow: hidden; }
+.btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+.empty-note { color: var(--text-muted); font-style: italic; }
+@media (max-width: 768px) {
+  .container { padding: 16px; }
+  .page-header { padding: 32px 16px 16px; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <div class="page-header">
+    <h1>The Mega-Prompt Generator</h1>
+    <p class="tagline">Build one powerful do-everything Claude prompt tailored to your exact goal in seconds</p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:18px;">Tell me what you want to build</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="goal">Goal</label>
+        <select id="goal">
+          <option value="product">Create a Digital Product</option>
+          <option value="email">Write a Launch Email Sequence</option>
+          <option value="funnel">Build a Sales Funnel</option>
+          <option value="content">Plan a Month of Content</option>
+          <option value="salespage">Write a Sales Page</option>
+          <option value="skool">Grow a Skool Community</option>
+          <option value="voice">Build My Brand Voice</option>
+          <option value="leadmagnet">Create a Lead Magnet</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="tone">Tone</label>
+        <select id="tone">
+          <option value="warm">Warm &amp; Casual</option>
+          <option value="professional">Professional</option>
+          <option value="bold">Bold &amp; Punchy</option>
+          <option value="inspirational">Inspirational</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="niche">Your Niche</label>
+        <input id="niche" type="text" placeholder="e.g. faith-based mindset coaching">
+      </div>
+      <div class="field">
+        <label for="audience">Your Audience</label>
+        <input id="audience" type="text" placeholder="e.g. busy Christian women in their 40s">
+      </div>
+      <div class="field">
+        <label for="offer">Your Offer / Product</label>
+        <input id="offer" type="text" placeholder="e.g. a 30-day journaling membership">
+      </div>
+      <div class="field">
+        <label for="outcome">Desired Outcome</label>
+        <input id="outcome" type="text" placeholder="e.g. 100 new members in 30 days">
+      </div>
+      <div class="field">
+        <label for="detail">Detail Level</label>
+        <select id="detail">
+          <option value="standard">Standard</option>
+          <option value="detailed">Detailed</option>
+          <option value="exhaustive">Exhaustive</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="generateBtn">Generate My Mega-Prompt</button>
+    </div>
+  </div>
+
+  <div class="card" id="outputCard" style="display:none;">
+    <h2 class="section-header" style="margin-bottom:6px;">Your Mega-Prompt</h2>
+    <p class="muted" style="margin-bottom:8px;">Copy this and paste it straight into Claude.</p>
+    <div class="prompt-box" id="promptOutput"></div>
+    <div class="btn-row">
+      <button class="btn" data-copy-target="promptOutput">Copy Mega-Prompt</button>
+      <button class="btn" id="regenBtn">Spin a Fresh Version</button>
+      <button class="btn" id="saveBtn">Save to My Prompts</button>
+    </div>
+  </div>
+
+  <div class="card how-card">
+    <h3 class="section-header">How to use this</h3>
+    <ol>
+      <li>Fill in your goal and details, then generate your mega-prompt.</li>
+      <li>Copy it and paste it into a fresh chat with Claude.</li>
+      <li>Claude may ask a few follow-up questions to sharpen the work &mdash; answer them honestly and specifically.</li>
+      <li>Let Claude run the full deliverable, then refine by replying with tweaks ("make section 3 punchier", "shorten the emails", etc.).</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:6px;">My Prompts</h2>
+    <p class="muted" style="margin-bottom:12px;">Your last 8 saved mega-prompts live here on this device.</p>
+    <div id="savedList"></div>
+  </div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---------------- Mega-Prompt Generator ---------------- */
+
+var GOAL_LABELS = {
+  product: 'Create a Digital Product',
+  email: 'Write a Launch Email Sequence',
+  funnel: 'Build a Sales Funnel',
+  content: 'Plan a Month of Content',
+  salespage: 'Write a Sales Page',
+  skool: 'Grow a Skool Community',
+  voice: 'Build My Brand Voice',
+  leadmagnet: 'Create a Lead Magnet'
+};
+
+/* Persona lines per goal (with a couple of variants for variety) */
+var PERSONAS = {
+  product: [
+    'You are a seasoned digital product strategist who has launched hundreds of profitable info-products',
+    'You are an expert product creator who turns simple ideas into irresistible digital offers'
+  ],
+  email: [
+    'You are a world-class email marketer and direct-response copywriter',
+    'You are a launch copywriter who has written email sequences that have generated millions in sales'
+  ],
+  funnel: [
+    'You are a conversion-focused funnel architect who designs offers that sell while you sleep',
+    'You are a sales funnel strategist who maps the entire customer journey from click to checkout'
+  ],
+  content: [
+    'You are a content strategist who builds magnetic, consistent content calendars',
+    'You are a social media and content marketing expert who turns ideas into a month of scroll-stopping posts'
+  ],
+  salespage: [
+    'You are an elite direct-response copywriter who writes sales pages that convert cold traffic into buyers',
+    'You are a master sales-page copywriter trained in classic persuasion and modern conversion psychology'
+  ],
+  skool: [
+    'You are a community growth expert who has scaled paid Skool communities to thousands of engaged members',
+    'You are a Skool community strategist who specialises in attracting, onboarding and retaining members'
+  ],
+  voice: [
+    'You are a brand voice and messaging strategist who helps founders sound unmistakably like themselves',
+    'You are a brand strategist who distils a personality into a clear, repeatable brand voice'
+  ],
+  leadmagnet: [
+    'You are a lead-generation expert who designs lead magnets that build email lists fast',
+    'You are an opt-in strategist who creates lead magnets people happily trade their email for'
+  ]
+};
+
+/* Goal-specific numbered deliverables */
+var DELIVERABLES = {
+  product: [
+    'A shortlist of 3 product concepts that fit my niche, audience and desired outcome, with a one-line pitch for each.',
+    'For the strongest concept: a compelling product name plus 3 alternative name options.',
+    'A full outline (modules / sections / chapters) with a one-sentence summary of what each part teaches.',
+    'The transformation promise: where my audience starts and exactly where they end up after using it.',
+    'A suggested price point with a short justification, plus one order-bump or upsell idea.',
+    'A 5-bullet "why this sells" rationale I can keep for reference.'
+  ],
+  email: [
+    'A 5-email launch sequence (Tease, Reveal, Proof, Objections, Last Call) with the goal of each email noted.',
+    'A subject line plus one preview-text line for every email (give me 2 subject options each).',
+    'Full body copy for each email written in my chosen tone, with clear calls to action.',
+    'A simple send schedule (which day / time each email goes out).',
+    'One PS line idea per email to lift clicks.'
+  ],
+  funnel: [
+    'A complete funnel map from traffic source to purchase, listing every page and step in order.',
+    'The core offer plus a tripwire/entry offer and one upsell, each with a one-line description.',
+    'Headline and primary call-to-action copy for the opt-in page and the sales page.',
+    'The follow-up email touchpoints that move people through the funnel.',
+    'The 3 key metrics I should watch and a realistic target for each.'
+  ],
+  content: [
+    'A content theme or angle for each week of the month tied to my offer.',
+    'A 30-day calendar: one post idea per day with a hook line and the content format (reel, carousel, story, text, etc.).',
+    'A mix that balances value, story, social proof and soft-pitch posts (note the ratio).',
+    '5 reusable hook templates I can swap topics into.',
+    '3 calls to action that point gently toward my offer.'
+  ],
+  salespage: [
+    'A pattern of section-by-section sales page copy: headline, sub-headline, problem, story, offer stack, benefits, proof, objections, guarantee, FAQ and final CTA.',
+    'A primary headline plus 3 alternative headline options.',
+    'A bulleted benefits list written as outcomes, not features.',
+    'An objection-handling section that answers the top 4 reasons people hesitate.',
+    'A clear, confident call-to-action block I can reuse on buttons and at the close.'
+  ],
+  skool: [
+    'A positioning statement for my community: who it is for and the one transformation it delivers.',
+    'An "About" page and welcome post written in my tone.',
+    'A 4-week engagement plan with daily/weekly prompts, rituals and discussion starters.',
+    '5 free-value content ideas I can post elsewhere to attract the right members.',
+    'An onboarding flow for new members (first 7 days) so they stay and participate.'
+  ],
+  voice: [
+    'A brand voice summary in 3-5 defining adjectives with a sentence explaining each.',
+    'A "we sound like / we never sound like" comparison list.',
+    'A short messaging framework: tagline, one-liner, and a 2-3 sentence brand story.',
+    '5 example sentences rewritten in my voice (greeting, value post, pitch, objection, sign-off).',
+    'A simple do/don\'t cheat sheet I can hand to anyone writing for my brand.'
+  ],
+  leadmagnet: [
+    'A shortlist of 3 lead-magnet ideas matched to my audience and offer, with the format for each.',
+    'For the best idea: an irresistible title plus 2 alternative titles.',
+    'A full outline of the lead magnet (sections / pages / steps) with what each delivers.',
+    'Opt-in page headline and supporting copy that makes the trade feel worth it.',
+    'A natural bridge from the lead magnet to my paid offer (the next step I want them to take).'
+  ]
+};
+
+/* Tone phrasing for the tone instruction line */
+var TONE_PHRASE = {
+  warm: 'Write in a warm, casual, friendly tone &mdash; like a trusted friend who genuinely wants me to win. Use everyday language and a relaxed rhythm.',
+  professional: 'Write in a clear, professional, polished tone &mdash; credible and confident without being stiff or jargon-heavy.',
+  bold: 'Write in a bold, punchy, high-energy tone &mdash; short sentences, strong verbs, and confident statements that grab attention.',
+  inspirational: 'Write in an inspirational, uplifting tone &mdash; motivating and hopeful, helping my audience believe the outcome is truly possible for them.'
+};
+
+/* Detail-level expansion */
+var DETAIL_BLOCKS = {
+  standard: 'Keep each deliverable concise and practical. Give me the essentials I can act on right away without over-explaining.',
+  detailed: 'For each deliverable, add helpful detail: brief reasoning behind your choices and a quick example or two so I understand how to apply it.',
+  exhaustive: 'Be thorough and exhaustive. For each deliverable, include reasoning, examples, alternatives where useful, and practical implementation notes. Leave nothing important unsaid &mdash; treat this as a complete done-for-you brief.'
+};
+
+/* Formatting instruction variants for variety */
+var FORMAT_LINES = [
+  'Format your response with clear headings for each numbered deliverable, short paragraphs, and bullet points where they help readability.',
+  'Use a clean structure: a heading per deliverable, generous white space, bullets for lists, and bold for the most important takeaways.',
+  'Organise the output under numbered headings that match the deliverables below, using bullets and short paragraphs so it is easy to scan and use.'
+];
+
+var INTRO_LINES = [
+  'Here is what I am working on and exactly what I need from you.',
+  'I want your best work on this. Here is my situation and the outcome I am after.',
+  'Read everything below carefully, then deliver the work in full.'
+];
+
+function pick(arr, seed) {
+  return arr[seed % arr.length];
+}
+
+function val(id, fallback) {
+  var v = document.getElementById(id).value.trim();
+  return v || fallback;
+}
+
+var spinCounter = 0;
+
+function buildPrompt() {
+  var goal = document.getElementById('goal').value;
+  var tone = document.getElementById('tone').value;
+  var detail = document.getElementById('detail').value;
+
+  var niche = val('niche', '[my niche]');
+  var audience = val('audience', '[my ideal audience]');
+  var offer = val('offer', '[my offer or product]');
+  var outcome = val('outcome', '[the outcome I want]');
+
+  var seed = spinCounter;
+  var goalLabel = GOAL_LABELS[goal];
+
+  var persona = pick(PERSONAS[goal], seed);
+  var intro = pick(INTRO_LINES, seed);
+  var format = pick(FORMAT_LINES, seed);
+  var tonePhrase = TONE_PHRASE[tone];
+  var detailBlock = DETAIL_BLOCKS[detail];
+  var deliverables = DELIVERABLES[goal];
+
+  var lines = [];
+  lines.push('# ROLE');
+  lines.push(persona + '. Act as my dedicated expert partner for this project.');
+  lines.push('');
+  lines.push('# CONTEXT');
+  lines.push(intro);
+  lines.push('- Niche: ' + niche);
+  lines.push('- Audience: ' + audience);
+  lines.push('- Offer / product: ' + offer);
+  lines.push('- Desired outcome: ' + outcome);
+  lines.push('- Primary goal: ' + goalLabel + '.');
+  lines.push('');
+  lines.push('# YOUR TASK');
+  lines.push('Help me ' + goalLabel.toLowerCase() + ' for the audience and offer above. Deliver the following, in order:');
+  lines.push('');
+  for (var i = 0; i < deliverables.length; i++) {
+    lines.push((i + 1) + '. ' + deliverables[i]);
+  }
+  lines.push('');
+  lines.push('# DEPTH');
+  lines.push(detailBlock);
+  lines.push('');
+  lines.push('# TONE');
+  lines.push(tonePhrase);
+  lines.push('');
+  lines.push('# FORMAT');
+  lines.push(format);
+  lines.push('');
+  lines.push('# BEFORE YOU ANSWER');
+  lines.push('If anything above is unclear or you need more detail to do your best work, ask me your questions first &mdash; do not guess. Once I answer, deliver the full result.');
+
+  var text = lines.join('\n');
+  // Decode the few HTML entities used in tone/detail copy for plain-text output.
+  text = text.replace(/&mdash;/g, '—').replace(/&amp;/g, '&');
+  return { text: text, goalLabel: goalLabel };
+}
+
+function renderPrompt() {
+  var result = buildPrompt();
+  document.getElementById('promptOutput').textContent = result.text;
+  document.getElementById('outputCard').style.display = 'block';
+  return result;
+}
+
+document.getElementById('generateBtn').addEventListener('click', function() {
+  spinCounter = 0;
+  renderPrompt();
+  document.getElementById('outputCard').scrollIntoView({ behavior: 'smooth' });
+});
+
+document.getElementById('regenBtn').addEventListener('click', function() {
+  spinCounter++;
+  renderPrompt();
+});
+
+/* ---------------- Saved prompts (localStorage) ---------------- */
+var STORE_KEY = 'megaPromptSaved_v1';
+
+function getSaved() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+  catch (e) { return []; }
+}
+
+function setSaved(arr) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); } catch (e) {}
+}
+
+function renderSaved() {
+  var list = document.getElementById('savedList');
+  var saved = getSaved();
+  list.innerHTML = '';
+  if (!saved.length) {
+    list.innerHTML = '<p class="empty-note">No saved prompts yet. Generate one and hit "Save to My Prompts".</p>';
+    return;
+  }
+  for (var i = 0; i < saved.length; i++) {
+    var item = saved[i];
+    var id = 'saved_' + i;
+    var wrap = document.createElement('div');
+    wrap.className = 'saved-item';
+
+    var label = document.createElement('div');
+    label.className = 'label';
+    label.textContent = item.goalLabel;
+
+    var snippet = document.createElement('div');
+    snippet.className = 'snippet';
+    snippet.textContent = item.text.slice(0, 160).replace(/\n/g, ' ') + '...';
+
+    var hidden = document.createElement('div');
+    hidden.id = id;
+    hidden.style.display = 'none';
+    hidden.textContent = item.text;
+
+    var row = document.createElement('div');
+    row.className = 'btn-row';
+
+    var copyBtn = document.createElement('button');
+    copyBtn.className = 'btn btn-sm';
+    copyBtn.setAttribute('data-copy-target', id);
+    copyBtn.textContent = 'Copy';
+
+    var delBtn = document.createElement('button');
+    delBtn.className = 'btn btn-sm';
+    delBtn.textContent = 'Delete';
+    (function(index){
+      delBtn.addEventListener('click', function(){
+        var arr = getSaved();
+        arr.splice(index, 1);
+        setSaved(arr);
+        renderSaved();
+      });
+    })(i);
+
+    row.appendChild(copyBtn);
+    row.appendChild(delBtn);
+    wrap.appendChild(label);
+    wrap.appendChild(snippet);
+    wrap.appendChild(hidden);
+    wrap.appendChild(row);
+    list.appendChild(wrap);
+  }
+}
+
+document.getElementById('saveBtn').addEventListener('click', function() {
+  var text = document.getElementById('promptOutput').textContent;
+  if (!text) return;
+  var goalLabel = GOAL_LABELS[document.getElementById('goal').value];
+  var saved = getSaved();
+  saved.unshift({ goalLabel: goalLabel, text: text });
+  saved = saved.slice(0, 8);
+  setSaved(saved);
+  renderSaved();
+  copyText(text, this);
+  this.textContent = '✓ Saved';
+  var btn = this;
+  setTimeout(function(){ btn.textContent = 'Save to My Prompts'; btn.classList.remove('copied'); }, 2000);
+});
+
+renderSaved();
+</script>
+</body>
+</html>

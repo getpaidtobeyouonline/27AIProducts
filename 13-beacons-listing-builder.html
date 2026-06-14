@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Beacons Listing Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* Product-specific (uses brand tokens only) */
+.field-group { margin-bottom: 18px; }
+.field-hint { display: block; color: var(--text-muted); font-size: 0.82rem; margin-top: 4px; }
+.price-wrap { position: relative; }
+.price-wrap .price-prefix {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--text-secondary); font-weight: 800; pointer-events: none;
+}
+.price-wrap input { padding-left: 28px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.listing-title { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 900; font-size: 1.5rem; margin-bottom: 14px; }
+.listing-hook { margin-bottom: 16px; }
+.listing-bullets { list-style: none; margin: 0 0 16px; padding: 0; }
+.listing-bullets li { padding: 6px 0 6px 26px; position: relative; }
+.listing-bullets li::before { content: "✦"; position: absolute; left: 0; color: var(--accent); }
+.listing-cta { font-weight: 800; color: var(--text-primary); }
+.char-count { color: var(--text-muted); font-size: 0.85rem; margin-top: 14px; }
+.history-item { background: var(--bg-secondary); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+.history-item .h-title { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; margin-bottom: 6px; }
+.history-item .h-meta { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 10px; }
+.hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The Beacons Listing Builder</h1>
+  <p class="tagline">Generate a complete ready-to-paste Beacons product listing in 30 seconds</p>
+</div>
+
+<div class="container">
+
+  <!-- INPUTS -->
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:16px;">Your Product Details</h2>
+
+    <div class="field-group">
+      <label for="pName">Product Name</label>
+      <input type="text" id="pName" placeholder="e.g. The 5-Minute Morning Reset">
+    </div>
+
+    <div class="field-group">
+      <label for="pAudience">Target Audience</label>
+      <input type="text" id="pAudience" placeholder="e.g. busy mums, new coaches, side-hustlers">
+    </div>
+
+    <div class="field-group">
+      <label for="pProblem">Problem It Solves</label>
+      <input type="text" id="pProblem" placeholder="e.g. feeling scattered and unproductive before 9am">
+    </div>
+
+    <div class="field-group">
+      <label for="pIncluded">What Is Included</label>
+      <textarea id="pIncluded" rows="5" placeholder="One item per line, e.g.&#10;A 14-page printable workbook&#10;5 guided audio tracks&#10;A daily habit tracker"></textarea>
+      <span class="field-hint">One item per line.</span>
+    </div>
+
+    <div class="field-group">
+      <label for="pPrice">Price</label>
+      <div class="price-wrap">
+        <span class="price-prefix">$</span>
+        <input type="text" id="pPrice" inputmode="decimal" placeholder="27">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" id="buildBtn">Build My Listing</button>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="card hidden" id="outputCard">
+    <h2 class="section-header" style="margin-bottom:16px;">Your Beacons Listing</h2>
+
+    <div class="prompt-box" id="listingBox">
+      <div class="listing-title" id="outTitle"></div>
+      <div class="listing-hook" id="outHook"></div>
+      <ul class="listing-bullets" id="outBullets"></ul>
+      <div class="listing-cta" id="outCta"></div>
+    </div>
+
+    <div class="char-count" id="charCount"></div>
+
+    <div class="btn-row">
+      <button class="btn" id="copyFullBtn">Copy Full Listing</button>
+      <button class="btn" id="copyTitleBtn">Copy Just the Title</button>
+      <button class="btn" id="copyBulletsBtn">Copy Just the Bullets</button>
+      <button class="btn" id="regenBtn">Generate New Version</button>
+    </div>
+  </div>
+
+  <!-- HISTORY -->
+  <div class="card" id="historyCard">
+    <h2 class="section-header" style="margin-bottom:6px;">Recent Listings</h2>
+    <p class="muted" style="margin-bottom:16px;font-size:0.9rem;">Your last 5 listings, saved on this device.</p>
+    <div id="historyList"></div>
+    <p class="muted hidden" id="historyEmpty">No listings yet — build one above to get started.</p>
+  </div>
+
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ===================== LISTING GENERATOR ===================== */
+(function(){
+  var STORE_KEY = 'beacons_listing_history_v1';
+
+  // ---- Word banks ----
+  var TITLE_PREFIXES = ['The', 'Your', 'Meet', ''];
+  var TITLE_TAGS = [
+    'Your Shortcut to Results',
+    'Done-for-You & Ready to Go',
+    'The Easier Way',
+    'Built to Get You Moving',
+    'Everything You Need in One Place',
+    'Less Overwhelm, More Progress'
+  ];
+
+  var HOOK_TEMPLATES = [
+    // each gets {problem, audience, name}
+    function(d){ return 'Tired of ' + lc(d.problem) + '? ' + cap(d.name) + ' was made for ' + lc(d.audience) + ' who are ready for a real change.'; },
+    function(d){ return 'If ' + lc(d.problem) + ' has been holding you back, you are not alone. ' + cap(d.name) + ' gives ' + lc(d.audience) + ' a simple, proven way forward.'; },
+    function(d){ return 'Struggling with ' + lc(d.problem) + '? Stop guessing. ' + cap(d.name) + ' hands ' + lc(d.audience) + ' a clear path from stuck to sorted.'; },
+    function(d){ return 'You deserve more than ' + lc(d.problem) + '. ' + cap(d.name) + ' is the practical toolkit ' + lc(d.audience) + ' have been waiting for.'; },
+    function(d){ return 'Let us be honest: ' + lc(d.problem) + ' is exhausting. ' + cap(d.name) + ' makes it easy for ' + lc(d.audience) + ' to finally turn the corner.'; },
+    function(d){ return 'Imagine never dealing with ' + lc(d.problem) + ' again. ' + cap(d.name) + ' is built for ' + lc(d.audience) + ' who want results without the overwhelm.'; }
+  ];
+
+  var ACTION_VERBS = [
+    'Unlock', 'Discover', 'Master', 'Access', 'Build', 'Create', 'Transform',
+    'Save', 'Skip', 'Follow', 'Get', 'Learn', 'Plan', 'Track', 'Map',
+    'Launch', 'Simplify', 'Streamline', 'Reclaim', 'Gain'
+  ];
+
+  // Benefit endings used when we synthesise bullets beyond the included items
+  var BENEFIT_TAILS = [
+    'so you can stop wasting time and start seeing progress',
+    'designed to fit into even your busiest day',
+    'with step-by-step guidance, no guesswork required',
+    'so you feel confident from day one',
+    'that you can come back to again and again',
+    'built to make the whole process feel effortless',
+    'so you finally move past being stuck',
+    'that works whether you are starting out or starting over'
+  ];
+
+  var CTA_TEMPLATES = [
+    function(d){ return 'Grab ' + cap(d.name) + ' today for just $' + d.price + ' and start making real progress.'; },
+    function(d){ return 'Ready to leave ' + lc(d.problem) + ' behind? Get instant access for $' + d.price + '.'; },
+    function(d){ return 'Tap below, grab your copy for $' + d.price + ', and get started in minutes.'; },
+    function(d){ return 'Join the ' + lc(d.audience) + ' already using ' + cap(d.name) + ' — yours for $' + d.price + '.'; },
+    function(d){ return 'Don’t wait — secure ' + cap(d.name) + ' now for $' + d.price + ' and feel the difference.'; },
+    function(d){ return 'Your easier path starts here. Get ' + cap(d.name) + ' for $' + d.price + ' and dive in today.'; }
+  ];
+
+  // ---- helpers ----
+  function lc(s){ s = (s||'').trim(); return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+  function cap(s){ s = (s||'').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+  function pick(arr, seed){ return arr[Math.floor(seed * arr.length) % arr.length]; }
+  function rnd(){ return Math.random(); }
+  function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // Strip a leading verb-ish word from an included line so we can prepend our own verb cleanly
+  function itemToPhrase(line){
+    var s = line.trim().replace(/^[-*•\d.\)\s]+/, '').trim();
+    return s;
+  }
+
+  // Build 5 benefit bullets, each starting with an action verb
+  function buildBullets(d){
+    var items = d.included.map(itemToPhrase).filter(Boolean);
+    var verbs = shuffle(ACTION_VERBS);
+    var tails = shuffle(BENEFIT_TAILS);
+    var bullets = [];
+    var vi = 0, ti = 0;
+
+    // From included items first
+    for (var i = 0; i < items.length && bullets.length < 5; i++){
+      var verb = verbs[vi++ % verbs.length];
+      var phrase = lc(items[i]);
+      bullets.push(verb + ' ' + phrase);
+    }
+
+    // Synthesised benefit bullets to reach 5
+    var fillers = [
+      function(){ return verbs[vi++ % verbs.length] + ' a clear, repeatable system for ' + lc(d.audience) + ', ' + tails[ti++ % tails.length]; },
+      function(){ return verbs[vi++ % verbs.length] + ' the confidence to move past ' + lc(d.problem) + ', ' + tails[ti++ % tails.length]; },
+      function(){ return verbs[vi++ % verbs.length] + ' everything you need to get started fast, ' + tails[ti++ % tails.length]; },
+      function(){ return verbs[vi++ % verbs.length] + ' real momentum, ' + tails[ti++ % tails.length]; },
+      function(){ return verbs[vi++ % verbs.length] + ' your time back, ' + tails[ti++ % tails.length]; }
+    ];
+    var fi = 0;
+    while (bullets.length < 5){
+      bullets.push(fillers[fi++ % fillers.length]());
+    }
+
+    // If we have more than 5 items, trim to 5 (already capped above)
+    return bullets.slice(0, 5).map(function(b){ return cap(b); });
+  }
+
+  function buildTitle(d){
+    var prefix = pick(TITLE_PREFIXES, rnd());
+    var tag = pick(TITLE_TAGS, rnd());
+    var core = cap(d.name);
+    var titlePart = (prefix ? prefix + ' ' : '') + core;
+    return titlePart + ' — ' + tag;
+  }
+
+  // Returns a listing object
+  function generate(d){
+    var title = buildTitle(d);
+    var hook = pick(HOOK_TEMPLATES, rnd())(d);
+    var bullets = buildBullets(d);
+    var cta = pick(CTA_TEMPLATES, rnd())(d);
+    return { title: title, hook: hook, bullets: bullets, cta: cta };
+  }
+
+  function listingToText(l){
+    var lines = [];
+    lines.push(l.title);
+    lines.push('');
+    lines.push(l.hook);
+    lines.push('');
+    l.bullets.forEach(function(b){ lines.push('✦ ' + b); });
+    lines.push('');
+    lines.push(l.cta);
+    return lines.join('\n');
+  }
+
+  // ---- DOM refs ----
+  var $ = function(id){ return document.getElementById(id); };
+  var currentInputs = null;
+
+  function readInputs(){
+    var name = $('pName').value.trim();
+    var audience = $('pAudience').value.trim();
+    var problem = $('pProblem').value.trim();
+    var includedRaw = $('pIncluded').value;
+    var price = $('pPrice').value.trim().replace(/^\$/, '');
+
+    return {
+      name: name || 'This Product',
+      audience: audience || 'people like you',
+      problem: problem || 'feeling stuck',
+      included: includedRaw.split('\n').map(function(x){ return x.trim(); }).filter(Boolean),
+      price: price || '27'
+    };
+  }
+
+  function renderListing(l){
+    $('outTitle').textContent = l.title;
+    $('outHook').textContent = l.hook;
+    var ul = $('outBullets');
+    ul.innerHTML = '';
+    l.bullets.forEach(function(b){
+      var li = document.createElement('li');
+      li.textContent = b;
+      ul.appendChild(li);
+    });
+    $('outCta').textContent = l.cta;
+    var txt = listingToText(l);
+    $('charCount').textContent = 'Character count: ' + txt.length + ' (including spaces)';
+    $('outputCard').classList.remove('hidden');
+    window._currentListing = l;
+  }
+
+  // ---- history (localStorage) ----
+  function loadHistory(){
+    try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+    catch(e){ return []; }
+  }
+  function saveHistory(arr){
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(arr.slice(0, 5))); } catch(e){}
+  }
+  function addToHistory(l){
+    var arr = loadHistory();
+    arr.unshift({ title: l.title, text: listingToText(l), at: Date.now() });
+    arr = arr.slice(0, 5);
+    saveHistory(arr);
+    renderHistory();
+  }
+  function fmtTime(ts){
+    try {
+      var d = new Date(ts);
+      return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    } catch(e){ return ''; }
+  }
+  function renderHistory(){
+    var arr = loadHistory();
+    var wrap = $('historyList');
+    wrap.innerHTML = '';
+    if (!arr.length){ $('historyEmpty').classList.remove('hidden'); return; }
+    $('historyEmpty').classList.add('hidden');
+    arr.forEach(function(item){
+      var div = document.createElement('div');
+      div.className = 'history-item';
+
+      var t = document.createElement('div');
+      t.className = 'h-title';
+      t.textContent = item.title;
+      div.appendChild(t);
+
+      var m = document.createElement('div');
+      m.className = 'h-meta';
+      m.textContent = fmtTime(item.at);
+      div.appendChild(m);
+
+      var btn = document.createElement('button');
+      btn.className = 'btn';
+      btn.textContent = 'Copy Listing';
+      btn.addEventListener('click', function(){ copyText(item.text, btn); });
+      div.appendChild(btn);
+
+      wrap.appendChild(div);
+    });
+  }
+
+  // ---- events ----
+  $('buildBtn').addEventListener('click', function(){
+    currentInputs = readInputs();
+    var l = generate(currentInputs);
+    renderListing(l);
+    addToHistory(l);
+    $('outputCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  $('regenBtn').addEventListener('click', function(){
+    if (!currentInputs) currentInputs = readInputs();
+    var l = generate(currentInputs);
+    renderListing(l);
+    addToHistory(l);
+  });
+
+  $('copyFullBtn').addEventListener('click', function(){
+    if (window._currentListing) copyText(listingToText(window._currentListing), this);
+  });
+  $('copyTitleBtn').addEventListener('click', function(){
+    if (window._currentListing) copyText(window._currentListing.title, this);
+  });
+  $('copyBulletsBtn').addEventListener('click', function(){
+    if (window._currentListing){
+      var b = window._currentListing.bullets.map(function(x){ return '✦ ' + x; }).join('\n');
+      copyText(b, this);
+    }
+  });
+
+  // init
+  renderHistory();
+})();
+</script>
+</body>
+</html>

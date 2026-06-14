@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Complete AI Toolkit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+/* Page-specific (uses brand tokens only) */
+.section { margin-bottom: 40px; }
+.section > h2.section-header { font-size: clamp(1.5rem, 3.5vw, 2rem); margin-bottom: 6px; }
+.section-desc { color: var(--text-muted); margin-bottom: 16px; max-width: 760px; }
+.prompt-title { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; font-size: 1.15rem; margin-bottom: 8px; }
+.prompt-foot { display: flex; justify-content: flex-end; margin-top: 8px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.grid .card { margin-bottom: 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 8px auto 28px; max-width: 900px; }
+.toc a { color: var(--bg-primary); background: var(--accent); text-decoration: none; padding: 6px 14px; border-radius: 20px; font-weight: 800; font-size: 0.85rem; transition: all .2s ease; }
+.toc a:hover { background: var(--accent-light); box-shadow: 0 0 14px rgba(255, 255, 255,0.5); }
+.divider { height: 1px; background: var(--border); border: none; margin: 0 0 28px; opacity: 0.5; }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>My Complete AI Toolkit</h1>
+  <p class="tagline">Every AI prompt system and workflow I use to run my business every single day.</p>
+</div>
+
+<div class="container">
+
+  <nav class="toc">
+    <a href="#s1">Morning Routine</a>
+    <a href="#s2">Content Creation</a>
+    <a href="#s3">Product Creation</a>
+    <a href="#s4">Launch Emails</a>
+    <a href="#s5">Skool Community</a>
+    <a href="#s6">Substack</a>
+    <a href="#s7">DM Scripts</a>
+    <a href="#s8">Testimonials</a>
+    <a href="#s9">Top 20 Prompts</a>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section class="section" id="s1">
+    <h2 class="section-header">Section 1 — My Claude Morning Routine Prompts</h2>
+    <p class="section-desc">The three prompts I run first thing every morning to set my priorities, generate fresh content, and protect my time.</p>
+
+    <div class="card">
+      <div class="prompt-title">Daily Planning Prompt</div>
+      <div class="prompt-box" id="p1-1">I am a [your niche] entrepreneur. My income goal this month is $[amount]. My current focus is [current project]. Give me my top 3 priorities for today, one income-generating action I should take today, and one piece of content I should create today. Be specific and practical.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p1-1">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">Content Idea Prompt</div>
+      <div class="prompt-box" id="p1-2">I help [your audience] to [achieve what outcome]. Based on what is trending in the online business and AI income space right now give me 5 specific content ideas for today. For each idea give me the hook, the main point, and the CTA. Format for [Instagram/Threads/Skool].</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p1-2">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">Day Prioritisation Prompt</div>
+      <div class="prompt-box" id="p1-3">Here is everything on my to-do list today: [paste your list]. I have [X hours] available. My most important business goal right now is [goal]. Tell me what to do first, what to delegate or delete, and what to move to tomorrow. Give me a realistic time-blocked schedule.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p1-3">Copy</button></div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECTION 2 -->
+  <section class="section" id="s2">
+    <h2 class="section-header">Section 2 — My Content Creation Workflow</h2>
+    <p class="section-desc">How I capture my voice once, then batch and repurpose content so I never stare at a blank page again.</p>
+
+    <div class="card">
+      <div class="prompt-title">The Voice Capture Prompt</div>
+      <div class="prompt-box" id="p2-1">Here is a sample of my writing: [paste 3 to 5 of your own social media posts or emails]. Analyse my writing voice. Identify my sentence length, tone, vocabulary, what I never say, and my unique style. Then write a voice profile I can paste at the start of any future Claude conversation so Claude always writes in my voice.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p2-1">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The Batch Content Prompt</div>
+      <div class="prompt-box" id="p2-2">I am a [your niche] who helps [your audience] to [outcome]. Write 10 Instagram captions in my voice for the topic of [topic]. Each caption should have a scroll-stopping hook on the first line, 3 to 5 lines of value or story, and a clear CTA. Keep them conversational and human. No hashtags.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p2-2">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The Repurposing Prompt</div>
+      <div class="prompt-box" id="p2-3">Here is a piece of content I have already written: [paste your content]. Repurpose this into 5 different formats: 1 Threads post under 280 characters, 1 Skool community post with an engagement question, 1 email subject line and preview text, 1 Instagram caption, and 1 Substack note. Keep my voice consistent across all formats.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p2-3">Copy</button></div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECTION 3 -->
+  <section class="section" id="s3">
+    <h2 class="section-header">Section 3 — My Product Creation System</h2>
+    <p class="section-desc">From idea to finished product to listing. This is the exact sequence I use to ship a digital product fast.</p>
+
+    <div class="card">
+      <div class="prompt-title">The Product Idea Prompt</div>
+      <div class="prompt-box" id="p3-1">I help [your audience] to [outcome]. They struggle most with [top 3 pain points]. Generate 20 specific digital product ideas I could build and sell for $17 to $97. For each idea include the product name, the format such as PDF or checklist or prompt pack or HTML tool, the problem it solves, and the suggested price.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p3-1">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The Product Builder Prompt</div>
+      <div class="prompt-box" id="p3-2">I am building a digital product called [product name] for [your audience]. The product should help them [specific outcome]. Build the complete product content including an introduction, [X] main sections each with actionable content, a conclusion with next steps, and a bonus tip. Write in a warm practical tone. Format it cleanly with headers and bullet points.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p3-2">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The Beacons Listing Prompt</div>
+      <div class="prompt-box" id="p3-3">Write a complete Beacons product listing for my digital product called [product name] priced at $[price] for [your audience]. Include a punchy product title, a 2-sentence hook that leads with the problem, 5 benefit-driven bullet points starting with action verbs, and a 1-sentence CTA. Keep it under 150 words total.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p3-3">Copy</button></div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECTION 4 -->
+  <section class="section" id="s4">
+    <h2 class="section-header">Section 4 — My Launch Email Sequence Prompts</h2>
+    <p class="section-desc">The three emails that do the heavy lifting on every launch: launch day, last chance, and post-launch.</p>
+
+    <div class="card">
+      <div class="prompt-title">The Launch Day Email Prompt</div>
+      <div class="prompt-box" id="p4-1">Write a launch day email for my product called [product name] priced at $[price]. The email should be short, hype, and warm. One thought per line. Lots of white space. Include the price, a brief list of what is inside using checkmarks, the deadline, and a clear CTA with link placeholder. Sign off warmly. Maximum 200 words.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p4-1">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The Last Chance Email Prompt</div>
+      <div class="prompt-box" id="p4-2">Write a last chance email for my product [product name]. The price goes from $[current price] to $[new price] in [X hours]. The email must be under 100 words. One thought per line. Maximum urgency. Include the exact deadline and the link. No fluff. Just urgency and the link.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p4-2">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The Post-Launch Email Prompt</div>
+      <div class="prompt-box" id="p4-3">Write a post-launch email announcing that the launch of [product name] is over and the price has gone to $[new price]. Celebrate the buyers. Make non-buyers feel a gentle FOMO. Keep the product available at the new price. Under 150 words. Warm tone. One thought per line.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p4-3">Copy</button></div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECTION 5 -->
+  <section class="section" id="s5">
+    <h2 class="section-header">Section 5 — My Skool Community Management Prompts</h2>
+    <p class="section-desc">Keep your community alive and warm with daily posts, member welcomes, and gentle re-engagement.</p>
+
+    <div class="card">
+      <div class="prompt-title">The Daily Post Prompt</div>
+      <div class="prompt-box" id="p5-1">I run a Skool community for [your audience] focused on [community topic]. Write a [post type — value/engagement/story/offer] post for today. The post should have a scroll-stopping first line, 3 to 5 lines of value or story, and end with a question that invites comments. Keep it warm and community-focused. Under 150 words.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p5-1">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The New Member Welcome Prompt</div>
+      <div class="prompt-box" id="p5-2">Write a warm welcome post for a new member named [name] who just joined my Skool community for [community topic]. Ask them one specific question to get them talking. Keep it personal, warm, and under 80 words. Make them feel seen and excited to be here.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p5-2">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The Re-engagement Prompt</div>
+      <div class="prompt-box" id="p5-3">Some members of my Skool community have gone quiet. Write a re-engagement post that pulls them back in without making them feel guilty. The post should feel warm and inviting. Reference the value they are missing. End with a low-barrier action they can take right now. Under 120 words.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p5-3">Copy</button></div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECTION 6 -->
+  <section class="section" id="s6">
+    <h2 class="section-header">Section 6 — My Substack Writing Prompts</h2>
+    <p class="section-desc">Long-form newsletters and quick Notes that build trust and pull readers into your world.</p>
+
+    <div class="card">
+      <div class="prompt-title">The Newsletter Prompt</div>
+      <div class="prompt-box" id="p6-1">Write a Substack newsletter for my audience of [your audience] on the topic of [topic]. Open with a personal story or relatable scenario. Build to one key insight or lesson. End with a practical action step and a soft CTA to [your offer or community]. Between 400 and 600 words. Warm conversational tone. British spelling.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p6-1">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The Substack Note Prompt</div>
+      <div class="prompt-box" id="p6-2">Write 5 Substack Notes on the topic of [topic] for my audience of [your audience]. Each note should be under 280 characters with a scroll-stopping first line. Mix these styles: one bold one-liner, one mini story, one question, one contrarian take, and one practical tip. No hashtags.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p6-2">Copy</button></div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECTION 7 -->
+  <section class="section" id="s7">
+    <h2 class="section-header">Section 7 — My DM Script Prompts</h2>
+    <p class="section-desc">Personal, genuine outreach and follow-ups that feel like a conversation, never a pitch.</p>
+
+    <div class="card">
+      <div class="prompt-title">The Warm Outreach DM Prompt</div>
+      <div class="prompt-box" id="p7-1">Write a DM script for reaching out to [describe the person — warm follower/community member/past buyer] about my [product/offer name] priced at $[price]. The DM should feel personal and genuine. Open with a reference to something specific about them. Mention the offer naturally without being pushy. End with a question not a hard sell. Under 80 words.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p7-1">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The Follow-Up DM Prompt</div>
+      <div class="prompt-box" id="p7-2">Write a follow-up DM for someone who showed interest in [your offer] but did not buy. They [saw your post/replied to your story/said they were interested] [X days] ago. The follow-up should feel warm and helpful not desperate. Remind them of the value and the deadline if applicable. Under 60 words.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p7-2">Copy</button></div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECTION 8 -->
+  <section class="section" id="s8">
+    <h2 class="section-header">Section 8 — My Testimonial Collection System</h2>
+    <p class="section-desc">Get useful testimonials with ease, then turn each one into three marketing-ready versions.</p>
+
+    <div class="card">
+      <div class="prompt-title">The Testimonial Request Prompt</div>
+      <div class="prompt-box" id="p8-1">Write a testimonial request message for a buyer of my product [product name]. The message should be warm and casual. Ask them one specific question that will produce a useful testimonial — not just how did you like it. Make it easy to say yes. Under 60 words. Can be sent as a DM or email.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p8-1">Copy</button></div>
+    </div>
+
+    <div class="card">
+      <div class="prompt-title">The Testimonial Transformer Prompt</div>
+      <div class="prompt-box" id="p8-2">Here is a testimonial I received: [paste testimonial]. Transform this into three polished versions I can use in my marketing: one short punchy quote under 20 words, one medium version with context under 50 words, and one full version that tells the transformation story under 100 words. Keep the buyer's authentic voice.</div>
+      <div class="prompt-foot"><button class="btn" data-copy-target="p8-2">Copy</button></div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- SECTION 9 -->
+  <section class="section" id="s9">
+    <h2 class="section-header">Section 9 — My Favourite 20 Claude Prompts</h2>
+    <p class="section-desc">Twenty ready-to-use prompts I reach for again and again. Personalise the [brackets] and paste straight into Claude.</p>
+
+    <div class="grid">
+
+      <div class="card">
+        <div class="prompt-title">1. Bio Writer</div>
+        <div class="prompt-box" id="p9-1">Write 3 versions of a social media bio for me. I help [your audience] to [outcome] and I sell [main offer]. Version 1 should be punchy and confident, version 2 warm and relatable, version 3 results-focused with a number or proof point. Each must be under 150 characters, lead with who I help, and end with a clear next step or link cue. Plain language, no jargon.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-1">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">2. Offer Namer</div>
+        <div class="prompt-box" id="p9-2">I have a [product type] that helps [your audience] to [outcome] in [timeframe]. Give me 15 name ideas. Mix these styles: clear and benefit-driven, curiosity-led, transformation-focused, and a few playful options. For each name add a one-line reason it works. Then recommend your top 3 and tell me which audience each name fits best.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-2">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">3. Price Justifier</div>
+        <div class="prompt-box" id="p9-3">My product [product name] is priced at $[price] and helps [your audience] to [outcome]. Write 5 short value statements that justify this price by framing it against the cost of the problem, the time it saves, the alternative of doing nothing, the price of figuring it out alone, and the long-term payoff. Keep each statement under 30 words and confident, never apologetic.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-3">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">4. Content Hook Generator</div>
+        <div class="prompt-box" id="p9-4">Give me 20 scroll-stopping first-line hooks for content about [topic] aimed at [your audience]. Mix these hook types: bold claim, surprising stat, relatable pain, contrarian take, curiosity gap, and direct call-out. Each hook must be one line, under 15 words, and make the reader need to keep reading. No clickbait that I cannot back up.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-4">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">5. Email Subject Line Writer</div>
+        <div class="prompt-box" id="p9-5">Write 15 email subject lines for an email about [topic/offer] going to [your audience]. Mix curiosity, benefit-driven, urgency, personal/story, and question styles. Keep each under 50 characters so they do not get cut off on mobile. For my top 3, suggest matching preview text under 80 characters. No spammy words or all caps.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-5">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">6. Objection Handler</div>
+        <div class="prompt-box" id="p9-6">My offer is [product name] at $[price] for [your audience]. List the top 7 objections this audience has before buying, such as price, time, "will this work for me", and trust. For each objection write a warm, honest 2-sentence response I can use in content, emails, or DMs. Address the real fear underneath, do not dismiss it.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-6">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">7. Bundle Creator</div>
+        <div class="prompt-box" id="p9-7">Here are my current products: [list your products with prices]. Help me design a bundle for [your audience] who want [outcome]. Suggest which products to combine, a compelling bundle name, the individual total value, a discounted bundle price, and a 2-sentence pitch explaining why the bundle is a no-brainer. Make the savings obvious.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-7">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">8. Affiliate Recruiter Post</div>
+        <div class="prompt-box" id="p9-8">Write a post inviting people to become affiliates for my product [product name] which pays [commission %] commission. The post should excite [your audience] about earning by sharing something they already love. Include who it is perfect for, what they earn, how easy it is to start, and a clear call to action to join. Warm and energising tone. Under 150 words.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-8">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">9. Flash Sale Email</div>
+        <div class="prompt-box" id="p9-9">Write a flash sale email for [product name]. The sale lasts [X hours] and the price drops from $[regular price] to $[sale price]. Open with a punchy reason for the sale, state the offer clearly, list what is inside with checkmarks, give the exact deadline, and end with a strong CTA and link placeholder. One thought per line. Under 180 words.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-9">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">10. Community Engagement Post</div>
+        <div class="prompt-box" id="p9-10">Write a community engagement post for my [Skool/Facebook] group of [your audience] focused on [community topic]. The goal is comments, not sales. Open with a relatable line, share a quick thought or mini win, then ask one easy, specific question that almost anyone can answer in a few words. Keep it warm and casual. Under 120 words.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-10">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">11. Product Validator</div>
+        <div class="prompt-box" id="p9-11">I am thinking of creating [product idea] for [your audience] at $[price]. Before I build it, stress-test the idea. Tell me: who exactly would buy this and why, what objections they might have, whether the price feels right for the value, what is missing, and 3 ways to make it irresistible. Be honest, not just encouraging.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-11">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">12. Niche Clarifier</div>
+        <div class="prompt-box" id="p9-12">Help me get crystal clear on my niche. Here is what I currently do: [describe your work, audience, and offers]. Ask me up to 5 sharp questions one at a time to narrow my focus, then write a single clear positioning statement in the format: "I help [specific audience] to [specific outcome] without [common pain]." Give me 3 versions to choose from.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-12">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">13. Brand Voice Extractor</div>
+        <div class="prompt-box" id="p9-13">Here are 3 to 5 samples of my writing: [paste samples]. Extract my brand voice. Describe my tone, typical sentence length, favourite words and phrases, words I avoid, and the feeling my writing creates. Then write a reusable voice guide I can paste at the top of any prompt so everything you write sounds like me.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-13">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">14. Lead Magnet Idea Generator</div>
+        <div class="prompt-box" id="p9-14">I help [your audience] to [outcome] and my main paid offer is [offer]. Generate 10 lead magnet ideas that solve a quick, specific problem and naturally lead into my paid offer. For each idea give the title, the format such as checklist, template, or mini guide, the quick win it delivers, and how it bridges to my offer.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-14">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">15. Upsell Creator</div>
+        <div class="prompt-box" id="p9-15">Someone just bought my product [product name] at $[price]. Suggest 5 upsell or order-bump ideas that complement it perfectly for [your audience]. For each, give the upsell name, what it adds, a suggested price, and a 1-sentence pitch that makes it feel like the obvious next step. Keep upsells affordable relative to the main offer.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-15">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">16. Re-engagement Email</div>
+        <div class="prompt-box" id="p9-16">Write a re-engagement email for subscribers who have gone quiet on my list of [your audience]. The tone should be warm and human, never guilt-trippy. Acknowledge it has been a while, remind them what I help with, share one quick valuable tip, and invite them to reply or click. Keep it under 150 words. One thought per line.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-16">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">17. Testimonial Requester</div>
+        <div class="prompt-box" id="p9-17">Write a short, warm message asking a happy buyer of [product name] for a testimonial. Ask one specific question that draws out a real result or transformation, such as what changed for them since using it. Make it casual and easy to answer, reassure them a few sentences is plenty, and thank them in advance. Under 60 words.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-17">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">18. Social Proof Post</div>
+        <div class="prompt-box" id="p9-18">Here is a testimonial or result from a customer: [paste testimonial or result]. Turn this into a social media post for [your audience] that shares the win without bragging. Open with the transformation, weave in the quote naturally, add a line on what made it possible, and end with a soft invitation to [your offer or community]. Under 130 words.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-18">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">19. Launch Countdown Post</div>
+        <div class="prompt-box" id="p9-19">Write a launch countdown post for [product name] launching in [X days/hours] at [launch price]. Build anticipation for [your audience]. Open with a hook that creates curiosity, tease what is coming and who it is for, mention the special launch price or bonus, and end with a clear instruction on what to do to be ready. Energising and warm. Under 120 words.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-19">Copy</button></div>
+      </div>
+
+      <div class="card">
+        <div class="prompt-title">20. Income Goal Reverse Engineer</div>
+        <div class="prompt-box" id="p9-20">My income goal is $[amount] in [timeframe]. My current offers and prices are: [list offers with prices]. Reverse-engineer the goal for me. Show how many sales of each offer it would take, suggest a realistic mix, identify the single biggest lever, and give me a simple weekly action plan to hit the number. Be practical and specific.</div>
+        <div class="prompt-foot"><button class="btn" data-copy-target="p9-20">Copy</button></div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+</script>
+</body>
+</html>

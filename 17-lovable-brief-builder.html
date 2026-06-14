@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Lovable Brief Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* Product-specific (uses brand tokens only) */
+.field { margin-bottom: 18px; }
+textarea { min-height: 90px; resize: vertical; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.hidden { display: none; }
+.score-wrap { text-align: center; margin-bottom: 18px; }
+.score-num {
+  font-family: 'Playfair Display', serif; font-weight: 900;
+  font-size: 3.4rem; line-height: 1;
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+}
+.score-label { color: var(--text-muted); font-size: 0.95rem; letter-spacing: .04em; text-transform: uppercase; }
+.score-track { height: 12px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 20px; overflow: hidden; margin: 12px auto 0; max-width: 480px; }
+.score-fill { height: 100%; background: var(--gold-gradient); width: 0; transition: width .6s ease; }
+.tips { background: var(--bg-secondary); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 16px; margin-top: 14px; }
+.tips h3 { color: var(--text-secondary); font-size: 1.05rem; margin-bottom: 8px; }
+.tips ul { margin: 0; padding-left: 20px; }
+.tips li { color: var(--text-muted); margin-bottom: 6px; }
+.history-item { background: var(--bg-secondary); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px; margin-bottom: 12px; }
+.history-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.history-meta .ts { color: var(--text-muted); font-size: 0.85rem; }
+.history-snippet { color: var(--text-primary); font-size: 0.9rem; max-height: 90px; overflow: hidden; }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <div class="page-header">
+    <h1>The Lovable Brief Builder</h1>
+    <p class="tagline">Generate a perfect Lovable build brief in 60 seconds and get it right the first time</p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:18px;">Tell Us About Your Build</h2>
+
+    <div class="field">
+      <label for="what">What Do You Want to Build</label>
+      <textarea id="what" placeholder="e.g. A booking website for my home-cleaning business"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="who">Who Is It For</label>
+      <input type="text" id="who" placeholder="e.g. Busy homeowners in my local area">
+    </div>
+
+    <div class="field">
+      <label for="functions">What Should It Do (list main functions)</label>
+      <textarea id="functions" placeholder="One per line, e.g.&#10;Let customers pick a date and time&#10;Take a deposit payment&#10;Send confirmation emails"></textarea>
+    </div>
+
+    <div class="field">
+      <label for="look">How Should It Look (colours, style, feel)</label>
+      <input type="text" id="look" placeholder="e.g. Clean and calming, soft blues and white, friendly">
+    </div>
+
+    <div class="field">
+      <label for="features">Any Specific Features</label>
+      <textarea id="features" placeholder="e.g. Stripe payments, a customer login area, an admin dashboard"></textarea>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" id="buildBtn">Build My Brief</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultCard">
+    <h2 class="section-header" style="margin-bottom:18px;">Your Lovable Build Brief</h2>
+
+    <div class="score-wrap">
+      <div class="score-num" id="scoreNum">0%</div>
+      <div class="score-label">Brief Quality Score</div>
+      <div class="score-track"><div class="score-fill" id="scoreFill"></div></div>
+    </div>
+
+    <div class="tips hidden" id="tipsBox">
+      <h3>Boost Your Score</h3>
+      <ul id="tipsList"></ul>
+    </div>
+
+    <div class="prompt-box" id="briefBox"></div>
+
+    <div class="btn-row">
+      <button class="btn" id="copyBtn">Copy Full Brief</button>
+      <button class="btn" id="refineBtn">Generate Refined Version</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="section-header" style="margin-bottom:14px;">Brief History</h2>
+    <p class="muted" id="historyEmpty">Your last 3 briefs will appear here.</p>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---------- Lovable Brief Builder ---------- */
+var STORE_KEY = 'lovableBriefHistory';
+
+function val(id){ return document.getElementById(id).value.trim(); }
+function wordCount(s){ return s ? s.split(/\s+/).filter(Boolean).length : 0; }
+function lines(s){ return s ? s.split(/\n|,|;/).map(function(x){return x.trim();}).filter(Boolean) : []; }
+function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+function gather(){
+  return {
+    what: val('what'),
+    who: val('who'),
+    functions: val('functions'),
+    look: val('look'),
+    features: val('features')
+  };
+}
+
+/* Score: filled fields + depth (length / word counts / specifics). 100 max. */
+function scoreBrief(d){
+  var s = 0;
+  // Filled fields — up to 50 (10 each)
+  if (d.what) s += 10;
+  if (d.who) s += 10;
+  if (d.functions) s += 10;
+  if (d.look) s += 10;
+  if (d.features) s += 10;
+  // Depth of "what" — up to 12
+  s += Math.min(12, wordCount(d.what) * 1.5);
+  // Number of functions listed — up to 18 (6 each, 3 funcs = full)
+  s += Math.min(18, lines(d.functions).length * 6);
+  // Audience specificity — up to 8
+  s += Math.min(8, wordCount(d.who) * 2);
+  // Design detail — up to 6
+  s += Math.min(6, wordCount(d.look) * 1.2);
+  // Specific features — up to 6
+  s += Math.min(6, lines(d.features).length * 3);
+  return Math.max(0, Math.min(100, Math.round(s)));
+}
+
+function tipsFor(d){
+  var t = [];
+  if (!d.what || wordCount(d.what) < 8) t.push('Describe what you want to build in a full sentence or two — what it is and why it exists.');
+  if (!d.who) t.push('Name who it is for. Be specific about the type of person and their situation.');
+  else if (wordCount(d.who) < 4) t.push('Add more detail about your audience — who they are and what they need.');
+  if (lines(d.functions).length < 3) t.push('List at least 3 main functions, one per line, so the core features are crystal clear.');
+  if (!d.look) t.push('Add a look and feel — colours, style words (modern, playful, premium) and the mood you want.');
+  if (!d.features) t.push('Note any specific features (payments, logins, dashboards, integrations) so nothing gets missed.');
+  return t;
+}
+
+function buildBrief(d, refined){
+  var fns = lines(d.functions);
+  var feats = lines(d.features);
+  var what = d.what || 'an application';
+  var who = d.who || 'a general audience';
+  var look = d.look || 'a clean, modern, professional style';
+
+  var out = [];
+  out.push('LOVABLE BUILD BRIEF');
+  out.push('===================');
+  out.push('');
+
+  out.push('PROJECT DESCRIPTION');
+  out.push('I want to build ' + lowerFirst(what) + '. The goal is to create a polished, working application that is intuitive to use and looks professional from the first screen. Please scaffold the full project, build out the pages and components, and wire up the core logic so it runs end to end.');
+  out.push('');
+
+  out.push('TARGET AUDIENCE');
+  out.push('The primary users are ' + lowerFirst(who) + '. Design every decision around their needs: clear navigation, plain language, and a frictionless path to the main action.');
+  out.push('');
+
+  out.push('CORE FUNCTIONALITY');
+  if (fns.length){
+    fns.forEach(function(f){ out.push('- ' + cap(f)); });
+  } else {
+    out.push('- (Add the main functions this app must perform)');
+  }
+  out.push('');
+
+  out.push('DESIGN SPECIFICATIONS');
+  out.push('Visual direction: ' + look + '.');
+  out.push('Apply this consistently across typography, colour palette, spacing, and components. Use a cohesive design system with a clear visual hierarchy, generous white space, and accessible colour contrast.');
+  if (refined){
+    out.push('Use a responsive layout (mobile-first), rounded corners, subtle shadows or depth, and smooth hover/focus states. Keep the interface uncluttered.');
+  }
+  out.push('');
+
+  out.push('USER EXPERIENCE REQUIREMENTS');
+  out.push('- Fully responsive on mobile, tablet, and desktop.');
+  out.push('- Fast, obvious primary call-to-action on each key screen.');
+  out.push('- Clear empty states, loading states, and friendly error messages.');
+  out.push('- Accessible: keyboard navigable, readable font sizes, sensible labels.');
+  if (refined){
+    out.push('- Smooth transitions and micro-interactions that feel responsive, not flashy.');
+    out.push('- Confirmation feedback after every important action (saved, sent, paid).');
+  }
+  out.push('');
+
+  out.push('TECHNICAL NOTES');
+  if (feats.length){
+    out.push('Specific features to include:');
+    feats.forEach(function(f){ out.push('- ' + cap(f)); });
+  } else {
+    out.push('- Use sensible, modern defaults for the stack and data handling.');
+  }
+  out.push('- Keep the codebase clean and componentised so it is easy to extend.');
+  out.push('- Validate user input and handle edge cases gracefully.');
+  if (refined){
+    out.push('- Persist data appropriately and structure it so future features slot in easily.');
+    out.push('- Add basic security best practices (input sanitisation, safe defaults).');
+  }
+  out.push('');
+
+  out.push('SUGGESTED FOLLOW-UP PROMPTS');
+  out.push('1. "Now refine the visual design — tighten spacing and make the primary CTA stand out more."');
+  out.push('2. "Add error handling and loading states to every form and action."');
+  out.push('3. "Make the whole app fully responsive and test it at mobile width."');
+  if (fns[0]) out.push('4. "Expand the ' + lowerFirst(fns[0]) + ' feature with more detail and edge-case handling."');
+  else out.push('4. "Add the main feature flow step by step and let me review each part."');
+  out.push('5. "Walk me through how the app works, then suggest 3 improvements."');
+
+  return out.join('\n');
+}
+
+function lowerFirst(s){ return s ? s.charAt(0).toLowerCase() + s.slice(1) : s; }
+
+function render(d, refined){
+  var brief = buildBrief(d, refined);
+  var score = scoreBrief(d);
+  document.getElementById('briefBox').textContent = brief;
+  document.getElementById('scoreNum').textContent = score + '%';
+  document.getElementById('scoreFill').style.width = score + '%';
+
+  var tipsBox = document.getElementById('tipsBox');
+  var tipsList = document.getElementById('tipsList');
+  if (score < 80){
+    var tips = tipsFor(d);
+    tipsList.innerHTML = '';
+    tips.forEach(function(t){ var li = document.createElement('li'); li.textContent = t; tipsList.appendChild(li); });
+    tipsBox.classList.remove('hidden');
+  } else {
+    tipsBox.classList.add('hidden');
+  }
+
+  document.getElementById('resultCard').classList.remove('hidden');
+  return brief;
+}
+
+/* History (localStorage, last 3) */
+function loadHistory(){ try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; } catch(e){ return []; } }
+function saveHistory(arr){ try { localStorage.setItem(STORE_KEY, JSON.stringify(arr)); } catch(e){} }
+function addHistory(brief, score){
+  var arr = loadHistory();
+  arr.unshift({ brief: brief, score: score, ts: Date.now() });
+  arr = arr.slice(0, 3);
+  saveHistory(arr);
+  renderHistory();
+}
+function renderHistory(){
+  var arr = loadHistory();
+  var list = document.getElementById('historyList');
+  var empty = document.getElementById('historyEmpty');
+  list.innerHTML = '';
+  if (!arr.length){ empty.classList.remove('hidden'); return; }
+  empty.classList.add('hidden');
+  arr.forEach(function(item, i){
+    var wrap = document.createElement('div');
+    wrap.className = 'history-item';
+
+    var meta = document.createElement('div');
+    meta.className = 'history-meta';
+    var ts = document.createElement('span');
+    ts.className = 'ts';
+    var d = new Date(item.ts);
+    ts.textContent = 'Quality ' + item.score + '% · ' + d.toLocaleString();
+    var btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.textContent = 'Copy';
+    (function(text){ btn.addEventListener('click', function(){ copyText(text, btn); }); })(item.brief);
+    meta.appendChild(ts); meta.appendChild(btn);
+
+    var snip = document.createElement('div');
+    snip.className = 'history-snippet';
+    snip.textContent = item.brief;
+
+    wrap.appendChild(meta); wrap.appendChild(snip);
+    list.appendChild(wrap);
+  });
+}
+
+document.getElementById('buildBtn').addEventListener('click', function(){
+  var d = gather();
+  if (!d.what && !d.who && !d.functions && !d.look && !d.features){
+    document.getElementById('what').focus();
+    return;
+  }
+  var brief = render(d, false);
+  addHistory(brief, scoreBrief(d));
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+document.getElementById('refineBtn').addEventListener('click', function(){
+  var d = gather();
+  var brief = render(d, true);
+  addHistory(brief, scoreBrief(d));
+});
+
+document.getElementById('copyBtn').addEventListener('click', function(){
+  copyText(document.getElementById('briefBox').textContent, document.getElementById('copyBtn'));
+});
+
+renderHistory();
+</script>
+</body>
+</html>

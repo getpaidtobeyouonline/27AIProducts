@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Claude Daily Prompt Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+.btn.secondary { background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border); }
+.btn.secondary:hover { background: var(--border); box-shadow: 0 0 18px var(--purple-glow); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+.controls-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.empty-state { color: var(--text-muted); font-style: italic; }
+.saved-item { background: var(--bg-secondary); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+.saved-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.tag { background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border); border-radius: 20px; padding: 3px 12px; font-size: 0.78rem; font-weight: 600; }
+.saved-prompt-text { white-space: pre-wrap; font-size: 0.88rem; color: var(--text-primary); margin-bottom: 10px; }
+.saved-actions { display: flex; gap: 8px; }
+.btn.small { padding: 7px 14px; font-size: 0.82rem; }
+.section-header { font-size: 1.6rem; margin-bottom: 4px; }
+.section-sub { color: var(--text-muted); margin-bottom: 16px; }
+@media (max-width: 768px) {
+  .container { padding: 16px; }
+  .page-header { padding: 32px 16px 16px; }
+  .controls-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The Claude Daily Prompt Generator</h1>
+  <p class="tagline">Generate a fresh done-for-you Claude prompt every morning in seconds</p>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2 class="section-header">Build Today's Prompt</h2>
+    <p class="section-sub">Pick your situation and we'll compose a tailored, copy-paste-ready Claude prompt.</p>
+    <div class="controls-grid">
+      <div>
+        <label for="bizType">Business Type</label>
+        <select id="bizType">
+          <option value="digital product seller">Digital product seller</option>
+          <option value="coach">Coach</option>
+          <option value="content creator">Content creator</option>
+          <option value="Skool community owner">Skool community owner</option>
+          <option value="Beacons seller">Beacons seller</option>
+          <option value="freelancer">Freelancer</option>
+          <option value="course creator">Course creator</option>
+          <option value="affiliate marketer">Affiliate marketer</option>
+        </select>
+      </div>
+      <div>
+        <label for="goal">Daily Goal</label>
+        <select id="goal">
+          <option value="write content">Write content</option>
+          <option value="build a product">Build a product</option>
+          <option value="grow my list">Grow my list</option>
+          <option value="make a sale">Make a sale</option>
+          <option value="plan my week">Plan my week</option>
+          <option value="engage my community">Engage my community</option>
+          <option value="write emails">Write emails</option>
+          <option value="research my audience">Research my audience</option>
+        </select>
+      </div>
+      <div>
+        <label for="platform">Platform</label>
+        <select id="platform">
+          <option value="Instagram">Instagram</option>
+          <option value="Threads">Threads</option>
+          <option value="Skool">Skool</option>
+          <option value="Substack">Substack</option>
+          <option value="email">Email</option>
+          <option value="Beacons">Beacons</option>
+          <option value="YouTube">YouTube</option>
+          <option value="all platforms">All platforms</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" id="generateBtn">Generate My Prompt</button>
+  </div>
+
+  <div class="card" id="outputCard" style="display:none;">
+    <h2 class="section-header">Your Done-For-You Prompt</h2>
+    <p class="section-sub">Copy this straight into Claude. Replace anything in [brackets] with your own details.</p>
+    <div class="prompt-box" id="promptOutput"></div>
+    <div class="btn-row">
+      <button class="btn" id="copyBtn">Copy Prompt</button>
+      <button class="btn secondary" id="anotherBtn">Generate Another</button>
+      <button class="btn secondary" id="saveBtn">Save to My Prompts</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="section-header">My Saved Prompts</h2>
+    <p class="section-sub">Your last 10 generated prompts. Saved in this browser.</p>
+    <div id="savedList"></div>
+  </div>
+
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ============================================================
+   SMART PROMPT GENERATOR
+   Composes a tailored Claude prompt from business type + goal + platform.
+   ============================================================ */
+
+var STORAGE_KEY = 'cdpg_saved_prompts';
+
+// Pick a deterministic-ish random element with variation
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+// --- Business-type framing: how the business describes itself & its audience ---
+var BIZ = {
+  'digital product seller': {
+    you: 'a digital product seller who creates and sells templates, guides and downloadable products',
+    audience: 'busy people who want a ready-made solution they can use today',
+    offer: 'your digital products'
+  },
+  'coach': {
+    you: 'a coach who helps clients get a specific transformation through your programmes and sessions',
+    audience: 'people stuck on a problem who are ready to invest in real change',
+    offer: 'your coaching offer'
+  },
+  'content creator': {
+    you: 'a content creator who builds an audience through valuable, personality-driven content',
+    audience: 'followers who came for the value and stay for the personality',
+    offer: 'your content and brand partnerships'
+  },
+  'Skool community owner': {
+    you: 'a Skool community owner who runs a paid membership with courses, discussions and events',
+    audience: 'members who want results, connection and a reason to stay engaged month after month',
+    offer: 'your Skool membership'
+  },
+  'Beacons seller': {
+    you: 'a creator selling products and links through your Beacons store',
+    audience: 'followers tapping your link-in-bio who are one click from buying',
+    offer: 'your Beacons store and products'
+  },
+  'freelancer': {
+    you: 'a freelancer who sells a specific service to clients',
+    audience: 'business owners who need your skill but do not have the time or expertise themselves',
+    offer: 'your freelance service'
+  },
+  'course creator': {
+    you: 'a course creator who packages your expertise into a structured online course',
+    audience: 'learners who want to master a skill in a clear, step-by-step way',
+    offer: 'your course'
+  },
+  'affiliate marketer': {
+    you: 'an affiliate marketer who recommends products you trust and earns commission on sales',
+    audience: 'people researching a purchase who want an honest recommendation before they buy',
+    offer: 'the products you promote'
+  }
+};
+
+// --- Platform formatting rules ---
+var PLATFORM = {
+  'Instagram': 'Format it for Instagram: a scroll-stopping first line, short punchy lines with line breaks for readability, a clear call to action, and 5-8 relevant hashtags. Keep the tone warm and visual.',
+  'Threads': 'Format it for Threads: conversational and opinionated, broken into 2-4 short connected posts, no hashtags, written to spark replies and reposts.',
+  'Skool': 'Format it for a Skool community post: a clear hook in the title, a generous value-first body, and a discussion question at the end to drive comments. Keep it community-focused, not salesy.',
+  'Substack': 'Format it as a Substack newsletter section: a compelling subject-style headline, a personal intro paragraph, clear subheadings, and a soft call to action at the close.',
+  'email': 'Format it as an email: a curiosity-driven subject line, a personal one-to-one tone, short scannable paragraphs, and one single clear call to action.',
+  'Beacons': 'Format it for a Beacons link-in-bio: punchy product descriptions, benefit-led microcopy for buttons, and short captions that move people to tap and buy.',
+  'YouTube': 'Format it for YouTube: a click-worthy title, a hook for the first 15 seconds, a scripted outline with timestamps/sections, and an end-screen call to action.',
+  'all platforms': 'Make it platform-agnostic: give me one core message I can adapt, then provide quick variations for short-form social, email, and long-form so I can repurpose it everywhere.'
+};
+
+// --- Goal-specific instruction templates (the heart of the prompt) ---
+// Each returns the core ask. {biz} {audience} {offer} are filled in.
+var GOALS = {
+  'write content': [
+    'Help me write a piece of content that gives real value and naturally positions {offer}. Start by asking me what [today\'s topic or recent win] is, then draft the content around it.',
+    'Brainstorm 5 content angles I could publish today as {biz}, then fully write out the strongest one. Use a hook that speaks directly to {audience}.',
+    'Write me a piece of content built around the problem [main problem your audience has]. Lead with empathy, deliver one genuinely useful insight, and end by pointing toward {offer}.'
+  ],
+  'build a product': [
+    'Help me outline a simple digital product I could create this week for {audience}. Suggest 3 product ideas based on [the main thing my audience struggles with], then build a full outline for the one I pick.',
+    'Act as my product strategist. As {biz}, help me turn [my skill or knowledge] into a sellable product. Define the promise, the outline, the format, and a name.',
+    'Help me design a quick-win product for {audience}. Map out the transformation it delivers, the modules or sections, and the exact deliverables a buyer gets.'
+  ],
+  'grow my list': [
+    'Help me create a lead magnet that {audience} would happily swap their email for. Base it on [the quick win my audience wants most], then draft the opt-in title, the description, and the delivery.',
+    'As {biz}, brainstorm 5 freebie ideas to grow my email list, then write the landing page copy for the best one, including headline, bullet benefits, and button text.',
+    'Help me grow my email list this week. Suggest a list-building offer tied to {offer}, plus 3 posts I can publish to promote it to {audience}.'
+  ],
+  'make a sale': [
+    'Help me write a soft-sell that drives sales of {offer} without feeling pushy. Speak to {audience}, address [their biggest objection], and end with a clear next step.',
+    'As {biz}, write me a sales message for {offer}. Lead with the transformation, handle the objection that [it costs too much / they don\'t have time], and close with urgency that feels honest.',
+    'Help me make a sale today. Write a short, persuasive pitch for {offer} aimed at {audience}, built around the before-and-after they care about most.'
+  ],
+  'plan my week': [
+    'Act as my business strategist. As {biz}, help me plan a focused, realistic week. Ask me for [my top goal this week], then map daily priorities that move me toward it without burning out.',
+    'Help me plan my week around one main objective: [your goal for the week]. Break it into daily focus blocks, batch similar tasks, and flag what I should say no to.',
+    'Build me a simple weekly plan as {biz}. Balance content, sales, and product work, schedule it across the days, and keep it lean enough that I will actually follow it.'
+  ],
+  'engage my community': [
+    'Help me boost engagement with {audience}. Give me 5 conversation-starter posts and pick the best one to write out fully, designed to get real replies, not just likes.',
+    'As {biz}, help me re-energise my community this week. Suggest an engaging post, question, or mini-challenge built around [what my community cares about right now].',
+    'Write me an engagement post for {audience} that invites them to share their own story or win. Make it warm, specific, and easy to respond to.'
+  ],
+  'write emails': [
+    'Help me write an email to my list as {biz}. Ask me what [the goal of this email] is, then draft it with a subject line, a hook, value, and one clear call to action.',
+    'Write me a value-first email for {audience} that builds trust and gently leads toward {offer}. Base it on [a lesson or story I can share].',
+    'As {biz}, draft a short email sequence (3 emails) that takes a new subscriber from welcome to first offer. Give subject lines and full copy for each.'
+  ],
+  'research my audience': [
+    'Act as my market researcher. Help me understand {audience} more deeply. Map their top 3 pains, their desires, the words they use, and the objections that stop them buying {offer}.',
+    'As {biz}, help me research my audience. Build a clear profile of {audience}: who they are, what they struggle with, what they want, and where they hang out online.',
+    'Help me find content and product ideas by researching {audience}. List the questions they are likely Googling about [your topic], then suggest content that answers each one.'
+  ]
+};
+
+// --- Opening line variations (adds variety on "Generate Another") ---
+var OPENERS = [
+  'You are an expert marketing assistant. I am {biz}.',
+  'Act as my marketing copywriter and strategist. I am {biz}.',
+  'I want your help today as my creative partner. I am {biz}.',
+  'You are a sharp, friendly business assistant. I am {biz}.',
+  'Be my go-to strategist for today. I am {biz}.'
+];
+
+// --- Closing instruction variations ---
+var CLOSERS = [
+  'Before you start, ask me any one clarifying question if it would make the result noticeably better. Keep the final output ready to use with no extra fluff.',
+  'Keep the tone authentic and human. Avoid clichés and corporate-speak, and make the final result something I can use straight away.',
+  'When you are done, give me the finished piece first, then a short note on why it works so I can learn from it.',
+  'Make it specific and concrete, not generic. Use plain, confident language that sounds like a real person.'
+];
+
+function fill(str, b) {
+  return str
+    .replace(/\{biz\}/g, b.you)
+    .replace(/\{audience\}/g, b.audience)
+    .replace(/\{offer\}/g, b.offer);
+}
+
+function generatePrompt(bizKey, goalKey, platformKey) {
+  var b = BIZ[bizKey];
+  var opener = fill(pick(OPENERS), b);
+  var core = fill(pick(GOALS[goalKey]), b);
+  var platform = PLATFORM[platformKey];
+  var closer = pick(CLOSERS);
+
+  var prompt =
+    opener + ' My audience is ' + b.audience + '.\n\n' +
+    'Today my goal is to ' + goalKey + ' for ' + platformKey + '.\n\n' +
+    core + '\n\n' +
+    platform + '\n\n' +
+    closer;
+
+  return prompt;
+}
+
+// --- State ---
+var currentPrompt = '';
+var currentSettings = null;
+
+var bizSel = document.getElementById('bizType');
+var goalSel = document.getElementById('goal');
+var platSel = document.getElementById('platform');
+var outputCard = document.getElementById('outputCard');
+var promptOutput = document.getElementById('promptOutput');
+
+function doGenerate() {
+  var bizKey = bizSel.value;
+  var goalKey = goalSel.value;
+  var platKey = platSel.value;
+  currentPrompt = generatePrompt(bizKey, goalKey, platKey);
+  currentSettings = { biz: bizKey, goal: goalKey, platform: platKey };
+  promptOutput.textContent = currentPrompt;
+  outputCard.style.display = 'block';
+  outputCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+document.getElementById('generateBtn').addEventListener('click', doGenerate);
+document.getElementById('anotherBtn').addEventListener('click', doGenerate);
+
+document.getElementById('copyBtn').addEventListener('click', function() {
+  if (currentPrompt) copyText(currentPrompt, this);
+});
+
+document.getElementById('saveBtn').addEventListener('click', function() {
+  if (!currentPrompt) return;
+  var saved = loadSaved();
+  saved.unshift({
+    text: currentPrompt,
+    biz: currentSettings.biz,
+    goal: currentSettings.goal,
+    platform: currentSettings.platform,
+    ts: Date.now()
+  });
+  saved = saved.slice(0, 10);
+  saveSaved(saved);
+  renderSaved();
+  var btn = this;
+  var orig = btn.dataset.origText || btn.textContent;
+  btn.dataset.origText = orig;
+  btn.textContent = '✓ Saved';
+  btn.classList.add('copied');
+  setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+});
+
+// --- localStorage ---
+function loadSaved() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e) { return []; }
+}
+function saveSaved(arr) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch(e) {}
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderSaved() {
+  var saved = loadSaved();
+  var list = document.getElementById('savedList');
+  if (!saved.length) {
+    list.innerHTML = '<p class="empty-state">No saved prompts yet. Generate one above and tap "Save to My Prompts".</p>';
+    return;
+  }
+  var html = '';
+  saved.forEach(function(item, i) {
+    var pid = 'savedPrompt_' + i;
+    html +=
+      '<div class="saved-item">' +
+        '<div class="saved-meta">' +
+          '<span class="tag">' + escapeHtml(item.biz) + '</span>' +
+          '<span class="tag">' + escapeHtml(item.goal) + '</span>' +
+          '<span class="tag">' + escapeHtml(item.platform) + '</span>' +
+        '</div>' +
+        '<div class="saved-prompt-text" id="' + pid + '">' + escapeHtml(item.text) + '</div>' +
+        '<div class="saved-actions">' +
+          '<button class="btn small" data-copy-target="' + pid + '">Copy</button>' +
+          '<button class="btn secondary small" data-del="' + i + '">Delete</button>' +
+        '</div>' +
+      '</div>';
+  });
+  list.innerHTML = html;
+}
+
+document.getElementById('savedList').addEventListener('click', function(e) {
+  var del = e.target.closest('[data-del]');
+  if (!del) return;
+  var idx = parseInt(del.dataset.del, 10);
+  var saved = loadSaved();
+  saved.splice(idx, 1);
+  saveSaved(saved);
+  renderSaved();
+});
+
+renderSaved();
+</script>
+</body>
+</html>

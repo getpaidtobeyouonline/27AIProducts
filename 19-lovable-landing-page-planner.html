@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Lovable Landing Page Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+.btn-secondary {
+  background: transparent; color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { background: var(--bg-secondary); box-shadow: 0 0 12px var(--purple-glow); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+textarea { resize: vertical; min-height: 110px; }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+/* Wizard-specific */
+.progress-wrap { margin-bottom: 28px; }
+.progress-meta { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.9rem; }
+.progress-track { width: 100%; height: 10px; background: var(--bg-secondary); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+.progress-fill { height: 100%; width: 0%; background: var(--gold-gradient); border-radius: 999px; transition: width .35s ease; }
+.step-q { font-size: clamp(1.3rem, 3vw, 1.8rem); margin-bottom: 8px; color: var(--text-primary); }
+.step-hint { color: var(--text-muted); margin-bottom: 18px; font-size: 0.95rem; }
+.wizard-nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.plan-section { margin-bottom: 22px; }
+.plan-section h3 { color: var(--text-secondary); margin-bottom: 6px; font-size: 1.15rem; }
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+.hidden { display: none !important; }
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } .wizard-nav .btn { flex: 1; } }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <div class="page-header">
+    <h1>The Lovable Landing Page Planner</h1>
+    <p class="tagline">Plan your complete landing page before you build it — then brief Lovable in one click</p>
+  </div>
+
+  <!-- WIZARD -->
+  <div class="card" id="wizardCard">
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span class="gold" id="progressLabel">Step 1 of 8</span>
+        <span class="muted" id="progressPct">12%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div id="stepBody">
+      <h2 class="step-q" id="stepQuestion"></h2>
+      <p class="step-hint" id="stepHint"></p>
+      <textarea id="stepInput" placeholder="Type your answer here..."></textarea>
+    </div>
+
+    <div class="wizard-nav">
+      <button class="btn btn-secondary" id="backBtn">&larr; Back</button>
+      <button class="btn" id="nextBtn">Next &rarr;</button>
+      <button class="btn hidden" id="buildBtn">Build My Page Plan</button>
+    </div>
+  </div>
+
+  <!-- OUTPUT -->
+  <div id="outputArea" class="hidden">
+    <div class="btn-row">
+      <button class="btn" id="copyPlanBtn">Copy Full Plan</button>
+      <button class="btn" id="copyBriefBtn" data-copy-target="briefText">Copy Lovable Brief</button>
+      <button class="btn btn-secondary" id="startOverBtn">Start Over</button>
+    </div>
+
+    <div class="card">
+      <h2 class="section-header" style="margin-bottom:14px;">Your Landing Page Plan</h2>
+      <div id="planText"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-header" style="margin-bottom:14px;">Lovable Build Brief</h2>
+      <p class="muted" style="margin-bottom:10px;">Paste this whole block into Lovable to generate your full page.</p>
+      <div class="prompt-box" id="briefText"></div>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---------- Wizard logic ---------- */
+var STORAGE_KEY = 'lovable_landing_planner_v1';
+var STEPS = [
+  { q: 'What is your offer name?', hint: 'The product, programme, or service this page sells.', ph: 'e.g. The 30-Day Confidence Reset' },
+  { q: 'Who is your target audience? Be specific.', hint: 'Who exactly is this for? The more specific, the better.', ph: 'e.g. Women in their 40s restarting their careers after raising kids' },
+  { q: 'What is your main promise in one sentence?', hint: 'The single transformation or result you deliver.', ph: 'e.g. Feel calm and self-assured in any room within 30 days' },
+  { q: 'What are your three key benefits?', hint: 'List three concrete outcomes. One per line is great.', ph: 'e.g.\n1. Speak up in meetings without freezing\n2. A repeatable daily confidence routine\n3. Tools to silence the inner critic' },
+  { q: 'What is your price and any urgency or deadline?', hint: 'Include the price and any deadline, bonus expiry, or limited spots.', ph: 'e.g. $97 — early-bird closes Friday, only 50 spots' },
+  { q: 'What are the top three objections your audience has?', hint: 'What makes them hesitate? One per line.', ph: 'e.g.\n1. I don\'t have time\n2. I\'ve tried things before that didn\'t work\n3. Is this worth the money?' },
+  { q: 'What social proof do you have — testimonials, numbers, results?', hint: 'Testimonials, customer counts, results, ratings, press.', ph: 'e.g. 1,200+ students, 4.9/5 rating, "This changed my life" — Sarah K.' },
+  { q: 'What do you want visitors to do — your primary CTA?', hint: 'The single action the page should drive.', ph: 'e.g. Enrol now and start today' }
+];
+
+var current = 0;
+var answers = new Array(STEPS.length).fill('');
+
+var stepQuestion = document.getElementById('stepQuestion');
+var stepHint = document.getElementById('stepHint');
+var stepInput = document.getElementById('stepInput');
+var progressLabel = document.getElementById('progressLabel');
+var progressPct = document.getElementById('progressPct');
+var progressFill = document.getElementById('progressFill');
+var backBtn = document.getElementById('backBtn');
+var nextBtn = document.getElementById('nextBtn');
+var buildBtn = document.getElementById('buildBtn');
+var wizardCard = document.getElementById('wizardCard');
+var outputArea = document.getElementById('outputArea');
+
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ current: current, answers: answers })); } catch(e) {}
+}
+function load() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    var data = JSON.parse(raw);
+    if (data && Array.isArray(data.answers)) {
+      for (var i = 0; i < STEPS.length; i++) { answers[i] = data.answers[i] || ''; }
+      current = Math.min(Math.max(0, data.current || 0), STEPS.length - 1);
+    }
+  } catch(e) {}
+}
+
+function render() {
+  var step = STEPS[current];
+  stepQuestion.textContent = (current + 1) + '. ' + step.q;
+  stepHint.textContent = step.hint;
+  stepInput.placeholder = step.ph;
+  stepInput.value = answers[current] || '';
+  var pct = Math.round(((current + 1) / STEPS.length) * 100);
+  progressLabel.textContent = 'Step ' + (current + 1) + ' of ' + STEPS.length;
+  progressPct.textContent = pct + '%';
+  progressFill.style.width = pct + '%';
+  backBtn.disabled = (current === 0);
+  var isLast = (current === STEPS.length - 1);
+  nextBtn.classList.toggle('hidden', isLast);
+  buildBtn.classList.toggle('hidden', !isLast);
+  stepInput.focus();
+}
+
+function captureCurrent() { answers[current] = stepInput.value.trim(); }
+
+stepInput.addEventListener('input', function(){ answers[current] = stepInput.value; save(); });
+
+backBtn.addEventListener('click', function(){
+  if (current === 0) return;
+  captureCurrent(); current--; save(); render();
+});
+nextBtn.addEventListener('click', function(){
+  captureCurrent(); save();
+  if (current < STEPS.length - 1) { current++; render(); }
+});
+buildBtn.addEventListener('click', function(){
+  captureCurrent(); save(); buildPlan();
+});
+
+/* ---------- Plan composition ---------- */
+function firstLine(t) { return (t || '').split('\n')[0].trim(); }
+function toLines(t) {
+  return (t || '').split(/\n|;|•/).map(function(s){ return s.replace(/^\s*[-*\d.)]+\s*/, '').trim(); }).filter(Boolean);
+}
+function esc(t) {
+  return (t || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function buildPlan() {
+  var offer = answers[0] || 'Your Offer';
+  var audience = answers[1] || 'your target audience';
+  var promise = answers[2] || 'your core transformation';
+  var benefits = toLines(answers[3]);
+  var pricing = answers[4] || 'your price and any deadline';
+  var objections = toLines(answers[5]);
+  var proof = answers[6] || 'your testimonials and results';
+  var cta = answers[7] || 'take the next step';
+
+  var benefitsList = benefits.length ? benefits : ['Benefit one', 'Benefit two', 'Benefit three'];
+  var objList = objections.length ? objections : ['Common hesitation one', 'Common hesitation two', 'Common hesitation three'];
+
+  var headline = firstLine(promise) || (offer + ' — made simple');
+
+  /* ----- Visible plan (HTML) ----- */
+  var sections = [];
+  sections.push(planSection('Section 1 — Hero',
+    'Lead with the transformation, not the features. Open with the headline below, follow with a one-line subheadline naming your audience (' + esc(audience) + '), and place your primary CTA button above the fold.',
+    'Suggested headline: "' + esc(headline) + '"'));
+
+  sections.push(planSection('Section 2 — Problem',
+    'Name the pain ' + esc(audience) + ' feel right now. Mirror their frustration in their own words so they think "this is exactly me." Agitate the cost of staying stuck before you introduce the solution.', ''));
+
+  sections.push(planSection('Section 3 — Solution',
+    'Frame ' + esc(offer) + ' as the bridge from that problem to the promise: "' + esc(firstLine(promise)) + '". Position it as the clear, proven path — keep it about their outcome, not your process.', ''));
+
+  sections.push(planSection('Section 4 — What Is Included',
+    'Lay this out as a clean 3-column or stacked card grid, one card per benefit, each with an icon, a bold benefit headline, and a one-line description. Recommended cards:',
+    benefitsList.map(function(b, i){ return '  • Benefit ' + (i+1) + ': ' + esc(b); }).join('\n')));
+
+  sections.push(planSection('Section 5 — Social Proof',
+    'Place this directly after the benefits, while interest is high, and again near the final CTA. Use a testimonial slider or a row of result cards. Lead with your strongest proof:',
+    esc(proof)));
+
+  sections.push(planSection('Section 6 — FAQ',
+    'Use an accordion that pre-handles the exact objections your audience raised, so doubt is gone before the CTA. Address each of these:',
+    objList.map(function(o, i){ return '  ' + (i+1) + '. ' + esc(o); }).join('\n')));
+
+  sections.push(planSection('Section 7 — CTA',
+    'Restate the promise, add urgency from your offer details (' + esc(firstLine(pricing)) + '), and remove risk. Make the button text the action itself.',
+    'Closing CTA direction: "' + esc(cta) + '"'));
+
+  document.getElementById('planText').innerHTML = sections.join('');
+
+  /* ----- Plain-text plan (for copy) ----- */
+  var planTxt = [];
+  planTxt.push('LANDING PAGE PLAN — ' + offer);
+  planTxt.push('Audience: ' + audience);
+  planTxt.push('Main promise: ' + promise);
+  planTxt.push('');
+  planTxt.push('SECTION 1 — HERO');
+  planTxt.push('Lead with the transformation. Subheadline names the audience (' + audience + '). Primary CTA above the fold.');
+  planTxt.push('Suggested headline: "' + headline + '"');
+  planTxt.push('');
+  planTxt.push('SECTION 2 — PROBLEM');
+  planTxt.push('Name and agitate the pain ' + audience + ' feel today, in their own words.');
+  planTxt.push('');
+  planTxt.push('SECTION 3 — SOLUTION');
+  planTxt.push('Frame ' + offer + ' as the bridge to: "' + firstLine(promise) + '".');
+  planTxt.push('');
+  planTxt.push('SECTION 4 — WHAT IS INCLUDED');
+  planTxt.push('3-column / stacked card grid, one card per benefit:');
+  benefitsList.forEach(function(b, i){ planTxt.push('  - Benefit ' + (i+1) + ': ' + b); });
+  planTxt.push('');
+  planTxt.push('SECTION 5 — SOCIAL PROOF');
+  planTxt.push('Place after benefits and near final CTA. Strongest proof:');
+  planTxt.push('  ' + proof);
+  planTxt.push('');
+  planTxt.push('SECTION 6 — FAQ');
+  planTxt.push('Accordion that pre-handles these objections:');
+  objList.forEach(function(o, i){ planTxt.push('  ' + (i+1) + '. ' + o); });
+  planTxt.push('');
+  planTxt.push('SECTION 7 — CTA');
+  planTxt.push('Restate promise + urgency (' + firstLine(pricing) + '). Remove risk.');
+  planTxt.push('Closing CTA: "' + cta + '"');
+  document.getElementById('planText').setAttribute('data-plain', planTxt.join('\n'));
+
+  /* ----- Lovable build brief ----- */
+  var brief = [];
+  brief.push('Build a high-converting, mobile-responsive landing page using the following plan. Use a clean, modern design with clear visual hierarchy, generous whitespace, and a single primary call-to-action repeated through the page.');
+  brief.push('');
+  brief.push('OFFER: ' + offer);
+  brief.push('TARGET AUDIENCE: ' + audience);
+  brief.push('MAIN PROMISE: ' + promise);
+  brief.push('PRICE / URGENCY: ' + pricing);
+  brief.push('PRIMARY CTA: ' + cta);
+  brief.push('');
+  brief.push('PAGE STRUCTURE (top to bottom):');
+  brief.push('');
+  brief.push('1) HERO — Headline: "' + headline + '". Subheadline that names the audience (' + audience + ') and the promise. A primary CTA button reading "' + cta + '" above the fold.');
+  brief.push('');
+  brief.push('2) PROBLEM — A section that names and agitates the pain that ' + audience + ' experience, building tension before the solution.');
+  brief.push('');
+  brief.push('3) SOLUTION — Introduce ' + offer + ' as the clear path to: "' + firstLine(promise) + '".');
+  brief.push('');
+  brief.push('4) WHAT IS INCLUDED — A card grid (one card per benefit) highlighting:');
+  benefitsList.forEach(function(b, i){ brief.push('   - ' + b); });
+  brief.push('');
+  brief.push('5) SOCIAL PROOF — Testimonial / results section featuring: ' + proof);
+  brief.push('');
+  brief.push('6) FAQ — An accordion that answers these objections head-on:');
+  objList.forEach(function(o, i){ brief.push('   - ' + o); });
+  brief.push('');
+  brief.push('7) FINAL CTA — Restate the promise, add urgency (' + firstLine(pricing) + '), and end with a button reading "' + cta + '".');
+  brief.push('');
+  brief.push('Make all CTA buttons visually prominent and consistent. Ensure the page is fully responsive and loads fast.');
+  document.getElementById('briefText').textContent = brief.join('\n');
+
+  wizardCard.classList.add('hidden');
+  outputArea.classList.remove('hidden');
+  outputArea.scrollIntoView({ behavior: 'smooth' });
+}
+
+function planSection(title, body, extra) {
+  var html = '<div class="plan-section"><h3>' + esc(title) + '</h3><p>' + body + '</p>';
+  if (extra) { html += '<div class="prompt-box" style="margin-top:8px;">' + extra + '</div>'; }
+  html += '</div>';
+  return html;
+}
+
+/* Override copy for the plan so it uses the plain-text version */
+document.getElementById('copyPlanBtn').addEventListener('click', function(){
+  var planEl = document.getElementById('planText');
+  var plain = planEl.getAttribute('data-plain') || planEl.innerText;
+  copyText(plain, this);
+});
+
+document.getElementById('startOverBtn').addEventListener('click', function(){
+  try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  answers = new Array(STEPS.length).fill('');
+  current = 0;
+  outputArea.classList.add('hidden');
+  wizardCard.classList.remove('hidden');
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* Init */
+load();
+render();
+</script>
+</body>
+</html>

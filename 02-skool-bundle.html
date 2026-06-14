@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Skool Community Builder Bundle</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ===== Tab navigation ===== */
+.tab-nav {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+  max-width: 1100px; margin: 0 auto 8px; padding: 0 24px;
+}
+.tab-btn {
+  background: var(--bg-card); color: var(--text-muted);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 18px; cursor: pointer; font-size: 0.92rem;
+  transition: all .2s ease;
+}
+.tab-btn:hover { color: var(--text-primary); box-shadow: 0 0 14px var(--purple-glow); }
+.tab-btn.active {
+  background: var(--accent); color: var(--bg-primary);
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(255, 255, 255,0.5);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.tab-intro { text-align: center; margin-bottom: 28px; }
+.tab-intro h2 { color: var(--text-secondary); font-size: clamp(1.5rem, 3.5vw, 2.2rem); margin-bottom: 8px; }
+.cat-header {
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-weight: 700; font-size: 1.4rem; margin: 32px 0 16px;
+  border-bottom: 1px solid var(--border); padding-bottom: 8px;
+}
+.template-title { color: var(--accent-light); font-weight: 800; margin-bottom: 10px; font-size: 1.05rem; }
+.card-foot { margin-top: 14px; }
+
+/* ===== Calendar grid ===== */
+.cal-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+}
+.day-card {
+  background: var(--bg-card); border-left: 3px solid var(--accent);
+  border-radius: 10px; padding: 14px; transition: box-shadow .3s ease;
+}
+.day-card:hover { box-shadow: 0 0 24px var(--purple-glow); }
+.day-num { font-family: 'Playfair Display', serif; color: var(--accent); font-weight: 900; font-size: 1.3rem; }
+.day-type { color: var(--accent-light); font-weight: 800; font-size: 0.82rem; text-transform: uppercase; letter-spacing: .5px; margin: 4px 0; }
+.day-topic { color: var(--text-primary); font-size: 0.88rem; }
+@media (max-width: 900px) { .cal-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 560px) { .cal-grid { grid-template-columns: repeat(2, 1fr); } }
+
+/* ===== Steps ===== */
+.step-card { display: flex; gap: 18px; }
+.step-num {
+  flex: 0 0 auto; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Playfair Display', serif; font-weight: 900; font-size: 1.4rem;
+  display: flex; align-items: center; justify-content: center;
+}
+.step-body h3 { color: var(--accent-light); font-size: 1.15rem; margin-bottom: 6px; }
+.action-line {
+  margin-top: 10px; padding: 10px 14px; background: var(--bg-secondary);
+  border-left: 3px solid var(--accent); border-radius: 6px;
+  font-size: 0.9rem;
+}
+.action-line strong { color: var(--text-secondary); }
+
+/* ===== Monetisation ===== */
+.income-range {
+  margin-top: 14px; color: var(--text-secondary); font-weight: 800;
+  font-family: 'Playfair Display', serif; font-size: 1.1rem;
+}
+.method-meta { color: var(--accent-light); font-weight: 800; font-size: 0.85rem; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 10px; }
+.steps-list { margin: 10px 0 0 18px; }
+.steps-list li { margin-bottom: 6px; }
+
+/* ===== Prompts grid ===== */
+.prompt-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.mini-card {
+  background: var(--bg-card); border-left: 3px solid var(--accent);
+  border-radius: 10px; padding: 16px; transition: box-shadow .3s ease;
+  display: flex; flex-direction: column; justify-content: space-between;
+}
+.mini-card:hover { box-shadow: 0 0 24px var(--purple-glow); }
+.mini-card .ptext { font-size: 0.92rem; margin-bottom: 12px; }
+.mini-card .btn { align-self: flex-start; padding: 8px 16px; font-size: 0.85rem; }
+@media (max-width: 640px) { .prompt-grid { grid-template-columns: 1fr; } }
+
+@media print {
+  .gold-bar-top, .gold-bar-bottom, .tab-nav, .btn, .site-footer { display: none !important; }
+  body { background: #fff; color: #000; }
+  .tab-panel { display: block !important; }
+  #tab-calendar { display: block !important; }
+  .day-card, .card { break-inside: avoid; border: 1px solid #999; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The Skool Community Builder Bundle</h1>
+  <p class="tagline">Everything you need to build, grow and monetise your Skool community using AI.</p>
+</div>
+
+<nav class="tab-nav" id="tabNav">
+  <button class="tab-btn active" data-tab="tab-templates">30 Post Templates</button>
+  <button class="tab-btn" data-tab="tab-calendar">30-Day Calendar</button>
+  <button class="tab-btn" data-tab="tab-growth">Growth Guide</button>
+  <button class="tab-btn" data-tab="tab-monetise">Monetisation</button>
+  <button class="tab-btn" data-tab="tab-welcome">Welcome System</button>
+  <button class="tab-btn" data-tab="tab-prompts">50 Engagement Prompts</button>
+</nav>
+
+<div class="container">
+
+<!-- ============ TAB 1: 30 POST TEMPLATES ============ -->
+<section class="tab-panel active" id="tab-templates">
+  <div class="tab-intro">
+    <h2>30 Skool Post Templates</h2>
+    <p class="muted">Thirty complete, copy-and-paste posts across six categories. Swap the [brackets] for your details and post.</p>
+  </div>
+
+  <h3 class="cat-header">Value Posts</h3>
+
+  <div class="card">
+    <div class="template-title">V1 — The 3-Step Quick Win</div>
+    <div class="prompt-box" id="t-v1">Most people overcomplicate [topic]. Here's the simple 3-step version that actually works:
+
+1. [Step one — the thing nobody wants to start with]
+2. [Step two — where the momentum builds]
+3. [Step three — where the result shows up]
+
+That's it. No fancy tools, no [common expensive thing] required.
+
+Try step one today and drop a comment below telling me how it goes. I'll reply to every single one.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-v1">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">V2 — The Mistake I See Everyone Make</div>
+    <div class="prompt-box" id="t-v2">If you're trying to [goal] and it's not working, it's probably because of this one mistake:
+
+You're [common mistake — e.g. focusing on X before Y].
+
+I did the exact same thing for [time period] and got nowhere. The fix is embarrassingly simple: [the correction].
+
+Once I switched, [specific result] happened within [timeframe].
+
+Comment "FIX" below and I'll share the exact checklist I use.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-v2">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">V3 — The Resource Drop</div>
+    <div class="prompt-box" id="t-v3">I just put together a [resource type — template / swipe file / checklist] for [outcome] and I want you to have it.
+
+Inside you'll find:
+• [What's included #1]
+• [What's included #2]
+• [What's included #3]
+
+It took me [time] to build, but it'll save you [time/money/effort].
+
+Grab it here: [link]. Let me know what you'd add to it.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-v3">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">V4 — The Myth-Buster</div>
+    <div class="prompt-box" id="t-v4">"[Common belief in your niche]" — you've heard it a hundred times. It's wrong.
+
+Here's the truth: [the reality].
+
+The reason this myth sticks around is [why people believe it]. But once you understand [the actual principle], everything gets easier.
+
+What's a "rule" in [your niche] you've stopped believing? Tell me below.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-v4">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">V5 — The Behind-the-Scenes Teach</div>
+    <div class="prompt-box" id="t-v5">Here's exactly how I [achieve specific result], step by step:
+
+→ First, I [action 1] because [reason].
+→ Then I [action 2] to make sure [benefit].
+→ Finally, I [action 3] which is the part most people skip.
+
+The whole thing takes me about [time]. The first time will feel slow — by the third time it's automatic.
+
+Save this post so you can come back to it. Questions? Drop them below.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-v5">Copy</button></div>
+  </div>
+
+  <h3 class="cat-header">Engagement Posts</h3>
+
+  <div class="card">
+    <div class="template-title">E1 — This or That</div>
+    <div class="prompt-box" id="t-e1">Quick gut check for the community 👇
+
+When it comes to [topic], are you Team [Option A] or Team [Option B]?
+
+Drop your pick in the comments — and one sentence on WHY. I'm genuinely curious which way this community leans.
+
+I'll go first: I'm Team [your pick] because [your reason].</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-e1">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">E2 — Fill in the Blank</div>
+    <div class="prompt-box" id="t-e2">Finish this sentence in the comments:
+
+"The biggest thing holding me back from [goal] right now is ______."
+
+No judgement here — naming it is the first step to fixing it. I read every comment and I'll reply with a next step where I can.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-e2">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">E3 — Introduce Yourself</div>
+    <div class="prompt-box" id="t-e3">New members are joining every day — let's get to know each other 🙌
+
+Drop a comment with:
+1. Your name + where you're from
+2. What you're working on right now
+3. One thing you want to get out of this community
+
+I'll personally welcome every single person who comments. Don't be shy!</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-e3">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">E4 — Rate Your Week</div>
+    <div class="prompt-box" id="t-e4">On a scale of 1–10, how was your week for [topic/goal]?
+
+Drop your number below 👇 and add one line about what made it that score.
+
+If you're at a 4 or under, don't worry — tag me and tell me what's going on. Sometimes one tweak changes everything.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-e4">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">E5 — The Hot Take</div>
+    <div class="prompt-box" id="t-e5">Unpopular opinion in [your niche]: [your hot take].
+
+I know some of you will disagree — that's the point. Tell me in the comments: am I right, or have I completely lost it?
+
+Keep it kind, keep it honest. Best counter-argument gets a shoutout in the next post.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-e5">Copy</button></div>
+  </div>
+
+  <h3 class="cat-header">Win Celebrations</h3>
+
+  <div class="card">
+    <div class="template-title">W1 — Member Spotlight</div>
+    <div class="prompt-box" id="t-w1">🎉 WIN OF THE WEEK 🎉
+
+Huge shoutout to [member name] who just [specific achievement]!
+
+What makes this even better: [member name] started [time ago] at [starting point] and stuck with it even when [obstacle].
+
+This is exactly what's possible when you show up and do the work. Drop a 🔥 in the comments to celebrate with them!</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-w1">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">W2 — Share Your Win</div>
+    <div class="prompt-box" id="t-w2">It's WIN WEDNESDAY 🙌
+
+Big or small, I want to hear it. Did you [example win 1]? [Example win 2]? Finally [example win 3]?
+
+Drop your win in the comments — celebrating progress out loud makes the next win come faster. I'll cheer on every single one.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-w2">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">W3 — Milestone Celebration</div>
+    <div class="prompt-box" id="t-w3">We just hit [milestone — e.g. 100 members / 50 wins posted / first 30 days]! 🥳
+
+None of this happens without YOU showing up, posting, commenting and supporting each other.
+
+To celebrate, I'm [what you're doing — e.g. dropping a bonus training / hosting a live Q&A] on [date].
+
+Comment "🎉" if you're in. Thank you for being part of this.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-w3">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">W4 — From Struggle to Success</div>
+    <div class="prompt-box" id="t-w4">Three weeks ago, [member name] sent me a message saying "[their struggle]."
+
+Today? [Their result].
+
+Here's what changed: they [the key action they took]. That's it. Consistency over intensity, every time.
+
+If you're where [member name] was three weeks ago — this is your sign to keep going. Tag someone who needs to read this.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-w4">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">W5 — Celebrate the Effort</div>
+    <div class="prompt-box" id="t-w5">Not every win is a result. Some wins are just showing up when it would've been easier not to.
+
+So today I'm celebrating everyone who [effort — e.g. posted for the first time / asked a "silly" question / tried the thing that scared them].
+
+That courage compounds. Comment "👏" if you did something brave for your [goal] this week — I want to celebrate YOU.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-w5">Copy</button></div>
+  </div>
+
+  <h3 class="cat-header">Offer Posts</h3>
+
+  <div class="card">
+    <div class="template-title">O1 — The Soft Invite</div>
+    <div class="prompt-box" id="t-o1">A lot of you have been asking how to go deeper with [topic] — so I built something for you.
+
+[Offer name] is [one-line description of what it is]. It's designed for the person who [who it's for] and wants [outcome] without [pain point].
+
+If that's you, here's where to learn more: [link].
+
+No pressure — this community stays free and valuable either way. But if you're ready for the next level, I'd love to have you.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-o1">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">O2 — Limited Spots</div>
+    <div class="prompt-box" id="t-o2">Opening [number] spots for [offer name] this week.
+
+This is for you if:
+✅ [Qualifier 1]
+✅ [Qualifier 2]
+✅ [Qualifier 3]
+
+Here's what you get: [key deliverable 1], [key deliverable 2], and [key deliverable 3].
+
+Spots are capped at [number] so I can give real attention. Comment "INFO" or DM me and I'll send you the details.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-o2">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">O3 — The Problem-First Pitch</div>
+    <div class="prompt-box" id="t-o3">Be honest — are you still struggling with [specific problem]?
+
+You've tried [common approach 1] and [common approach 2], but you're still [frustrating outcome].
+
+That's exactly why I created [offer name]. It walks you through [the solution] step by step, so you finally [desired result].
+
+[Offer name] is open now: [link]. Got a question first? Drop it below.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-o3">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">O4 — The Deadline Reminder</div>
+    <div class="prompt-box" id="t-o4">⏰ Heads up — [offer name] closes [day/time].
+
+If you've been on the fence, here's the honest truth: the people who get results are the ones who decide. Not the ones who wait for the "perfect" moment.
+
+When you join you get [headline benefit] plus [bonus].
+
+Last chance to grab it: [link]. After [deadline] this price/bonus is gone.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-o4">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">O5 — The Free Trial / Taster</div>
+    <div class="prompt-box" id="t-o5">Want to see what working with me is actually like — for free?
+
+I'm running a [free taster — e.g. live workshop / 5-day challenge / free training] on [date] all about [topic].
+
+You'll walk away with [tangible takeaway], even if you never buy a thing from me.
+
+Save your spot here: [link]. Comment "🙋" so I know you're coming and I'll send a reminder.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-o5">Copy</button></div>
+  </div>
+
+  <h3 class="cat-header">Story Posts</h3>
+
+  <div class="card">
+    <div class="template-title">S1 — The Origin Story</div>
+    <div class="prompt-box" id="t-s1">[Time period] ago, I was [where you started — the low point].
+
+I remember [specific vivid moment] and thinking "[the thought you had]."
+
+So I decided to [the decision/action]. It wasn't easy — [the obstacle] nearly made me quit.
+
+But I kept going, and today [where you are now]. That's the whole reason this community exists.
+
+Wherever you are right now, you're closer than you think. What's your "[low point]" moment? I'll share more of mine in the comments.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-s1">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">S2 — The Lesson Learned the Hard Way</div>
+    <div class="prompt-box" id="t-s2">I lost [what you lost — money / time / a client / momentum] learning this lesson, so you don't have to:
+
+[The lesson in one sentence].
+
+Here's what happened: [short story of the mistake]. The result was [the painful outcome].
+
+What I'd do differently now: [the better approach].
+
+Has something like this ever happened to you? Tell me below — let's all get smarter together.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-s2">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">S3 — The Turning Point</div>
+    <div class="prompt-box" id="t-s3">There was one moment that changed everything for me.
+
+I was [situation] when [the event / realisation] happened. Suddenly I understood [the insight].
+
+From that day, I stopped [old behaviour] and started [new behaviour]. Within [timeframe], [the result].
+
+We all get these moments — the trick is recognising them. Have you had a turning point in your [journey/niche]? I'd love to hear it.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-s3">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">S4 — A Day in My Life</div>
+    <div class="prompt-box" id="t-s4">People assume [your work/lifestyle] is [the glamorous assumption]. Here's what an actual day looks like:
+
+☀️ Morning: [what you do]
+🕛 Midday: [what you do]
+🌙 Evening: [what you do]
+
+The truth? It's [honest reality — e.g. less glamorous, more consistent than it looks]. But I wouldn't trade it.
+
+What does a typical day look like for you right now? Drop it below — I love seeing how everyone works.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-s4">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">S5 — The Vulnerable Share</div>
+    <div class="prompt-box" id="t-s5">I don't talk about this much, but here goes.
+
+For a long time I struggled with [the real struggle — e.g. self-doubt, imposter syndrome, fear of being seen]. Even now, [honest current truth].
+
+What helps me keep going is [what helps — and this community is part of it].
+
+I'm sharing this because someone here needs to know they're not alone. If that's you — comment "🤍". I see you, and we've got you.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-s5">Copy</button></div>
+  </div>
+
+  <h3 class="cat-header">Re-engagement Posts</h3>
+
+  <div class="card">
+    <div class="template-title">R1 — The "We Miss You"</div>
+    <div class="prompt-box" id="t-r1">Hey — it's been a minute since I've seen some of you around 👀
+
+No guilt trip, I promise. Life gets busy. But this community is better with you in it.
+
+So here's an easy way back in: drop a comment with ONE thing you're working on this week. That's it. Tiny step, big momentum.
+
+Welcome back. We're glad you're here.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-r1">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">R2 — The Restart Permission Slip</div>
+    <div class="prompt-box" id="t-r2">Fell off track with [goal]? Read this.
+
+You don't need a fresh Monday, a new month, or a perfect plan to start again. You can restart right now, mid-week, imperfectly.
+
+Here's your permission slip: the past doesn't count. Only the next action does.
+
+So — what's your next action? Type it below and consider yourself officially restarted. 💪</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-r2">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">R3 — The "What Do You Need?"</div>
+    <div class="prompt-box" id="t-r3">Quick question for everyone — especially those who've gone quiet lately.
+
+What do you need from this community right now to actually move forward with [goal]?
+
+More [X]? Less [Y]? Accountability? A specific training? Tell me straight in the comments.
+
+I built this community for you, and I want to give you what actually helps. So speak up — I'm listening.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-r3">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">R4 — The Throwback Re-hook</div>
+    <div class="prompt-box" id="t-r4">Remember when you joined this community because you wanted [original reason they joined]?
+
+That goal is still there. And so are you. 🙌
+
+This week I'm reposting [popular resource / training] that helped a lot of members get unstuck. If you missed it the first time, now's your moment: [link].
+
+What's one goal you're recommitting to today? Drop it below.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-r4">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">R5 — The Low-Pressure Check-In</div>
+    <div class="prompt-box" id="t-r5">No agenda today. Just checking in. 🤍
+
+How are you ACTUALLY doing — not just with [niche/goal], but in general?
+
+Drop an emoji that sums up your week:
+🔥 = crushing it
+😌 = steady
+😮‍💨 = struggling a bit
+🆘 = need support
+
+Whatever you pick, you're welcome here. And if it's a 🆘, comment and I'll reach out personally.</div>
+    <div class="card-foot"><button class="btn" data-copy-target="t-r5">Copy</button></div>
+  </div>
+</section>
+
+<!-- ============ TAB 2: 30-DAY CALENDAR ============ -->
+<section class="tab-panel" id="tab-calendar">
+  <div class="tab-intro">
+    <h2>30-Day Content Calendar</h2>
+    <p class="muted">A full month of posts mapped out so you never stare at a blank screen. Mix value, engagement and offers for a healthy, active community.</p>
+    <div style="margin-top:16px;"><button class="btn" onclick="window.print()">🖨️ Print This Calendar</button></div>
+  </div>
+  <div class="cal-grid" id="calGrid">
+    <div class="day-card"><div class="day-num">1</div><div class="day-type">Story</div><div class="day-topic">Your origin story — why you built this community.</div></div>
+    <div class="day-card"><div class="day-num">2</div><div class="day-type">Engagement</div><div class="day-topic">Introduce yourself thread for new members.</div></div>
+    <div class="day-card"><div class="day-num">3</div><div class="day-type">Value</div><div class="day-topic">3-step quick win your audience can try today.</div></div>
+    <div class="day-card"><div class="day-num">4</div><div class="day-type">Engagement</div><div class="day-topic">This or that poll on a niche debate.</div></div>
+    <div class="day-card"><div class="day-num">5</div><div class="day-type">Win</div><div class="day-topic">Share Your Win Friday — invite members to post.</div></div>
+    <div class="day-card"><div class="day-num">6</div><div class="day-type">Value</div><div class="day-topic">Myth-buster: debunk a common belief in your niche.</div></div>
+    <div class="day-card"><div class="day-num">7</div><div class="day-type">Engagement</div><div class="day-topic">Low-pressure weekend check-in emoji poll.</div></div>
+    <div class="day-card"><div class="day-num">8</div><div class="day-type">Value</div><div class="day-topic">Behind-the-scenes teach: how you get a result.</div></div>
+    <div class="day-card"><div class="day-num">9</div><div class="day-type">Story</div><div class="day-topic">A lesson you learned the hard way.</div></div>
+    <div class="day-card"><div class="day-num">10</div><div class="day-type">Engagement</div><div class="day-topic">Fill-in-the-blank about what holds members back.</div></div>
+    <div class="day-card"><div class="day-num">11</div><div class="day-type">Value</div><div class="day-topic">Resource drop — give away a template or checklist.</div></div>
+    <div class="day-card"><div class="day-num">12</div><div class="day-type">Win</div><div class="day-topic">Member spotlight celebrating a recent achievement.</div></div>
+    <div class="day-card"><div class="day-num">13</div><div class="day-type">Offer</div><div class="day-topic">Soft invite to your paid offer or workshop.</div></div>
+    <div class="day-card"><div class="day-num">14</div><div class="day-type">Engagement</div><div class="day-topic">Rate your week 1–10 plus a one-line reason.</div></div>
+    <div class="day-card"><div class="day-num">15</div><div class="day-type">Story</div><div class="day-topic">The turning point that changed everything for you.</div></div>
+    <div class="day-card"><div class="day-num">16</div><div class="day-type">Value</div><div class="day-topic">The mistake you see everyone make + the fix.</div></div>
+    <div class="day-card"><div class="day-num">17</div><div class="day-type">Engagement</div><div class="day-topic">Hot take — invite respectful disagreement.</div></div>
+    <div class="day-card"><div class="day-num">18</div><div class="day-type">Win</div><div class="day-topic">From struggle to success member story.</div></div>
+    <div class="day-card"><div class="day-num">19</div><div class="day-type">Value</div><div class="day-topic">Mini-tutorial answering a frequent question.</div></div>
+    <div class="day-card"><div class="day-num">20</div><div class="day-type">Engagement</div><div class="day-topic">A day in my life — invite members to share theirs.</div></div>
+    <div class="day-card"><div class="day-num">21</div><div class="day-type">Re-engage</div><div class="day-topic">"We miss you" post for quiet members.</div></div>
+    <div class="day-card"><div class="day-num">22</div><div class="day-type">Value</div><div class="day-topic">Tool or resource roundup for your niche.</div></div>
+    <div class="day-card"><div class="day-num">23</div><div class="day-type">Offer</div><div class="day-topic">Problem-first pitch tied to a real frustration.</div></div>
+    <div class="day-card"><div class="day-num">24</div><div class="day-type">Engagement</div><div class="day-topic">Ask members what they need from the community.</div></div>
+    <div class="day-card"><div class="day-num">25</div><div class="day-type">Win</div><div class="day-topic">Celebrate the effort, not just the results.</div></div>
+    <div class="day-card"><div class="day-num">26</div><div class="day-type">Story</div><div class="day-topic">A vulnerable, honest share to deepen connection.</div></div>
+    <div class="day-card"><div class="day-num">27</div><div class="day-type">Value</div><div class="day-topic">Step-by-step walkthrough members can save.</div></div>
+    <div class="day-card"><div class="day-num">28</div><div class="day-type">Offer</div><div class="day-topic">Free taster / challenge invite for next month.</div></div>
+    <div class="day-card"><div class="day-num">29</div><div class="day-type">Re-engage</div><div class="day-topic">Throwback re-hook to members' original goal.</div></div>
+    <div class="day-card"><div class="day-num">30</div><div class="day-type">Win</div><div class="day-topic">Milestone celebration + thank the community.</div></div>
+  </div>
+</section>
+
+<!-- ============ TAB 3: GROWTH GUIDE ============ -->
+<section class="tab-panel" id="tab-growth">
+  <div class="tab-intro">
+    <h2>Community Growth Guide</h2>
+    <p class="muted">Your 10-step roadmap from 0 to 100 members in 30 days. Do them in order — each one builds on the last.</p>
+  </div>
+
+  <div class="card"><div class="step-card">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <h3>Nail Your One-Sentence Promise</h3>
+      <p>Before you invite anyone, you need a crisp answer to "what is this community for?" A great promise names a specific person and a specific outcome — "for [audience] who want [result] without [pain]." Vague communities die quietly; specific ones spread.</p>
+      <div class="action-line"><strong>Action to take today:</strong> Write your community promise in one sentence and put it in your "About" section and pinned welcome post.</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="step-card">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <h3>Set Up the Foundations Before You Open the Doors</h3>
+      <p>A new member decides whether to stay in the first 60 seconds. Have a pinned welcome post, clear community rules, an "Introduce Yourself" thread, and at least three pieces of real value waiting. An empty community feels risky to join.</p>
+      <div class="action-line"><strong>Action to take today:</strong> Create your welcome post, rules post, intro thread, and three starter value posts before sharing a single invite link.</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="step-card">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <h3>Invite Your "Warm 20" First</h3>
+      <p>Your first 20 members shouldn't come from cold traffic — they should come from people who already know and trust you. Past clients, email subscribers, engaged followers and friends in the niche. Warm members engage, which makes the community look alive for everyone after them.</p>
+      <div class="action-line"><strong>Action to take today:</strong> Make a list of 20 warm contacts and send each a personal invite message (not a mass blast).</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="step-card">
+    <div class="step-num">4</div>
+    <div class="step-body">
+      <h3>Create a Reason to Join This Week</h3>
+      <p>"Join my free community" is weak. "Join before Friday to get [bonus / access to this live training / this challenge]" gives people a reason to act now. Urgency plus a clear bonus converts lurkers into members.</p>
+      <div class="action-line"><strong>Action to take today:</strong> Design one simple join incentive (a free training, template pack, or live session) and set a deadline for it.</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="step-card">
+    <div class="step-num">5</div>
+    <div class="step-body">
+      <h3>Post Everywhere You Already Have an Audience</h3>
+      <p>You don't need new platforms — you need to point your existing audience to one place. Share your join link in your social bios, email signature, content captions and stories. Repetition wins: most people need to see an invite several times before acting.</p>
+      <div class="action-line"><strong>Action to take today:</strong> Update every bio and email signature with your community link, and post one invite to your largest platform.</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="step-card">
+    <div class="step-num">6</div>
+    <div class="step-body">
+      <h3>Turn Your Best Content Into a Funnel</h3>
+      <p>Pick the one piece of content that gets you the most engagement and make joining your community the obvious next step. End every post, video or email with a single call to action that leads to the community. Consistency beats cleverness here.</p>
+      <div class="action-line"><strong>Action to take today:</strong> Add a one-line community CTA to the end of your top-performing content and pin it.</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="step-card">
+    <div class="step-num">7</div>
+    <div class="step-body">
+      <h3>Engage Like Your Community Depends On It (Because It Does)</h3>
+      <p>In the first 30 days, reply to every comment, welcome every member by name, and ask questions constantly. Skool's algorithm and your members both reward activity. A community where the founder is present feels worth showing up for.</p>
+      <div class="action-line"><strong>Action to take today:</strong> Reply to every comment and personally welcome every new member who has joined so far.</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="step-card">
+    <div class="step-num">8</div>
+    <div class="step-body">
+      <h3>Run a Launch Event or Challenge</h3>
+      <p>Nothing fills a community faster than a time-bound event everyone joins to access. A free 5-day challenge, a live workshop, or a "founding member" week gives people a deadline and a shared experience. Events create the spike; daily content keeps the floor.</p>
+      <div class="action-line"><strong>Action to take today:</strong> Plan a simple 5-day challenge or live session and announce the date to your audience.</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="step-card">
+    <div class="step-num">9</div>
+    <div class="step-body">
+      <h3>Make Members Your Marketing</h3>
+      <p>Happy members are your best growth channel. Celebrate wins publicly, encourage members to invite a friend, and make sharing feel natural ("tag someone who needs this"). Referral growth compounds — one engaged member can bring three more.</p>
+      <div class="action-line"><strong>Action to take today:</strong> Post a win celebration and add a line inviting members to tag or bring a friend who'd benefit.</div>
+    </div>
+  </div></div>
+
+  <div class="card"><div class="step-card">
+    <div class="step-num">10</div>
+    <div class="step-body">
+      <h3>Track, Double Down, and Repeat What Works</h3>
+      <p>By the end of week one you'll see which channel and which post type drives the most joins and engagement. Stop spreading yourself thin — pour your energy into the one or two things that are clearly working and let the rest go.</p>
+      <div class="action-line"><strong>Action to take today:</strong> Note where your last 10 members came from and commit to doubling your effort on that single source this week.</div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ============ TAB 4: MONETISATION ============ -->
+<section class="tab-panel" id="tab-monetise">
+  <div class="tab-intro">
+    <h2>Monetisation Methods</h2>
+    <p class="muted">Five proven ways to turn a free Skool community into real income — without making members feel sold to.</p>
+  </div>
+
+  <div class="card">
+    <div class="method-meta">Income Type: Recurring Membership</div>
+    <h3 class="template-title">1 — The Paid Upgrade Tier</h3>
+    <p><strong>How it works:</strong> Keep your main community free to attract members, then offer a premium paid Skool group (or a paid tier) with deeper trainings, live calls, templates and direct access to you. The free group is the funnel; the paid group is the destination.</p>
+    <p style="margin-top:10px;"><strong>Steps to implement:</strong></p>
+    <ol class="steps-list">
+      <li>Survey your free community to learn what they'd pay to go deeper on.</li>
+      <li>Build a paid group with 3–5 core trainings and a weekly live call.</li>
+      <li>Price it at a clear monthly rate and pin a "soft invite" post in the free group.</li>
+      <li>Run a monthly open-enrolment window to create urgency.</li>
+    </ol>
+    <div class="income-range">Expected income: $1,000 – $10,000+ / month</div>
+  </div>
+
+  <div class="card">
+    <div class="method-meta">Income Type: High-Ticket Offer</div>
+    <h3 class="template-title">2 — Coaching or Done-With-You Program</h3>
+    <p><strong>How it works:</strong> Use the free community to build trust and demonstrate expertise, then invite qualified members into a higher-priced coaching package, mastermind or done-with-you program. The community pre-sells you, so the conversation is warm.</p>
+    <p style="margin-top:10px;"><strong>Steps to implement:</strong></p>
+    <ol class="steps-list">
+      <li>Define one clear transformation your coaching delivers.</li>
+      <li>Post value content that proves you can get that result.</li>
+      <li>Open a few spots with an "Info / DM me" call to action.</li>
+      <li>Run a quick application or call to qualify and enrol the right people.</li>
+    </ol>
+    <div class="income-range">Expected income: $2,000 – $25,000+ / month</div>
+  </div>
+
+  <div class="card">
+    <div class="method-meta">Income Type: Digital Products</div>
+    <h3 class="template-title">3 — Templates, Courses & Toolkits</h3>
+    <p><strong>How it works:</strong> Package the answers your community keeps asking for into one-time-purchase digital products — courses, template packs, swipe files or toolkits. Members already trust your value, so the buy is easy and the product sells while you sleep.</p>
+    <p style="margin-top:10px;"><strong>Steps to implement:</strong></p>
+    <ol class="steps-list">
+      <li>Watch your community for the same question asked three or more times.</li>
+      <li>Build a focused product that solves exactly that problem.</li>
+      <li>Host it on a simple checkout and link it from a pinned "Resource Drop" post.</li>
+      <li>Add a small launch bonus for community members only.</li>
+    </ol>
+    <div class="income-range">Expected income: $500 – $5,000+ / month</div>
+  </div>
+
+  <div class="card">
+    <div class="method-meta">Income Type: Affiliate & Partnerships</div>
+    <h3 class="template-title">4 — Recommend Tools You Already Use</h3>
+    <p><strong>How it works:</strong> Earn commissions by recommending products and tools your members genuinely need — software, courses, services. Done honestly (only things you actually use), this adds value while generating passive income from links and partnerships.</p>
+    <p style="margin-top:10px;"><strong>Steps to implement:</strong></p>
+    <ol class="steps-list">
+      <li>List the 5–10 tools you already recommend without being paid.</li>
+      <li>Sign up for their affiliate or partner programs.</li>
+      <li>Create a "Recommended Tools" resource and mention them naturally in value posts.</li>
+      <li>Always disclose affiliate links and only promote what truly helps.</li>
+    </ol>
+    <div class="income-range">Expected income: $200 – $3,000+ / month</div>
+  </div>
+
+  <div class="card">
+    <div class="method-meta">Income Type: Sponsorships & Events</div>
+    <h3 class="template-title">5 — Paid Workshops & Brand Sponsorships</h3>
+    <p><strong>How it works:</strong> Once your community is active and engaged, you can charge for premium live workshops or intensives, and partner with relevant brands who'll pay to reach your audience through sponsored trainings or shoutouts. Engagement is the asset that makes this possible.</p>
+    <p style="margin-top:10px;"><strong>Steps to implement:</strong></p>
+    <ol class="steps-list">
+      <li>Run one paid live workshop on a hot topic to test demand.</li>
+      <li>Track engagement metrics to show potential sponsors your reach.</li>
+      <li>Pitch 2–3 aligned brands a simple sponsorship package.</li>
+      <li>Keep sponsorships rare and relevant so members stay trusting.</li>
+    </ol>
+    <div class="income-range">Expected income: $500 – $8,000+ / event or deal</div>
+  </div>
+</section>
+
+<!-- ============ TAB 5: WELCOME SYSTEM ============ -->
+<section class="tab-panel" id="tab-welcome">
+  <div class="tab-intro">
+    <h2>Welcome System</h2>
+    <p class="muted">Five plug-and-play components that turn brand-new members into active, loyal community members from day one.</p>
+  </div>
+
+  <div class="card">
+    <div class="template-title">1 — Welcome Post Template (pin this)</div>
+    <div class="prompt-box" id="w-1">👋 Welcome to [Community Name]!
+
+I'm [your name], and I'm so glad you're here. This community exists for one reason: to help [audience] [achieve outcome] without [pain point].
+
+Here's how to get started in the next 5 minutes:
+1️⃣ Comment below and introduce yourself (name, where you're from, what you're working on).
+2️⃣ Check out the pinned [Getting Started Guide].
+3️⃣ Watch [the welcome/orientation training] under the Classroom tab.
+
+A few promises from me:
+• I'll show up here regularly and reply to your posts.
+• Everything you need to [get result] will live in this community.
+• This is a kind, no-judgement space. We celebrate effort, not just results.
+
+Drop a 👋 in the comments so I know you found this — and welcome aboard!</div>
+    <div class="card-foot"><button class="btn" data-copy-target="w-1">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">2 — Welcome DM Template</div>
+    <div class="prompt-box" id="w-2">Hey [first name] — welcome to [Community Name]! 🎉
+
+I personally wanted to say hi and make sure you settle in. Two quick things:
+
+1. Pop over to the [Introduce Yourself] post and tell us a bit about you — the community loves welcoming new faces.
+2. Reply to this message and tell me: what's the #1 thing you're hoping to get out of being here?
+
+Knowing that helps me point you to the right resources straight away. Genuinely glad you joined — let's make this count. 🙌
+
+[Your name]</div>
+    <div class="card-foot"><button class="btn" data-copy-target="w-2">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">3 — First-Week Email Sequence (3 emails)</div>
+    <div class="prompt-box" id="w-3">EMAIL 1 — Send: Day 0 (immediately after joining)
+Subject: You're in! Here's your first step 🎉
+
+Hi [first name],
+
+Welcome to [Community Name] — you made a great decision.
+
+Your very first step takes 2 minutes: head into the community and introduce yourself on the pinned post. Tell us your name and what you're working on. That single action makes everything that follows more valuable.
+
+See you inside,
+[Your name]
+
+———
+
+EMAIL 2 — Send: Day 2
+Subject: The one thing most new members miss
+
+Hi [first name],
+
+Quick tip: the members who get the most out of [Community Name] all do one thing in their first week — they post a question or a goal.
+
+So here's your nudge: go share one thing you're stuck on or working towards. The community (and I) will rally around you.
+
+Here's the link: [community link]
+
+Cheering you on,
+[Your name]
+
+———
+
+EMAIL 3 — Send: Day 5
+Subject: Your free [resource] is waiting
+
+Hi [first name],
+
+By now you've found your way around — so let's get you a quick win.
+
+I put together [free resource — e.g. the Starter Checklist] to help you [outcome]. It's pinned inside the community under [location]: [link]
+
+Grab it, use it, and let me know how it goes. I read every reply.
+
+Talk soon,
+[Your name]</div>
+    <div class="card-foot"><button class="btn" data-copy-target="w-3">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">4 — Community Rules Post Template (pin this)</div>
+    <div class="prompt-box" id="w-4">📌 [Community Name] — Community Guidelines
+
+This is a space built on respect, generosity and real support. To keep it that way, here are our simple ground rules:
+
+✅ DO:
+• Be kind and assume good intent.
+• Ask questions — no question is too "basic" here.
+• Celebrate other members' wins.
+• Keep posts relevant to [community topic].
+• Give value before you promote anything.
+
+🚫 DON'T:
+• No spam, mass DMs, or unsolicited self-promotion.
+• No hate, harassment, or disrespect of any kind.
+• No sharing of others' private information.
+• No off-topic selling without permission from an admin.
+
+Break the rules and you'll get one friendly warning. Repeat or serious breaches mean removal — this is to protect the community for everyone.
+
+Questions about the rules? Comment below. By being here, you're agreeing to keep this space a great place to be. 🤍</div>
+    <div class="card-foot"><button class="btn" data-copy-target="w-4">Copy</button></div>
+  </div>
+
+  <div class="card">
+    <div class="template-title">5 — Getting Started Guide Template (pin this)</div>
+    <div class="prompt-box" id="w-5">🚀 Getting Started in [Community Name]
+
+Welcome! Follow these steps in order and you'll be set up for success in under 15 minutes.
+
+STEP 1 — Complete your profile
+Add a photo and a one-line bio so the community knows who you are. People engage more with real faces.
+
+STEP 2 — Introduce yourself
+Post on the pinned [Introduce Yourself] thread: your name, location, what you're working on, and one goal.
+
+STEP 3 — Read the Community Guidelines
+Find the pinned rules post and give it a quick read so you know how we roll here.
+
+STEP 4 — Watch the orientation training
+Head to the [Classroom] tab and watch [orientation video]. It walks you through everything available to you.
+
+STEP 5 — Grab your free starter resources
+Download [resource 1] and [resource 2] from the pinned [Resources] post.
+
+STEP 6 — Make your first post
+Share a goal, a question, or a win. The sooner you post, the faster the community gets to know and support you.
+
+That's it — you're officially set up. If you ever get stuck, tag me [@yourhandle] and I'll help. So glad you're here! 🙌</div>
+    <div class="card-foot"><button class="btn" data-copy-target="w-5">Copy</button></div>
+  </div>
+</section>
+
+<!-- ============ TAB 6: 50 ENGAGEMENT PROMPTS ============ -->
+<section class="tab-panel" id="tab-prompts">
+  <div class="tab-intro">
+    <h2>50 Engagement Prompts</h2>
+    <p class="muted">Done-for-you prompts to spark conversation, fast. Copy any one, personalise the [brackets], and post.</p>
+  </div>
+
+  <h3 class="cat-header">Questions</h3>
+  <div class="prompt-grid">
+    <div class="mini-card"><div class="ptext" id="q-1">What's the #1 thing standing between you and [goal] right now? Be honest — naming it is half the battle.</div><button class="btn" data-copy-target="q-1">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="q-2">If you could ask me ONE question about [topic] and get an honest answer, what would it be? Drop it below.</div><button class="btn" data-copy-target="q-2">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="q-3">What's a piece of advice about [niche] that everyone repeats but you think is totally wrong?</div><button class="btn" data-copy-target="q-3">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="q-4">What does success with [goal] actually look like for YOU? Paint the picture in one sentence.</div><button class="btn" data-copy-target="q-4">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="q-5">What's the best tool, book or resource for [topic] you've discovered lately? Share it so we all benefit.</div><button class="btn" data-copy-target="q-5">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="q-6">If you started [journey] all over again tomorrow, what's the first thing you'd do differently?</div><button class="btn" data-copy-target="q-6">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="q-7">What's one small habit that's made the biggest difference in your [niche] journey?</div><button class="btn" data-copy-target="q-7">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="q-8">What's holding you back today — is it a skills problem, a time problem, or a confidence problem? Be specific.</div><button class="btn" data-copy-target="q-8">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="q-9">What would you attempt this month if you knew you absolutely could not fail?</div><button class="btn" data-copy-target="q-9">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="q-10">What's one question about [topic] you've been too embarrassed to ask? Ask it here — zero judgement.</div><button class="btn" data-copy-target="q-10">Copy</button></div>
+  </div>
+
+  <h3 class="cat-header">Polls</h3>
+  <div class="prompt-grid">
+    <div class="mini-card"><div class="ptext" id="p-1">POLL: When it comes to [topic], are you Team [Option A] or Team [Option B]? Vote and tell us why.</div><button class="btn" data-copy-target="p-1">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="p-2">POLL: How long have you been working on [goal]? 🟢 Just started 🟡 A few months 🔴 Years. Drop your emoji.</div><button class="btn" data-copy-target="p-2">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="p-3">POLL: What should I create next? A) [Resource A] B) [Resource B] C) [Resource C]. Most votes wins!</div><button class="btn" data-copy-target="p-3">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="p-4">POLL: Rate your week for [goal] from 1–10. Drop your number — let's see where the community is at.</div><button class="btn" data-copy-target="p-4">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="p-5">POLL: What's your biggest challenge right now? 1) [Challenge 1] 2) [Challenge 2] 3) [Challenge 3].</div><button class="btn" data-copy-target="p-5">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="p-6">POLL: Morning person or night owl when it comes to working on [goal]? ☀️ vs 🌙</div><button class="btn" data-copy-target="p-6">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="p-7">POLL: Which would help you most this month? 📺 A live training 📄 A template 🤝 An accountability buddy.</div><button class="btn" data-copy-target="p-7">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="p-8">POLL: Be honest — are you a planner or a "figure it out as I go" person with [topic]?</div><button class="btn" data-copy-target="p-8">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="p-9">POLL: What's your current level with [skill]? 🌱 Beginner 🌿 Intermediate 🌳 Advanced.</div><button class="btn" data-copy-target="p-9">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="p-10">POLL: How often do you want me to host live sessions? Weekly / Fortnightly / Monthly? Vote below.</div><button class="btn" data-copy-target="p-10">Copy</button></div>
+  </div>
+
+  <h3 class="cat-header">Challenges</h3>
+  <div class="prompt-grid">
+    <div class="mini-card"><div class="ptext" id="c-1">7-DAY CHALLENGE: [Action] every day this week. Comment "IN" to commit and check in here daily.</div><button class="btn" data-copy-target="c-1">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="c-2">TODAY'S CHALLENGE: Do the ONE thing you've been putting off with [goal]. Report back when it's done. 💪</div><button class="btn" data-copy-target="c-2">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="c-3">CHALLENGE: Spend 25 focused minutes on [task] today — no distractions. Comment when your timer goes off.</div><button class="btn" data-copy-target="c-3">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="c-4">WEEKEND CHALLENGE: Make visible progress on [project] and post a photo or update by Sunday night.</div><button class="btn" data-copy-target="c-4">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="c-5">CHALLENGE: Reach out to [number] people about [opportunity] today. Comment "DONE" when you've sent them.</div><button class="btn" data-copy-target="c-5">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="c-6">3-DAY CHALLENGE: Track your [metric] for the next 3 days. Share your numbers here — accountability works.</div><button class="btn" data-copy-target="c-6">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="c-7">CHALLENGE: Declutter or simplify ONE part of your [workflow/space] today. Show us the before and after.</div><button class="btn" data-copy-target="c-7">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="c-8">CHALLENGE: Learn one new thing about [topic] today and teach it back to us in a comment. Teaching = mastery.</div><button class="btn" data-copy-target="c-8">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="c-9">5-DAY CHALLENGE: Show up here every day this week with a tiny win. Streaks build momentum — who's in?</div><button class="btn" data-copy-target="c-9">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="c-10">CHALLENGE: Set ONE clear goal for the next 7 days and post it publicly. Public goals get done. Go. 👇</div><button class="btn" data-copy-target="c-10">Copy</button></div>
+  </div>
+
+  <h3 class="cat-header">Resource Shares</h3>
+  <div class="prompt-grid">
+    <div class="mini-card"><div class="ptext" id="r-1">RESOURCE: I just dropped [free resource] in the [location]. It helps you [outcome] — go grab it: [link].</div><button class="btn" data-copy-target="r-1">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="r-2">SHARE TIME: What's a free tool or app that's been a game-changer for your [niche]? Drop links below.</div><button class="btn" data-copy-target="r-2">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="r-3">RESOURCE: Here's my exact [template/checklist] for [task]. Copy it, use it, make it yours: [link].</div><button class="btn" data-copy-target="r-3">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="r-4">What's the best book you've read on [topic]? Building a community reading list — add yours below. 📚</div><button class="btn" data-copy-target="r-4">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="r-5">RESOURCE DROP: My top 5 [tools/resources] for [outcome], ranked. Save this post for later: [list].</div><button class="btn" data-copy-target="r-5">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="r-6">Share a podcast, video or article that changed how you think about [topic]. I'll start: [your share].</div><button class="btn" data-copy-target="r-6">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="r-7">RESOURCE: New [training/walkthrough] is live in the Classroom — [title]. It covers [what it teaches].</div><button class="btn" data-copy-target="r-7">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="r-8">Crowdsource time: drop your single best tip for [task] in the comments. We'll compile the top ones.</div><button class="btn" data-copy-target="r-8">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="r-9">RESOURCE: Here's a swipe file of [examples] you can steal for your own [project]: [link]. Enjoy!</div><button class="btn" data-copy-target="r-9">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="r-10">What's one resource you wish you'd found sooner on your [journey]? Share it and save someone time.</div><button class="btn" data-copy-target="r-10">Copy</button></div>
+  </div>
+
+  <h3 class="cat-header">Win Celebrations</h3>
+  <div class="prompt-grid">
+    <div class="mini-card"><div class="ptext" id="cw-1">WIN WEDNESDAY 🎉 Drop your win from this week below — big or small, we're celebrating ALL of it!</div><button class="btn" data-copy-target="cw-1">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="cw-2">Did you take action on [goal] this week — even a tiny step? That counts. Tell us about it. 👏</div><button class="btn" data-copy-target="cw-2">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="cw-3">Let's flood the comments with good news. What went RIGHT for you this week? I'll cheer on every one.</div><button class="btn" data-copy-target="cw-3">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="cw-4">Shoutout someone in this community who's helped you or inspired you lately. Tag them below. 🤍</div><button class="btn" data-copy-target="cw-4">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="cw-5">First-time win? A "small" win you're secretly proud of? This is your space to brag — go for it!</div><button class="btn" data-copy-target="cw-5">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="cw-6">What's a win you almost didn't notice? Sometimes the quiet progress is the most important. Share it.</div><button class="btn" data-copy-target="cw-6">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="cw-7">Celebrate the COMEBACK: did you restart something this week after falling off? That takes guts. 💪</div><button class="btn" data-copy-target="cw-7">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="cw-8">Monthly milestone check: what's something you achieved this month that you couldn't 30 days ago?</div><button class="btn" data-copy-target="cw-8">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="cw-9">Drop a 🔥 and your win below. Then go celebrate three other people's wins in the comments. Pay it forward!</div><button class="btn" data-copy-target="cw-9">Copy</button></div>
+    <div class="mini-card"><div class="ptext" id="cw-10">What's a win you're working TOWARDS right now? Name it here — speaking it out loud makes it real.</div><button class="btn" data-copy-target="cw-10">Copy</button></div>
+  </div>
+</section>
+
+</div><!-- /.container -->
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* ===== Tab switching ===== */
+document.getElementById('tabNav').addEventListener('click', function(e){
+  var btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  var target = btn.dataset.tab;
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b === btn); });
+  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.toggle('active', p.id === target); });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+</script>
+</body>
+</html>

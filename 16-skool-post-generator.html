@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Skool Post Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+/* Product-specific (uses brand tokens only) */
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field-row { margin-bottom: 16px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.char-count { color: var(--text-muted); font-size: 0.85rem; margin-top: 10px; }
+.char-count b { color: var(--text-secondary); }
+.idea-item {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 12px 14px; margin: 10px 0;
+  color: var(--text-primary); font-size: 0.92rem;
+}
+.idea-item .idx { color: var(--text-secondary); font-weight: 800; margin-right: 8px; }
+.saved-item {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 14px; margin: 10px 0;
+}
+.saved-item .meta { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 8px; }
+.saved-item .body { white-space: pre-wrap; color: var(--text-primary); font-size: 0.9rem; margin-bottom: 10px; }
+.empty { color: var(--text-muted); font-style: italic; }
+@media (max-width: 768px) { .field-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <header class="page-header">
+    <h1>The Skool Post Generator</h1>
+    <p class="tagline">Generate a complete ready-to-post Skool community post in 30 seconds</p>
+  </header>
+
+  <!-- INPUT CARD -->
+  <section class="card">
+    <h2 class="section-header" style="font-size:1.4rem; margin-bottom:16px;">Build Your Post</h2>
+    <div class="field-grid">
+      <div>
+        <label for="topic">Your Topic or Offer</label>
+        <input type="text" id="topic" placeholder="e.g. morning routines, my new coaching offer">
+      </div>
+      <div>
+        <label for="focus">Your Community Focus</label>
+        <input type="text" id="focus" placeholder="e.g. faith-led entrepreneurs, fitness for busy mums">
+      </div>
+    </div>
+    <div class="field-row" style="margin-top:16px;">
+      <label for="postType">Post Type</label>
+      <select id="postType">
+        <option value="value">Value Post — teach something useful</option>
+        <option value="engagement">Engagement Question — start a conversation</option>
+        <option value="win">Win Celebration — celebrate a member or yourself</option>
+        <option value="offer">Offer Announcement — promote something</option>
+        <option value="resource">Resource Share — share a useful resource</option>
+        <option value="story">Personal Story — share a behind the scenes moment</option>
+        <option value="reengage">Re-engagement — pull quiet members back in</option>
+        <option value="welcome">New Member Welcome — welcome someone specific</option>
+      </select>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="generateBtn">Generate My Post</button>
+    </div>
+  </section>
+
+  <!-- OUTPUT CARD -->
+  <section class="card" id="outputCard" style="display:none;">
+    <h2 class="section-header" style="font-size:1.4rem; margin-bottom:8px;">Your Skool Post</h2>
+    <div class="prompt-box" id="postOutput"></div>
+    <div class="char-count">Character count: <b id="charCount">0</b></div>
+    <div class="btn-row">
+      <button class="btn" id="copyPostBtn">Copy Post</button>
+      <button class="btn" id="regenBtn">Generate New Version</button>
+    </div>
+  </section>
+
+  <!-- POST IDEAS -->
+  <section class="card">
+    <h2 class="section-header" style="font-size:1.4rem; margin-bottom:8px;">Post Idea Suggestions</h2>
+    <p class="muted" style="margin-bottom:14px;">Stuck for ideas? Get 10 post angles based on your community focus above.</p>
+    <div class="btn-row">
+      <button class="btn" id="ideasBtn">Get Post Ideas</button>
+    </div>
+    <div id="ideasList"></div>
+  </section>
+
+  <!-- SAVED POSTS -->
+  <section class="card">
+    <h2 class="section-header" style="font-size:1.4rem; margin-bottom:8px;">Saved Posts</h2>
+    <p class="muted" style="margin-bottom:14px;">Your last 5 generated posts, saved on this device.</p>
+    <div id="savedList"></div>
+  </section>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ============== SKOOL POST GENERATOR ============== */
+(function(){
+  var SAVE_KEY = 'skoolPostGen_saved_v1';
+
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function shuffle(arr){
+    var a = arr.slice();
+    for (var i=a.length-1; i>0; i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; }
+    return a;
+  }
+  function cap(s){ return s ? s.charAt(0).toUpperCase()+s.slice(1) : s; }
+  function clean(s){ return (s||'').trim(); }
+
+  function getInputs(){
+    var topic = clean(document.getElementById('topic').value) || 'this';
+    var focus = clean(document.getElementById('focus').value) || 'our community';
+    var type = document.getElementById('postType').value;
+    return { topic: topic, focus: focus, type: type };
+  }
+
+  // ---- Template banks per post type ----
+  var T = {
+    value: {
+      hooks: [
+        "Most people get [TOPIC] completely wrong.",
+        "If you're working on [TOPIC], read this first. 👇",
+        "Here's the simplest way I've found to handle [TOPIC].",
+        "Nobody told me this about [TOPIC] when I started.",
+        "Quick lesson on [TOPIC] that changed things for me 👇"
+      ],
+      bodies: [
+        "When you're focused on [FOCUS], it's easy to overcomplicate [TOPIC].\nSo let me make it simple.\nStart with one small action this week.\nThen build on it. Consistency beats intensity every time.",
+        "I used to think [TOPIC] needed to be perfect.\nIt doesn't.\nIt needs to be done.\nFor anyone in [FOCUS], progress comes from shipping, not polishing.",
+        "Three things that helped me with [TOPIC]:\n1. Keep it stupidly simple\n2. Do it before you feel ready\n3. Track it so you can see the wins\nThat's it. That's the whole strategy."
+      ],
+      questions: [
+        "What's the one part of [TOPIC] you find trickiest? Drop it below 👇",
+        "Which of these are you going to try first?",
+        "What's been working for YOU with [TOPIC]?"
+      ]
+    },
+    engagement: {
+      hooks: [
+        "Quick question for the [FOCUS] crew 👇",
+        "I'm curious about something...",
+        "Let's settle this once and for all 😄",
+        "Be honest with me for a second.",
+        "Tell me I'm not the only one..."
+      ],
+      bodies: [
+        "I've been thinking a lot about [TOPIC] lately.\nEveryone seems to do it differently.\nSome swear by one way, some by another.\nThere's no wrong answer here — I just love hearing how this community approaches it.",
+        "When it comes to [TOPIC], I notice we all have our own style.\nNo judgement, no right or wrong.\nI just want to learn from you all.\nDrop your answer below, even one word is perfect.",
+        "[TOPIC] is one of those things people in [FOCUS] never fully agree on.\nAnd that's what makes it fun.\nSo I want to hear from YOU.\nNo overthinking — just your honest take."
+      ],
+      questions: [
+        "So... what's your take on [TOPIC]? 👇",
+        "How do YOU handle [TOPIC]? Comment below!",
+        "Drop a 🙋 if you do this too, or tell me your way."
+      ]
+    },
+    win: {
+      hooks: [
+        "🎉 Time to celebrate a win!",
+        "Can we get a round of applause in the comments? 👏",
+        "This made my whole week. 🥹",
+        "Stop what you're doing — we've got a WIN. 🏆",
+        "I have to brag on someone for a second."
+      ],
+      bodies: [
+        "[name] just made real progress with [TOPIC] and I couldn't be prouder.\nThis is exactly what [FOCUS] is all about.\nShowing up, doing the work, getting the results.\nMoments like this are why I built this community.",
+        "Big shoutout for the progress on [TOPIC]. 🙌\nIt didn't happen overnight.\nIt happened because of consistency and courage.\nLet this be a reminder to everyone here — your turn is coming.",
+        "We just hit a milestone with [TOPIC] and I'm grinning ear to ear.\nThis is what happens when you commit to [FOCUS].\nThe small steps add up.\nDrop a 🎉 to celebrate below!"
+      ],
+      questions: [
+        "Tag someone who needs to see this, or drop a 🎉 to celebrate!",
+        "What win — big or small — are YOU celebrating this week? 👇",
+        "Who's going to be our next win story? Comment 'me' 👇"
+      ]
+    },
+    offer: {
+      hooks: [
+        "Okay, I've been keeping a secret... 🤫",
+        "This is the one I've been waiting to share. 👇",
+        "If [TOPIC] has been on your mind, this is for you.",
+        "Doors are open. Let me explain. 👇",
+        "I built something specifically for [FOCUS]."
+      ],
+      bodies: [
+        "I created [TOPIC] because so many of you asked for it.\nIt's designed for exactly where you are right now.\nNo fluff, no overwhelm — just the path forward.\nIf you've been waiting for a sign, this is it.",
+        "[TOPIC] is finally here.\nI poured everything I know about [FOCUS] into it.\nIt's simple, it's actionable, and it works.\nSpots are limited so I want the right people in the room.",
+        "Here's the deal with [TOPIC]:\nIt's everything I wish I'd had when I started.\nMade for the [FOCUS] community.\nIf you're ready to take it seriously, I'd love to have you."
+      ],
+      questions: [
+        "Comment 'INFO' below and I'll send you the details 👇",
+        "Got questions about [TOPIC]? Ask away in the comments!",
+        "Who's in? Drop a 🙋 and I'll reach out personally."
+      ]
+    },
+    resource: {
+      hooks: [
+        "Saving you hours today. You're welcome. 😉",
+        "I found something for the [FOCUS] crew. 👇",
+        "Bookmark this one — trust me.",
+        "This resource on [TOPIC] is too good not to share.",
+        "Free, useful, and right up our alley 👇"
+      ],
+      bodies: [
+        "I came across a resource on [TOPIC] that I had to share with you all.\nIt's perfect for anyone in [FOCUS].\nSimple, practical, and you can use it today.\nDon't just bookmark it — actually use it this week.",
+        "If you've been struggling with [TOPIC], this will help.\nIt breaks things down in a way that just clicks.\nI wish I'd had it sooner.\nGrab it, try it, and tell me what you think.",
+        "Sharing a [TOPIC] resource that fits our [FOCUS] perfectly.\nNo strings, just value.\nThis is the kind of thing that moves you forward.\nLet me know if it helps you as much as it helped me."
+      ],
+      questions: [
+        "What's a resource on [TOPIC] YOU swear by? Share it below 👇",
+        "Did this help? Drop a ✅ so I know to share more like it.",
+        "Anyone else used something like this? Comment your favourites!"
+      ]
+    },
+    story: {
+      hooks: [
+        "Real talk for a second. 👇",
+        "Behind the scenes of [TOPIC]...",
+        "I don't share this part very often.",
+        "Let me take you back for a minute.",
+        "Pulling back the curtain today. 🎬"
+      ],
+      bodies: [
+        "When I first started with [TOPIC], I had no idea what I was doing.\nI doubted myself constantly.\nBut I kept showing up anyway.\nAnd that's the only reason [FOCUS] is what it is today.",
+        "There was a moment with [TOPIC] where I almost gave up.\nNobody saw that part.\nThey only saw what came after.\nI'm sharing this because if you're in that messy middle right now — keep going.",
+        "Everyone sees the polished side of [TOPIC].\nThey don't see the late nights or the false starts.\nBuilding something around [FOCUS] is messy and beautiful.\nIf you're in it too, you're not alone."
+      ],
+      questions: [
+        "What's a behind-the-scenes moment YOU don't talk about enough? 👇",
+        "Can anyone relate to this? Drop a ❤️ if so.",
+        "Where are you in your [TOPIC] journey right now? Tell me below."
+      ]
+    },
+    reengage: {
+      hooks: [
+        "Hey, I've missed you. 👋",
+        "This is your friendly nudge. 💛",
+        "Quiet lately? No judgement — come back in. 👇",
+        "Consider this your invitation to jump back in.",
+        "We're better when you're here."
+      ],
+      bodies: [
+        "I noticed a few of you have gone quiet — and that's completely okay.\nLife gets busy.\nBut I built this space around [FOCUS] for YOU.\nSo here's your easy way back in: just comment one word below.",
+        "If [TOPIC] fell off your radar lately, no worries.\nFresh starts are allowed here, always.\nYou don't have to catch up on everything.\nJust pick up where you are and take one small step today.",
+        "Some of the best members go quiet for a while — then come back stronger.\nThis is your gentle reminder that [FOCUS] is still here for you.\nNo pressure, no guilt.\nJust an open door whenever you're ready."
+      ],
+      questions: [
+        "Drop a 👋 below so I know you're still with us 👇",
+        "What's one small thing you want to restart with [TOPIC]?",
+        "Comment 'I'm back' and let's pick up where you left off."
+      ]
+    },
+    welcome: {
+      hooks: [
+        "Everyone, give a warm welcome to [name]! 🎉",
+        "We've got a new member — say hi! 👋",
+        "Please welcome [name] to the community! 💛",
+        "Fresh face alert! 🙌 Welcome aboard, [name].",
+        "The community just got a little brighter. Welcome [name]!"
+      ],
+      bodies: [
+        "[name] just joined us and I couldn't be more excited.\nIf you care about [TOPIC], you're in exactly the right place.\nThis community is built around [FOCUS] and genuine support.\nWe do things together here — so don't be shy.",
+        "So glad you're here, [name]! 🥳\nThis is a space for everyone serious about [FOCUS].\nJump in, ask questions, and introduce yourself.\nWe're a friendly bunch and we can't wait to get to know you.",
+        "Welcome to the family, [name]!\nWhether you're just starting with [TOPIC] or you've been at it a while, you belong here.\nTake a look around, say hello, and get comfortable.\nWe're so happy to have you."
+      ],
+      questions: [
+        "Everyone drop a 👋 to welcome [name] below!",
+        "[name], tell us one thing you want to get out of [TOPIC]! 👇",
+        "What's the first thing [name] should check out? Comment your tips!"
+      ]
+    }
+  };
+
+  function fill(str, topic, focus){
+    return str.split('[TOPIC]').join(topic).split('[FOCUS]').join(focus);
+  }
+
+  function generatePost(inp){
+    var bank = T[inp.type] || T.value;
+    var hook = fill(pick(bank.hooks), inp.topic, inp.focus);
+    var body = fill(pick(bank.bodies), inp.topic, inp.focus);
+    var q = fill(pick(bank.questions), inp.topic, inp.focus);
+    return hook + "\n\n" + body + "\n\n" + q;
+  }
+
+  // ---- Idea generator ----
+  var IDEA_ANGLES = [
+    "Share the #1 mistake people make with [FOCUS] and how to avoid it",
+    "Post a quick 3-step win your community can try with [FOCUS] today",
+    "Ask: what's the biggest obstacle you're facing in [FOCUS] right now?",
+    "Celebrate a member's progress related to [FOCUS]",
+    "Tell the story of how you got started with [FOCUS]",
+    "Share a free tool or resource that helps with [FOCUS]",
+    "Bust a common myth about [FOCUS]",
+    "Run a 'this or that' poll about [FOCUS]",
+    "Share a behind-the-scenes look at your own [FOCUS] routine",
+    "Ask members to introduce themselves and their [FOCUS] goals",
+    "Post a motivational reframe for anyone stuck with [FOCUS]",
+    "Share a quick win you had this week related to [FOCUS]",
+    "Ask: what would make [FOCUS] feel easier for you?",
+    "Give a step-by-step breakdown of one [FOCUS] skill",
+    "Invite quiet members back with a low-pressure [FOCUS] question",
+    "Share a lesson you learned the hard way about [FOCUS]",
+    "Ask members to share their favourite [FOCUS] resource",
+    "Post a weekly challenge around [FOCUS] and ask people to commit",
+    "Highlight a beginner-friendly first step into [FOCUS]",
+    "Ask: what's one [FOCUS] goal you want to hit this month?"
+  ];
+
+  function generateIdeas(focus){
+    return shuffle(IDEA_ANGLES).slice(0,10).map(function(a){ return fill(a, '', focus); });
+  }
+
+  // ---- Saved posts (localStorage) ----
+  function loadSaved(){
+    try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || []; }
+    catch(e){ return []; }
+  }
+  function saveSaved(list){
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(list)); } catch(e){}
+  }
+  function addSaved(text, type){
+    var list = loadSaved();
+    list.unshift({ text: text, type: type, ts: Date.now() });
+    list = list.slice(0,5);
+    saveSaved(list);
+    renderSaved();
+  }
+  var TYPE_LABELS = {
+    value:'Value Post', engagement:'Engagement Question', win:'Win Celebration',
+    offer:'Offer Announcement', resource:'Resource Share', story:'Personal Story',
+    reengage:'Re-engagement', welcome:'New Member Welcome'
+  };
+  function renderSaved(){
+    var list = loadSaved();
+    var el = document.getElementById('savedList');
+    if (!list.length){ el.innerHTML = '<p class="empty">No saved posts yet — generate one above!</p>'; return; }
+    el.innerHTML = '';
+    list.forEach(function(item, i){
+      var d = new Date(item.ts);
+      var when = d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      var wrap = document.createElement('div');
+      wrap.className = 'saved-item';
+      var meta = document.createElement('div');
+      meta.className = 'meta';
+      meta.textContent = (TYPE_LABELS[item.type] || 'Post') + ' • ' + when;
+      var body = document.createElement('div');
+      body.className = 'body';
+      body.id = 'saved-body-' + i;
+      body.textContent = item.text;
+      var row = document.createElement('div');
+      row.className = 'btn-row';
+      var copyBtn = document.createElement('button');
+      copyBtn.className = 'btn';
+      copyBtn.textContent = 'Copy';
+      copyBtn.setAttribute('data-copy-target', 'saved-body-' + i);
+      row.appendChild(copyBtn);
+      wrap.appendChild(meta); wrap.appendChild(body); wrap.appendChild(row);
+      el.appendChild(wrap);
+    });
+  }
+
+  // ---- Wiring ----
+  var lastInputs = null;
+
+  function showPost(text){
+    document.getElementById('postOutput').textContent = text;
+    document.getElementById('charCount').textContent = text.length;
+    document.getElementById('outputCard').style.display = '';
+    document.getElementById('outputCard').scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  document.getElementById('generateBtn').addEventListener('click', function(){
+    lastInputs = getInputs();
+    var post = generatePost(lastInputs);
+    showPost(post);
+    addSaved(post, lastInputs.type);
+  });
+
+  document.getElementById('regenBtn').addEventListener('click', function(){
+    var inp = lastInputs || getInputs();
+    var post = generatePost(inp);
+    showPost(post);
+    addSaved(post, inp.type);
+  });
+
+  document.getElementById('copyPostBtn').addEventListener('click', function(){
+    copyText(document.getElementById('postOutput').textContent, this);
+  });
+
+  document.getElementById('ideasBtn').addEventListener('click', function(){
+    var focus = clean(document.getElementById('focus').value) || 'our community';
+    var ideas = generateIdeas(focus);
+    var el = document.getElementById('ideasList');
+    el.innerHTML = '';
+    ideas.forEach(function(idea, i){
+      var div = document.createElement('div');
+      div.className = 'idea-item';
+      var span = document.createElement('span');
+      span.className = 'idx';
+      span.textContent = (i+1) + '.';
+      div.appendChild(span);
+      div.appendChild(document.createTextNode(idea));
+      el.appendChild(div);
+    });
+  });
+
+  renderSaved();
+})();
+</script>
+</body>
+</html>

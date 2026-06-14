@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Money Prompts Cheat Sheet Deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #C7BCDD;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --white-glow: rgba(255, 255, 255, 0.18);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px var(--white-glow); }
+.btn.copied { background: #EDE9F5; }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ---- Tab navigation ---- */
+.tab-nav {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; margin: 0 auto 28px; max-width: 1000px;
+}
+.tab-btn {
+  background: var(--bg-card); color: var(--text-muted);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 16px; cursor: pointer; font-size: 0.88rem;
+  transition: all .2s ease;
+}
+.tab-btn:hover { color: var(--text-primary); border-color: var(--accent); }
+.tab-btn.active {
+  background: var(--accent); color: var(--bg-primary);
+  border-color: var(--accent); box-shadow: 0 0 14px var(--white-glow);
+}
+.tab-num { opacity: 0.6; margin-right: 6px; }
+.tab-btn.active .tab-num { opacity: 0.85; }
+
+/* ---- Cheat-sheet card ---- */
+.sheet { display: none; }
+.sheet.active { display: block; }
+.sheet-card { padding: 32px; }
+.sheet-card .sheet-no {
+  display: inline-block; font-family: 'Playfair Display', serif;
+  font-weight: 900; font-size: 0.95rem; color: var(--bg-primary);
+  background: var(--accent); border-radius: 6px; padding: 4px 12px;
+  margin-bottom: 14px;
+}
+.sheet-card h2 {
+  font-family: 'Playfair Display', serif; color: #FFFFFF;
+  font-size: clamp(1.5rem, 3.5vw, 2.1rem); margin-bottom: 10px;
+}
+.method-line { color: var(--text-muted); font-size: 1.02rem; margin-bottom: 22px; }
+.sub-head {
+  font-family: 'Playfair Display', serif; color: #FFFFFF; font-weight: 700;
+  font-size: 1.2rem; margin: 26px 0 8px;
+}
+.prompt-block { margin-bottom: 14px; }
+.prompt-label { color: var(--accent-light); font-weight: 800; font-size: 0.95rem; margin-bottom: 4px; }
+.prompt-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.power-tip {
+  background: var(--bg-secondary);
+  border: 2px solid var(--accent);
+  border-radius: 10px; padding: 16px 18px; margin: 24px 0 4px;
+}
+.power-tip strong { color: #FFFFFF; font-family: 'Playfair Display', serif; }
+.power-tip span { color: var(--text-muted); }
+
+/* ---- Print: only the active card prints ---- */
+@media print {
+  body { background: #FFFFFF !important; color: #000 !important; }
+  .gold-bar-top, .gold-bar-bottom, .tab-nav, .page-header .tagline,
+  .prompt-actions, .site-footer, .print-hint { display: none !important; }
+  .sheet:not(.active) { display: none !important; }
+  .container { max-width: 100%; padding: 0; }
+  .page-header { padding: 0 0 12px; }
+  .page-header h1 { color: #000 !important; font-size: 1.4rem; }
+  .card, .sheet-card { background: #FFFFFF !important; border: 1px solid #000 !important;
+    box-shadow: none !important; color: #000 !important; padding: 12px; margin: 0; }
+  .sheet-card h2, .sub-head, .power-tip strong { color: #000 !important; }
+  .method-line, .muted, .power-tip span { color: #222 !important; }
+  .sheet-card .sheet-no { background: #000 !important; color: #FFF !important; }
+  .prompt-box { background: #F4F4F4 !important; border: 1px solid #777 !important;
+    border-left: 3px solid #000 !important; color: #000 !important; font-size: 0.8rem; }
+  .prompt-label { color: #000 !important; }
+  .power-tip { background: #F4F4F4 !important; border: 2px solid #000 !important; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <div class="page-header">
+    <h1>The AI Money Prompts Cheat Sheet Deck</h1>
+    <p class="tagline">10 printable cards &mdash; the highest-leverage AI prompts for every income method, ready to copy</p>
+  </div>
+
+  <div class="tab-nav" id="tabNav">
+    <button class="tab-btn active" data-tab="t1"><span class="tab-num">01</span>Digital Products</button>
+    <button class="tab-btn" data-tab="t2"><span class="tab-num">02</span>Prompt Packs</button>
+    <button class="tab-btn" data-tab="t3"><span class="tab-num">03</span>Content Creator</button>
+    <button class="tab-btn" data-tab="t4"><span class="tab-num">04</span>Email List</button>
+    <button class="tab-btn" data-tab="t5"><span class="tab-num">05</span>Skool Community</button>
+    <button class="tab-btn" data-tab="t6"><span class="tab-num">06</span>Affiliate</button>
+    <button class="tab-btn" data-tab="t7"><span class="tab-num">07</span>Coaching/Services</button>
+    <button class="tab-btn" data-tab="t8"><span class="tab-num">08</span>Beacons Store</button>
+    <button class="tab-btn" data-tab="t9"><span class="tab-num">09</span>Flash Sale</button>
+    <button class="tab-btn" data-tab="t10"><span class="tab-num">10</span>Passive Income</button>
+  </div>
+
+  <!-- ============ CARD 1: DIGITAL PRODUCTS ============ -->
+  <div class="sheet active" id="t1">
+    <div class="card sheet-card">
+      <span class="sheet-no">CARD 01</span>
+      <h2>Digital Products Income</h2>
+      <p class="method-line">Package what you already know into a downloadable product (template, workbook, guide, mini-course) and sell it once to make money on repeat.</p>
+      <h3 class="sub-head">The 5 money prompts</h3>
+
+      <div class="prompt-block">
+        <div class="prompt-label">1. Profitable product idea generator</div>
+        <div class="prompt-box" id="p1-1">Act as a digital product strategist. My niche is [NICHE] and my audience struggles with [TOP PROBLEM]. Give me 10 low-effort, high-value digital product ideas I could create in a weekend (templates, checklists, swipe files, mini-courses, notion systems). For each: the product name, the exact transformation it delivers, the format, a suggested price between $9 and $47, and why this audience would buy it now.</div>
+        <button class="btn copy-btn" data-copy-target="p1-1">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">2. Sales page copy writer</div>
+        <div class="prompt-box" id="p1-2">Write a high-converting sales page for my digital product called [PRODUCT NAME] that helps [AUDIENCE] achieve [RESULT]. Include: a curiosity-driven headline, a subheadline, a pain-agitate-solve opening, a bullet list of what's inside and the outcome of each, who it's for / not for, 3 objection-busting FAQs, a risk reversal, and a clear call to action. Price is [PRICE]. Voice: warm, confident, plain-spoken.</div>
+        <button class="btn copy-btn" data-copy-target="p1-2">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">3. Full product outline + content</div>
+        <div class="prompt-box" id="p1-3">Create the complete outline for my [PRODUCT FORMAT] titled [PRODUCT NAME] that takes [AUDIENCE] from [STARTING POINT] to [DESIRED OUTCOME]. Break it into logical sections, list every page/module, and for each one write a one-line description of what the buyer does or learns. Then expand the first section into finished copy so I have a working draft to react to.</div>
+        <button class="btn copy-btn" data-copy-target="p1-3">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">4. Launch email sequence</div>
+        <div class="prompt-box" id="p1-4">Write a 4-email launch sequence for [PRODUCT NAME] (priced [PRICE]) to my email list of [AUDIENCE]. Email 1: announce + tell the origin story. Email 2: teach one quick win and tie it to the product. Email 3: handle the top 3 objections with proof. Email 4: final-call urgency with the offer closing at [DEADLINE]. Keep each under 200 words with a single clear CTA and a punchy subject line.</div>
+        <button class="btn copy-btn" data-copy-target="p1-4">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">5. Bonus + price-anchoring stack</div>
+        <div class="prompt-box" id="p1-5">My core product is [PRODUCT NAME] at [PRICE]. Design an irresistible offer stack: 3 complementary bonuses I can create quickly that increase the perceived value, an assigned dollar value for each, the total stacked value, and 2 ways to frame the price so [PRICE] feels like an obvious yes. End with a one-sentence value proposition I can put above the buy button.</div>
+        <button class="btn copy-btn" data-copy-target="p1-5">Copy prompt</button>
+      </div>
+
+      <div class="power-tip"><strong>Power tip:</strong> <span>Paste a few lines of your own writing first and tell Claude "match this voice" &mdash; the product sells far better when it sounds like you, not like AI.</span></div>
+
+      <div class="prompt-actions">
+        <button class="btn copy-all" data-card="t1">Copy All 5 Prompts</button>
+        <button class="btn" onclick="window.print()">Print This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARD 2: PROMPT PACKS ============ -->
+  <div class="sheet" id="t2">
+    <div class="card sheet-card">
+      <span class="sheet-no">CARD 02</span>
+      <h2>Prompt Pack Income</h2>
+      <p class="method-line">Bundle a set of proven, ready-to-use AI prompts around one outcome and sell the bundle as a plug-and-play product to people who don't want to write prompts themselves.</p>
+      <h3 class="sub-head">The 5 money prompts</h3>
+
+      <div class="prompt-block">
+        <div class="prompt-label">1. Pack theme + angle finder</div>
+        <div class="prompt-box" id="p2-1">I want to sell a prompt pack. My audience is [AUDIENCE] who want to [DESIRED OUTCOME]. Give me 8 sellable prompt-pack concepts, each tightly themed around one job-to-be-done (e.g. "30 Instagram caption prompts for coaches"). For each: the title, the promise, the number of prompts, a price between $7 and $27, and the one-line hook I'd use to sell it.</div>
+        <button class="btn copy-btn" data-copy-target="p2-1">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">2. Generate the actual prompts</div>
+        <div class="prompt-box" id="p2-2">Create [NUMBER] distinct, high-quality, fill-in-the-bracket prompts for [TARGET USER] to accomplish [SPECIFIC TASK]. Each prompt must: assign Claude a clear role, give context, use [BRACKET PLACEHOLDERS] for the user's inputs, and specify the exact output format. Make them genuinely different from each other so the pack feels complete and worth paying for. Number them.</div>
+        <button class="btn copy-btn" data-copy-target="p2-2">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">3. Usage instructions + onboarding</div>
+        <div class="prompt-box" id="p2-3">Write a short "how to use this pack" intro page for my prompt pack [PACK NAME]. Include: a 3-step quick-start, how to fill in the brackets, one worked example showing input and output, and 3 pro tips for getting better results. Keep it beginner-friendly so a total non-techie can use the pack in 5 minutes.</div>
+        <button class="btn copy-btn" data-copy-target="p2-3">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">4. Product listing + tags</div>
+        <div class="prompt-box" id="p2-4">Write the marketplace listing for my prompt pack [PACK NAME] that helps [AUDIENCE] do [OUTCOME]. Give me: a benefit-led title under 60 characters, a 2-sentence hook, a scannable bullet list of what's inside, who it's for, and 10 SEO keywords/tags buyers would actually search. Tone: clear and benefit-first.</div>
+        <button class="btn copy-btn" data-copy-target="p2-4">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">5. Free sample-to-paid funnel post</div>
+        <div class="prompt-box" id="p2-5">Write a social post that gives away ONE genuinely useful prompt from my pack [PACK NAME] for free, then naturally invites people to get the full set of [NUMBER] prompts for [PRICE]. The free prompt must deliver a real quick win so people trust the paid pack. End with a soft, non-pushy CTA and where to buy.</div>
+        <button class="btn copy-btn" data-copy-target="p2-5">Copy prompt</button>
+      </div>
+
+      <div class="power-tip"><strong>Power tip:</strong> <span>Always test every prompt yourself and paste the real output into your listing as proof &mdash; "look what it made" sells prompt packs faster than any description.</span></div>
+
+      <div class="prompt-actions">
+        <button class="btn copy-all" data-card="t2">Copy All 5 Prompts</button>
+        <button class="btn" onclick="window.print()">Print This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARD 3: CONTENT CREATOR ============ -->
+  <div class="sheet" id="t3">
+    <div class="card sheet-card">
+      <span class="sheet-no">CARD 03</span>
+      <h2>Content Creator Income</h2>
+      <p class="method-line">Grow an audience with consistent short-form and written content, then earn through views, sponsorships, and selling your own offers to the followers you attract.</p>
+      <h3 class="sub-head">The 5 money prompts</h3>
+
+      <div class="prompt-block">
+        <div class="prompt-label">1. 30-day content calendar</div>
+        <div class="prompt-box" id="p3-1">Act as my content strategist. My niche is [NICHE], my audience is [AUDIENCE], and I want them to eventually buy [OFFER]. Build a 30-day content calendar mixing 5 content types (educational, story, contrarian, behind-the-scenes, soft-pitch). For each day give the hook, the core idea, the format (reel/carousel/post), and the CTA. Make hooks scroll-stopping.</div>
+        <button class="btn copy-btn" data-copy-target="p3-1">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">2. Viral hook generator</div>
+        <div class="prompt-box" id="p3-2">Write 20 scroll-stopping hooks for a piece of content about [TOPIC] aimed at [AUDIENCE]. Use a mix of curiosity gaps, bold claims, callouts, mistakes-to-avoid, and before/after framing. Keep each under 12 words and rank them from strongest to weakest with a one-line note on why the top 3 work.</div>
+        <button class="btn copy-btn" data-copy-target="p3-2">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">3. Script-to-video writer</div>
+        <div class="prompt-box" id="p3-3">Write a 45-second short-form video script about [TOPIC] for [AUDIENCE]. Structure: a 3-second hook, a fast value-packed middle teaching one idea, and a CTA to [DESIRED ACTION]. Write it the way I'd actually speak it, add on-screen text suggestions in brackets, and keep the energy high.</div>
+        <button class="btn copy-btn" data-copy-target="p3-3">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">4. Repurpose one idea into 5 formats</div>
+        <div class="prompt-box" id="p3-4">Take this single idea: [PASTE YOUR BEST POST OR IDEA]. Repurpose it into 5 platform-native pieces: a Twitter/X thread, an Instagram carousel (slide by slide), a short video script, a LinkedIn post, and an email. Keep the core message but adapt tone and format to each platform.</div>
+        <button class="btn copy-btn" data-copy-target="p3-4">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">5. Sponsorship pitch email</div>
+        <div class="prompt-box" id="p3-5">Write a concise sponsorship pitch email to [BRAND] from me, a creator in [NICHE] with [FOLLOWER COUNT] followers and [ENGAGEMENT/REACH STAT]. Lead with the value I bring to them, propose 2 simple collaboration options, include my best content stat as proof, and end with a low-friction next step. Keep it under 150 words and confident, not desperate.</div>
+        <button class="btn copy-btn" data-copy-target="p3-5">Copy prompt</button>
+      </div>
+
+      <div class="power-tip"><strong>Power tip:</strong> <span>Feed Claude your 3 best-performing posts and ask it to reverse-engineer the pattern &mdash; then make all new hooks follow that proven formula instead of guessing.</span></div>
+
+      <div class="prompt-actions">
+        <button class="btn copy-all" data-card="t3">Copy All 5 Prompts</button>
+        <button class="btn" onclick="window.print()">Print This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARD 4: EMAIL LIST ============ -->
+  <div class="sheet" id="t4">
+    <div class="card sheet-card">
+      <span class="sheet-no">CARD 04</span>
+      <h2>Email List Income</h2>
+      <p class="method-line">Build a list of subscribers who trust you, nurture them with valuable emails, and monetize by selling your own offers and well-matched affiliate products directly to the inbox.</p>
+      <h3 class="sub-head">The 5 money prompts</h3>
+
+      <div class="prompt-block">
+        <div class="prompt-label">1. Lead magnet that converts</div>
+        <div class="prompt-box" id="p4-1">My audience is [AUDIENCE] who want [DESIRED OUTCOME]. Give me 7 lead-magnet ideas that solve one specific problem fast and naturally lead to my paid offer [OFFER]. For each: the title, the format, the quick win it delivers, and the opt-in headline. Then fully write out the strongest one so I can publish it today.</div>
+        <button class="btn copy-btn" data-copy-target="p4-1">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">2. Welcome / nurture sequence</div>
+        <div class="prompt-box" id="p4-2">Write a 5-email welcome sequence for new subscribers who joined for [LEAD MAGNET]. Email 1: deliver + set expectations + quick win. Email 2: my story and why I do this. Email 3: teach a valuable lesson. Email 4: address their biggest limiting belief. Email 5: introduce my offer [OFFER] as the natural next step. Each under 180 words with a strong subject line.</div>
+        <button class="btn copy-btn" data-copy-target="p4-2">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">3. Weekly value email</div>
+        <div class="prompt-box" id="p4-3">Write this week's newsletter email for [AUDIENCE] on the topic [TOPIC]. Open with a relatable hook or short story, teach one actionable idea they can use today, and close with a soft CTA to [DESIRED ACTION]. Keep it conversational, skimmable, and around 250 words. Give me 3 subject line options.</div>
+        <button class="btn copy-btn" data-copy-target="p4-3">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">4. Subject line split-test pack</div>
+        <div class="prompt-box" id="p4-4">Write 12 high-open-rate subject lines for an email about [EMAIL TOPIC] to [AUDIENCE]. Use a mix of curiosity, benefit, urgency, question, and personal angles. Keep each under 50 characters, avoid spammy words, and mark the 3 I should A/B test first with a quick reason.</div>
+        <button class="btn copy-btn" data-copy-target="p4-4">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">5. Re-engagement / win-back email</div>
+        <div class="prompt-box" id="p4-5">Write a re-engagement email for subscribers who haven't opened in 60+ days. Acknowledge the silence honestly, remind them why they joined, give one genuinely useful resource for free, and invite them to either stay (with a clear reason) or click to opt out. Warm, human tone &mdash; no guilt-tripping. Include a subject line.</div>
+        <button class="btn copy-btn" data-copy-target="p4-5">Copy prompt</button>
+      </div>
+
+      <div class="power-tip"><strong>Power tip:</strong> <span>Tell Claude your single most profitable offer and ask it to thread a subtle mention of that outcome through every email &mdash; consistent positioning is what turns a list into income.</span></div>
+
+      <div class="prompt-actions">
+        <button class="btn copy-all" data-card="t4">Copy All 5 Prompts</button>
+        <button class="btn" onclick="window.print()">Print This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARD 5: SKOOL COMMUNITY ============ -->
+  <div class="sheet" id="t5">
+    <div class="card sheet-card">
+      <span class="sheet-no">CARD 05</span>
+      <h2>Skool Community Income</h2>
+      <p class="method-line">Run a paid (or free-to-paid) Skool community where members get access to your content, support, and each other &mdash; earning recurring monthly revenue from the value you facilitate.</p>
+      <h3 class="sub-head">The 5 money prompts</h3>
+
+      <div class="prompt-block">
+        <div class="prompt-label">1. Community concept + offer</div>
+        <div class="prompt-box" id="p5-1">Help me design a Skool community for [AUDIENCE] focused on [TRANSFORMATION]. Give me: a magnetic community name, a one-sentence promise, the core transformation members get, what's inside (modules, calls, resources), a monthly price that makes sense for this audience, and a free-vs-paid tier idea to grow it.</div>
+        <button class="btn copy-btn" data-copy-target="p5-1">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">2. About page that sells the join</div>
+        <div class="prompt-box" id="p5-2">Write the Skool "About" page for my community [COMMUNITY NAME] for [AUDIENCE]. Include: a benefit-led headline, who it's for, the transformation, what they get inside (bulleted), why now, and a clear CTA to join at [PRICE]. Keep it punchy and skimmable since people decide in seconds.</div>
+        <button class="btn copy-btn" data-copy-target="p5-2">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">3. 30 days of engagement posts</div>
+        <div class="prompt-box" id="p5-3">Give me 30 community engagement posts for my Skool group about [TOPIC] for [AUDIENCE]. Mix wins-celebration prompts, questions, polls, mini-lessons, accountability check-ins, and discussion starters. For each, give the post title and 1-2 sentences of body. Make them spark replies so the community stays active.</div>
+        <button class="btn copy-btn" data-copy-target="p5-3">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">4. Onboarding + first-week plan</div>
+        <div class="prompt-box" id="p5-4">Write a new-member onboarding sequence for my Skool community [COMMUNITY NAME]. Include: a warm welcome post, a "start here" checklist of their first 3 actions, an intro-yourself prompt, and a quick-win task they can complete in week one so they feel progress fast and don't churn.</div>
+        <button class="btn copy-btn" data-copy-target="p5-4">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">5. Retention / reduce-churn message</div>
+        <div class="prompt-box" id="p5-5">Write a check-in message I can send to members who've gone quiet in my Skool community [COMMUNITY NAME]. Make it personal, ask what they're stuck on, point them to one resource that helps, and remind them of the next live event or win they could get. Goal: re-activate them without being salesy. Keep it short and caring.</div>
+        <button class="btn copy-btn" data-copy-target="p5-5">Copy prompt</button>
+      </div>
+
+      <div class="power-tip"><strong>Power tip:</strong> <span>Ask Claude to base every engagement post around member wins and questions you've actually seen &mdash; communities grow on belonging, and recurring revenue follows retention, not flashy launches.</span></div>
+
+      <div class="prompt-actions">
+        <button class="btn copy-all" data-card="t5">Copy All 5 Prompts</button>
+        <button class="btn" onclick="window.print()">Print This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARD 6: AFFILIATE ============ -->
+  <div class="sheet" id="t6">
+    <div class="card sheet-card">
+      <span class="sheet-no">CARD 06</span>
+      <h2>Affiliate Income</h2>
+      <p class="method-line">Recommend products and tools you believe in using your unique affiliate link, and earn a commission every time someone you referred buys.</p>
+      <h3 class="sub-head">The 5 money prompts</h3>
+
+      <div class="prompt-block">
+        <div class="prompt-label">1. Recruitment / referral post</div>
+        <div class="prompt-box" id="p6-1">Write a social post recruiting people to join [PROGRAM/PRODUCT] through my affiliate link. Lead with the specific result it delivers for [AUDIENCE], share why I personally use and trust it, name 3 concrete benefits, handle the "is this worth it" doubt in one line, and end with a clear CTA to my link. Honest and enthusiastic, not hypey.</div>
+        <button class="btn copy-btn" data-copy-target="p6-1">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">2. Promo email</div>
+        <div class="prompt-box" id="p6-2">Write a promotional email recommending [PRODUCT] to my list of [AUDIENCE] using my affiliate link. Open with a relatable problem they have, show how this product solves it, share one specific result or feature I love, add a quick FAQ-style objection handler, and close with a clear CTA. Disclose the affiliate relationship naturally. Include a subject line.</div>
+        <button class="btn copy-btn" data-copy-target="p6-2">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">3. Comparison / honest review</div>
+        <div class="prompt-box" id="p6-3">Write an honest comparison-style review of [PRODUCT] versus [ALTERNATIVE] for [AUDIENCE]. Cover: who each is best for, key features side by side, pricing, the pros and cons of each, and my clear recommendation with the reason. Be genuinely balanced so it builds trust, then point readers to [PRODUCT] via my affiliate link where it's the better fit.</div>
+        <button class="btn copy-btn" data-copy-target="p6-3">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">4. Bonus-stack offer</div>
+        <div class="prompt-box" id="p6-4">I'm promoting [PRODUCT] as an affiliate. Design a "buy through my link and get these bonuses" stack of 3 bonuses I can deliver myself that make MY link the obvious choice over buying direct. For each bonus: name, what it helps with, and a value. Then write the short pitch that presents the product plus my bonus stack as one irresistible offer.</div>
+        <button class="btn copy-btn" data-copy-target="p6-4">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">5. Objection-buster post</div>
+        <div class="prompt-box" id="p6-5">List the top 5 objections [AUDIENCE] has before buying [PRODUCT] (price, time, "will it work for me", trust, tech overwhelm). For each, write a short, honest reframe that dissolves the doubt without pressure. Then combine them into one "is this right for you?" post that ends with a confident CTA to my affiliate link.</div>
+        <button class="btn copy-btn" data-copy-target="p6-5">Copy prompt</button>
+      </div>
+
+      <div class="power-tip"><strong>Power tip:</strong> <span>Only ever promote products you've actually used, and ask Claude to weave in one real, specific detail of YOUR experience &mdash; specificity is what makes affiliate content convert and keeps your audience trusting you.</span></div>
+
+      <div class="prompt-actions">
+        <button class="btn copy-all" data-card="t6">Copy All 5 Prompts</button>
+        <button class="btn" onclick="window.print()">Print This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARD 7: COACHING / SERVICES ============ -->
+  <div class="sheet" id="t7">
+    <div class="card sheet-card">
+      <span class="sheet-no">CARD 07</span>
+      <h2>Coaching / Services Income</h2>
+      <p class="method-line">Sell your time and expertise directly &mdash; coaching, consulting, or done-for-you services &mdash; charging premium rates for the transformation or outcome you deliver to clients.</p>
+      <h3 class="sub-head">The 5 money prompts</h3>
+
+      <div class="prompt-block">
+        <div class="prompt-label">1. Signature offer + pricing</div>
+        <div class="prompt-box" id="p7-1">Help me package a signature coaching/service offer. I help [WHO] go from [BEFORE STATE] to [AFTER STATE] using [METHOD/SKILL]. Give me: an outcome-based offer name, what's included (sessions, deliverables, support), the timeline, 2 pricing tiers with rationale, and a one-sentence promise I can say on a call. Make the price reflect the result, not the hours.</div>
+        <button class="btn copy-btn" data-copy-target="p7-1">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">2. Discovery-call script</div>
+        <div class="prompt-box" id="p7-2">Write a discovery/sales call script for my offer [OFFER]. Structure: rapport opener, 5 questions to uncover their real problem and desired outcome, how to mirror their goal back, a natural transition to presenting my offer, how to state the price confidently, and how to handle the "I need to think about it" response. Consultative, not pushy.</div>
+        <button class="btn copy-btn" data-copy-target="p7-2">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">3. Client proposal</div>
+        <div class="prompt-box" id="p7-3">Write a clear, professional proposal for [CLIENT/PROSPECT] for my service [SERVICE]. Include: a short summary of their problem and goal, my recommended solution, scope and deliverables, timeline, investment of [PRICE], what I need from them, and next steps to start. Confident and easy to say yes to. Keep it concise.</div>
+        <button class="btn copy-btn" data-copy-target="p7-3">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">4. Inbound DM-to-call outreach</div>
+        <div class="prompt-box" id="p7-4">Write 3 short, non-spammy outreach messages I can send to ideal prospects ([WHO]) who follow me or engage with my content. Each should reference something specific about them, offer genuine value first, and softly open a conversation that could lead to my offer [OFFER]. No copy-paste pitch energy &mdash; make them feel personal.</div>
+        <button class="btn copy-btn" data-copy-target="p7-4">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">5. Testimonial + case-study writer</div>
+        <div class="prompt-box" id="p7-5">Here are the rough notes from a happy client: [PASTE NOTES / RESULTS]. Turn them into (a) a polished testimonial in the client's voice and (b) a short before-during-after case study I can post: the problem, what we did, the measurable result, and a one-line CTA inviting similar clients to work with me.</div>
+        <button class="btn copy-btn" data-copy-target="p7-5">Copy prompt</button>
+      </div>
+
+      <div class="power-tip"><strong>Power tip:</strong> <span>Always tell Claude the outcome your client gets, not the tasks you do &mdash; pricing and copy that sell the transformation let you charge premium rates instead of trading hours for dollars.</span></div>
+
+      <div class="prompt-actions">
+        <button class="btn copy-all" data-card="t7">Copy All 5 Prompts</button>
+        <button class="btn" onclick="window.print()">Print This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARD 8: BEACONS STORE ============ -->
+  <div class="sheet" id="t8">
+    <div class="card sheet-card">
+      <span class="sheet-no">CARD 08</span>
+      <h2>Beacons Store Sales</h2>
+      <p class="method-line">Use a Beacons link-in-bio store to showcase and sell your digital products, services, and links in one tap-friendly page that turns followers into buyers.</p>
+      <h3 class="sub-head">The 5 money prompts</h3>
+
+      <div class="prompt-block">
+        <div class="prompt-label">1. Bio + store headline</div>
+        <div class="prompt-box" id="p8-1">Write the bio and headline for my Beacons store. I'm [WHO/WHAT I DO] and I help [AUDIENCE] with [OUTCOME]. Give me: a punchy 1-line bio under 80 characters, a clear store headline, and a single call-to-action line that tells visitors exactly what to tap first. Make it instantly clear who I help and how.</div>
+        <button class="btn copy-btn" data-copy-target="p8-1">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">2. Product blurbs for each listing</div>
+        <div class="prompt-box" id="p8-2">Write short, scannable store blurbs for these products on my Beacons page: [LIST PRODUCTS + PRICES]. For each: a benefit-led title, a 1-2 sentence description focused on the result, and a button label (e.g. "Get it now"). Keep them mobile-friendly and skimmable &mdash; people decide in seconds on a phone.</div>
+        <button class="btn copy-btn" data-copy-target="p8-2">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">3. Store-order strategy</div>
+        <div class="prompt-box" id="p8-3">Here are the products and links on my Beacons store: [LIST EVERYTHING]. Recommend the best top-to-bottom order to maximize sales (lead with free value or the hottest offer?), which item to feature, and where to place a freebie opt-in to capture emails. Explain the reasoning for each placement in one line.</div>
+        <button class="btn copy-btn" data-copy-target="p8-3">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">4. "Tap my link" traffic posts</div>
+        <div class="prompt-box" id="p8-4">Write 5 short social captions that drive followers to my Beacons store link to buy [PRODUCT/OFFER]. Each should hook with a problem or result, hint at what's waiting on my page, and end with a clear "link in bio / tap my store" CTA. Vary the angles so I can post them across a week.</div>
+        <button class="btn copy-btn" data-copy-target="p8-4">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">5. Freebie-to-store funnel</div>
+        <div class="prompt-box" id="p8-5">Design a simple funnel for my Beacons store: a free [LEAD MAGNET] at the top to capture emails, then a tripwire offer of [LOW-PRICE PRODUCT], then my main offer [CORE OFFER]. Write the opt-in headline, the thank-you/upsell line for the tripwire, and a one-line bridge that moves buyers toward the core offer.</div>
+        <button class="btn copy-btn" data-copy-target="p8-5">Copy prompt</button>
+      </div>
+
+      <div class="power-tip"><strong>Power tip:</strong> <span>Tell Claude every blurb must read perfectly on a phone in 3 seconds &mdash; Beacons sales live or die on mobile clarity, so short benefit-first copy beats clever copy every time.</span></div>
+
+      <div class="prompt-actions">
+        <button class="btn copy-all" data-card="t8">Copy All 5 Prompts</button>
+        <button class="btn" onclick="window.print()">Print This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARD 9: FLASH SALE ============ -->
+  <div class="sheet" id="t9">
+    <div class="card sheet-card">
+      <span class="sheet-no">CARD 09</span>
+      <h2>Flash Sale Income</h2>
+      <p class="method-line">Run a short, time-boxed discount or special offer to create urgency and pull forward sales from your audience in a 24-72 hour window.</p>
+      <h3 class="sub-head">The 5 money prompts</h3>
+
+      <div class="prompt-block">
+        <div class="prompt-label">1. Flash-sale angle + offer</div>
+        <div class="prompt-box" id="p9-1">Help me plan a 48-hour flash sale for [PRODUCT] (normally [PRICE]). Give me: a believable reason for the sale (so it doesn't feel random), the discount or bonus to offer, a sale name/theme, the urgency mechanism (deadline, limited spots), and the exact timeline of when to send each message. Make the offer feel special, not desperate.</div>
+        <button class="btn copy-btn" data-copy-target="p9-1">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">2. Announcement email + post</div>
+        <div class="prompt-box" id="p9-2">Write the flash-sale announcement (one email + one social post) for [PRODUCT] at [SALE PRICE] for the next 48 hours. Lead with the offer and the deadline, remind them what they get and the result, give the reason for the sale, and a single bold CTA. Include a high-urgency subject line. Keep the email under 180 words.</div>
+        <button class="btn copy-btn" data-copy-target="p9-2">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">3. Mid-sale urgency reminder</div>
+        <div class="prompt-box" id="p9-3">Write a "halfway / don't miss out" reminder email for my flash sale on [PRODUCT] at [SALE PRICE], with the offer closing at [DEADLINE]. Re-state the offer fast, add one new angle (a benefit or result I didn't lead with), handle the top objection in a sentence, and push the deadline. Short, punchy, single CTA. Include a subject line.</div>
+        <button class="btn copy-btn" data-copy-target="p9-3">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">4. Final-call last-chance message</div>
+        <div class="prompt-box" id="p9-4">Write the "last chance &mdash; closing in a few hours" email and matching social post for my flash sale on [PRODUCT] at [SALE PRICE]. Maximize urgency honestly, remind them what they lose by waiting, keep it very short, and make the CTA impossible to miss. Give me a subject line that screams final call without sounding spammy.</div>
+        <button class="btn copy-btn" data-copy-target="p9-4">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">5. Post-sale follow-up + downsell</div>
+        <div class="prompt-box" id="p9-5">The flash sale on [PRODUCT] just ended. Write a short follow-up email that (a) thanks buyers and sets expectations, and (b) for non-buyers, offers a small "missed it?" extension or a lower-priced downsell [DOWNSELL OFFER] to capture the fence-sitters. Keep it gracious and give one final clear CTA. Include a subject line.</div>
+        <button class="btn copy-btn" data-copy-target="p9-5">Copy prompt</button>
+      </div>
+
+      <div class="power-tip"><strong>Power tip:</strong> <span>Give Claude a real, honest reason for the sale (birthday, milestone, seasonal) &mdash; manufactured urgency erodes trust, but a genuine reason makes the discount feel like a gift and drives the most sales.</span></div>
+
+      <div class="prompt-actions">
+        <button class="btn copy-all" data-card="t9">Copy All 5 Prompts</button>
+        <button class="btn" onclick="window.print()">Print This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ CARD 10: PASSIVE INCOME ============ -->
+  <div class="sheet" id="t10">
+    <div class="card sheet-card">
+      <span class="sheet-no">CARD 10</span>
+      <h2>Passive Income</h2>
+      <p class="method-line">Build assets and systems once &mdash; evergreen products, automated funnels, and self-running content &mdash; so money keeps coming in with little ongoing effort.</p>
+      <h3 class="sub-head">The 5 money prompts</h3>
+
+      <div class="prompt-block">
+        <div class="prompt-label">1. Passive-asset audit</div>
+        <div class="prompt-box" id="p10-1">Act as a passive-income strategist. Here's what I have: [SKILLS, AUDIENCE, EXISTING PRODUCTS/CONTENT]. Identify the 5 highest-leverage passive-income assets I could build from what I already have (evergreen product, template, automated funnel, affiliate page, mini-course). For each: the effort to build, how it earns passively, and which to do first with the reason.</div>
+        <button class="btn copy-btn" data-copy-target="p10-1">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">2. Evergreen funnel blueprint</div>
+        <div class="prompt-box" id="p10-2">Design an evergreen sales funnel for my product [PRODUCT] at [PRICE] aimed at [AUDIENCE]. Map every step: traffic source, lead magnet, opt-in, the automated email sequence (with the job of each email), the offer page, and a downsell. Keep it simple enough to set up once and let run, and flag the one step most worth optimizing for sales.</div>
+        <button class="btn copy-btn" data-copy-target="p10-2">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">3. Automated evergreen email sequence</div>
+        <div class="prompt-box" id="p10-3">Write a 6-email evergreen nurture-and-sell sequence that runs automatically for new subscribers and leads them to buy [PRODUCT] at [PRICE]. Each email: a job (build trust, teach, prove, handle objection, offer, final nudge), a subject line, and concise body copy. Make it timeless &mdash; no dated references &mdash; so it sells on autopilot for a year.</div>
+        <button class="btn copy-btn" data-copy-target="p10-3">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">4. Evergreen content engine</div>
+        <div class="prompt-box" id="p10-4">Give me 10 "evergreen" content pieces about [TOPIC] for [AUDIENCE] that stay relevant and keep driving traffic to my offer [OFFER] for years (how-tos, FAQs, comparisons, mistakes-to-avoid, beginner guides). For each: the title, the search intent it captures, and the natural CTA to my offer. Prioritize them by traffic potential.</div>
+        <button class="btn copy-btn" data-copy-target="p10-4">Copy prompt</button>
+      </div>
+
+      <div class="prompt-block">
+        <div class="prompt-label">5. Automate-and-systemize plan</div>
+        <div class="prompt-box" id="p10-5">Here's how I currently deliver and sell [PRODUCT/SERVICE]: [DESCRIBE YOUR CURRENT PROCESS]. Show me how to systemize and automate it so it needs minimal ongoing effort: what to template, what to automate (delivery, emails, payments, onboarding), and what to remove. Give me a simple step-by-step setup checklist to make it run hands-off.</div>
+        <button class="btn copy-btn" data-copy-target="p10-5">Copy prompt</button>
+      </div>
+
+      <div class="power-tip"><strong>Power tip:</strong> <span>Build the asset first, then automate the selling &mdash; ask Claude to make every email and content piece evergreen (no dates, no "this week") so the system keeps earning long after you set it up.</span></div>
+
+      <div class="prompt-actions">
+        <button class="btn copy-all" data-card="t10">Copy All 5 Prompts</button>
+        <button class="btn" onclick="window.print()">Print This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="muted print-hint" style="text-align:center;font-size:0.85rem;margin-top:8px;">Tip: only the card you're viewing will print. Pick a tab, then hit Print This Card.</p>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---- Tab switching ---- */
+document.getElementById('tabNav').addEventListener('click', function(e){
+  var btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  var id = btn.dataset.tab;
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active', b === btn); });
+  document.querySelectorAll('.sheet').forEach(function(s){ s.classList.toggle('active', s.id === id); });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* ---- Copy All 5 Prompts per card ---- */
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('.copy-all');
+  if (!btn) return;
+  var card = document.getElementById(btn.dataset.card);
+  if (!card) return;
+  var boxes = card.querySelectorAll('.prompt-box');
+  var parts = [];
+  boxes.forEach(function(b, i){ parts.push((i + 1) + '. ' + b.innerText.trim()); });
+  copyText(parts.join('\n\n'), btn);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Business Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+.btn.btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+.btn.btn-ghost:hover { background: rgba(255, 255, 255,0.12); }
+.btn.btn-danger { background: transparent; color: #E89B9B; border: 1px solid #8C4F4F; }
+.btn.btn-danger:hover { background: rgba(140,79,79,0.18); box-shadow: 0 0 18px rgba(140,79,79,0.4); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ---- Dashboard-specific (built on brand tokens) ---- */
+.dash-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+}
+.dash-grid .card { margin-bottom: 0; }
+.card h2.section-header { font-size: 1.4rem; margin-bottom: 4px; display: flex; align-items: center; gap: 10px; }
+.card .sub { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px; }
+.sec-icon { font-size: 1.2rem; }
+.row { display: flex; gap: 10px; }
+.row > * { flex: 1; }
+.row .grow-0 { flex: 0 0 auto; }
+.field { margin-bottom: 12px; }
+.field-half { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.big-number {
+  font-family: 'Playfair Display', serif; font-weight: 900;
+  font-size: 2.6rem; line-height: 1.1;
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+}
+.label-cap { text-transform: uppercase; letter-spacing: 1px; font-size: 0.72rem; color: var(--text-muted); font-weight: 800; }
+.progress-track {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 999px; height: 16px; overflow: hidden; margin: 8px 0;
+}
+.progress-fill {
+  height: 100%; background: var(--gold-gradient); width: 0%;
+  border-radius: 999px; transition: width .5s ease;
+}
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.stat-box { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+.stat-box .v { color: var(--accent-light); font-weight: 800; font-size: 1.05rem; }
+.stat-box .k { color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; }
+.item-list { list-style: none; margin-top: 14px; max-height: 200px; overflow-y: auto; }
+.item-list li {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.9rem;
+}
+.item-list .amt { color: var(--accent-light); font-weight: 800; white-space: nowrap; }
+.item-list .ts { color: var(--text-muted); font-size: 0.75rem; }
+.del-x { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; line-height: 1; padding: 0 4px; }
+.del-x:hover { color: #E89B9B; }
+.empty { color: var(--text-muted); font-size: 0.85rem; font-style: italic; padding: 8px 2px; }
+.motivation { background: var(--bg-secondary); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 14px; margin-top: 14px; font-weight: 600; color: var(--accent-light); }
+.product-card { background: var(--bg-secondary); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+.product-card .pc-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.product-card .pname { font-weight: 800; }
+.product-card .ptot { color: var(--accent-light); font-weight: 800; white-space: nowrap; }
+.product-card .pmeta { color: var(--text-muted); font-size: 0.78rem; margin-bottom: 8px; }
+.product-card .pc-units { display: flex; align-items: center; gap: 8px; }
+.product-card .pc-units label { margin: 0; font-size: 0.8rem; white-space: nowrap; }
+.product-card .pc-units input { width: 90px; padding: 6px 8px; }
+.aud-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.aud-cell { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.aud-cell .k { color: var(--text-muted); font-size: 0.78rem; }
+.aud-cell input { margin-top: 6px; padding: 8px; }
+.aud-cell .growth { font-size: 0.8rem; font-weight: 800; margin-top: 6px; }
+.growth.up { color: #7FD18B; } .growth.down { color: #E89B9B; } .growth.flat { color: var(--text-muted); }
+.chart-wrap { margin-top: 16px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.cal-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+.cal-table th { color: var(--text-muted); font-size: 0.72rem; text-transform: uppercase; padding: 6px 4px; text-align: center; }
+.cal-day { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 8px; vertical-align: top; }
+.cal-day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.cal-day .dnum { font-weight: 800; cursor: pointer; }
+.cal-day .dnum:hover { color: var(--accent-light); }
+.cal-checks { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+.cal-checks label { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 0.62rem; color: var(--text-muted); cursor: pointer; }
+.cal-checks input { width: auto; }
+.note-dot { color: var(--accent-light); font-size: 0.62rem; margin-top: 4px; }
+.checklist { list-style: none; margin-top: 8px; }
+.checklist li { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 0.9rem; }
+.checklist input { width: auto; }
+.countdown { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 14px 0; }
+.cd-unit { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+.cd-unit .n { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 1.8rem; color: var(--accent-light); }
+.cd-unit .l { color: var(--text-muted); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 1px; }
+.checkbox-tick { accent-color: var(--accent); }
+.dash-footer-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+.export-box { width: 100%; min-height: 220px; margin-top: 16px; font-family: 'Nunito', monospace; font-size: 0.82rem; white-space: pre; }
+input[type="checkbox"] { accent-color: var(--accent); }
+@media (max-width: 768px) {
+  .dash-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(3, 1fr); }
+  .countdown { grid-template-columns: repeat(2, 1fr); }
+  .cal-checks label { font-size: 0.58rem; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The AI Business Dashboard</h1>
+  <p class="tagline">Track every part of your online business in one beautiful place — no subscriptions, no logins. Everything saves to this device automatically.</p>
+</div>
+
+<div class="container">
+  <div class="dash-grid">
+
+    <!-- SECTION 1: REVENUE TRACKER -->
+    <div class="card" id="sec-revenue">
+      <h2 class="section-header"><span class="sec-icon">&#128176;</span> Revenue Tracker</h2>
+      <p class="sub">Log every sale and watch your month build.</p>
+      <div class="field field-half">
+        <div><label for="saleAmount">Amount ($)</label><input type="number" id="saleAmount" placeholder="47" min="0" step="0.01"></div>
+        <div><label for="saleProduct">Product</label><input type="text" id="saleProduct" placeholder="Signature Course"></div>
+      </div>
+      <button class="btn" id="addSaleBtn" style="width:100%;">+ Add Sale</button>
+
+      <div style="margin-top:18px;">
+        <div class="label-cap">This Month's Revenue</div>
+        <div class="big-number" id="monthTotal">$0</div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <label for="revGoalInput">Monthly Revenue Goal ($)</label>
+        <input type="number" id="revGoalInput" placeholder="5000" min="0">
+        <div class="progress-track"><div class="progress-fill" id="revProgress"></div></div>
+        <div class="muted" style="font-size:0.82rem;" id="revProgressLabel">0% to goal</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box"><div class="v" id="statAvg">$0</div><div class="k">Avg Sale</div></div>
+        <div class="stat-box"><div class="v" id="statCount">0</div><div class="k"># Sales</div></div>
+        <div class="stat-box"><div class="v" id="statBest">—</div><div class="k">Best Day</div></div>
+      </div>
+
+      <ul class="item-list" id="salesList"></ul>
+    </div>
+
+    <!-- SECTION 2: GOAL TRACKER -->
+    <div class="card" id="sec-goal">
+      <h2 class="section-header"><span class="sec-icon">&#127919;</span> Goal Tracker</h2>
+      <p class="sub">Your monthly income target, broken into daily steps.</p>
+      <div class="field">
+        <label for="incomeGoalInput">Monthly Income Goal ($)</label>
+        <input type="number" id="incomeGoalInput" placeholder="10000" min="0">
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="goalProgress"></div></div>
+      <div class="muted" style="font-size:0.82rem;" id="goalProgressLabel">0% — $0 of $0</div>
+
+      <div class="stats-grid" style="grid-template-columns:repeat(2,1fr);">
+        <div class="stat-box"><div class="v" id="daysRemaining">—</div><div class="k">Days Left in Month</div></div>
+        <div class="stat-box"><div class="v" id="perDayNeeded">$0</div><div class="k">Needed Per Day</div></div>
+      </div>
+
+      <div class="motivation" id="goalMotivation">Set a goal above to get started.</div>
+    </div>
+
+    <!-- SECTION 3: PRODUCT TRACKER -->
+    <div class="card" id="sec-products">
+      <h2 class="section-header"><span class="sec-icon">&#128230;</span> Product Tracker</h2>
+      <p class="sub">Your catalogue, ranked by revenue.</p>
+      <div class="field field-half">
+        <div><label for="prodName">Product Name</label><input type="text" id="prodName" placeholder="Mini Course"></div>
+        <div><label for="prodPrice">Price ($)</label><input type="number" id="prodPrice" placeholder="27" min="0" step="0.01"></div>
+      </div>
+      <div class="field">
+        <label for="prodPlatform">Platform</label>
+        <input type="text" id="prodPlatform" placeholder="Stan Store, Gumroad, Skool…">
+      </div>
+      <button class="btn" id="addProdBtn" style="width:100%;">+ Add Product</button>
+
+      <div style="margin-top:16px;">
+        <div class="label-cap">Total Store Revenue</div>
+        <div class="big-number" id="storeRevenue">$0</div>
+      </div>
+
+      <div id="productList" style="margin-top:14px;"></div>
+    </div>
+
+    <!-- SECTION 4: AUDIENCE TRACKER -->
+    <div class="card" id="sec-audience">
+      <h2 class="section-header"><span class="sec-icon">&#128101;</span> Audience Tracker</h2>
+      <p class="sub">Update weekly and watch your reach grow.</p>
+      <div class="aud-grid">
+        <div class="aud-cell">
+          <div class="k">Email List</div>
+          <input type="number" id="audEmail" min="0" placeholder="0">
+          <div class="growth flat" id="growEmail">—</div>
+        </div>
+        <div class="aud-cell">
+          <div class="k">Skool Members</div>
+          <input type="number" id="audSkool" min="0" placeholder="0">
+          <div class="growth flat" id="growSkool">—</div>
+        </div>
+        <div class="aud-cell">
+          <div class="k">Instagram Followers</div>
+          <input type="number" id="audInsta" min="0" placeholder="0">
+          <div class="growth flat" id="growInsta">—</div>
+        </div>
+        <div class="aud-cell">
+          <div class="k">Substack Subscribers</div>
+          <input type="number" id="audSubstack" min="0" placeholder="0">
+          <div class="growth flat" id="growSubstack">—</div>
+        </div>
+      </div>
+      <button class="btn" id="saveSnapshotBtn" style="width:100%; margin-top:12px;">Save This Week's Snapshot</button>
+      <div class="muted" style="font-size:0.78rem; margin-top:6px;" id="snapshotInfo">No snapshots saved yet.</div>
+      <div class="chart-wrap"><canvas id="audienceChart" height="200"></canvas></div>
+    </div>
+
+    <!-- SECTION 5: CONTENT CALENDAR -->
+    <div class="card" id="sec-calendar">
+      <h2 class="section-header"><span class="sec-icon">&#128197;</span> Content Calendar</h2>
+      <p class="sub" id="calWeekLabel">This week, Mon–Sun. Tick what you post.</p>
+      <div style="margin-bottom:6px;">
+        <div class="label-cap">Week Completion</div>
+        <div class="progress-track"><div class="progress-fill" id="calProgress"></div></div>
+        <div class="muted" style="font-size:0.82rem;" id="calProgressLabel">0% complete</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="cal-table"><tbody><tr id="calRow"></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- SECTION 6: LAUNCH COUNTDOWN -->
+    <div class="card" id="sec-launch">
+      <h2 class="section-header"><span class="sec-icon">&#128640;</span> Launch Countdown</h2>
+      <p class="sub">Set the date, work the checklist, watch readiness climb.</p>
+      <div class="field field-half">
+        <div><label for="launchName">Launch Name</label><input type="text" id="launchName" placeholder="Spring Cohort"></div>
+        <div><label for="launchDate">Launch Date</label><input type="datetime-local" id="launchDate"></div>
+      </div>
+      <div class="label-cap" id="launchTitle" style="margin-top:6px;">Countdown</div>
+      <div class="countdown">
+        <div class="cd-unit"><div class="n" id="cdDays">0</div><div class="l">Days</div></div>
+        <div class="cd-unit"><div class="n" id="cdHours">0</div><div class="l">Hours</div></div>
+        <div class="cd-unit"><div class="n" id="cdMins">0</div><div class="l">Minutes</div></div>
+        <div class="cd-unit"><div class="n" id="cdSecs">0</div><div class="l">Seconds</div></div>
+      </div>
+
+      <div class="label-cap">Launch Readiness</div>
+      <div class="progress-track"><div class="progress-fill" id="launchProgress"></div></div>
+      <div class="muted" style="font-size:0.82rem;" id="launchScore">0% ready</div>
+
+      <ul class="checklist" id="launchChecklist"></ul>
+    </div>
+
+  </div><!-- /dash-grid -->
+
+  <!-- DASHBOARD FOOTER ACTIONS -->
+  <div class="card" style="margin-top:20px;">
+    <h2 class="section-header" style="font-size:1.3rem;">Dashboard Tools</h2>
+    <p class="sub">Export a clean summary or reset everything.</p>
+    <div class="dash-footer-actions">
+      <button class="btn" id="exportBtn">Export Monthly Summary</button>
+      <button class="btn btn-ghost" id="downloadBtn">Download as .txt</button>
+      <button class="btn btn-ghost" data-copy-target="exportBox">Copy Summary</button>
+      <button class="btn btn-danger" id="clearBtn">Clear All Data</button>
+    </div>
+    <textarea class="export-box" id="exportBox" placeholder="Click 'Export Monthly Summary' to generate a copyable report of your whole dashboard." readonly></textarea>
+  </div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+/* ---------- Universal copy-button helper (verbatim from brand template) ---------- */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* =========================================================================
+   THE AI BUSINESS DASHBOARD — application logic
+   All state persists in localStorage under a single namespaced object.
+   ========================================================================= */
+(function(){
+  'use strict';
+  var LS_KEY = 'aiBizDashboard_v1';
+
+  /* ---------- State ---------- */
+  var state = {
+    sales: [],            // {id, amount, product, ts, dayKey}
+    revGoal: 0,
+    incomeGoal: 0,
+    products: [],         // {id, name, price, platform, units}
+    audience: { email:0, skool:0, insta:0, substack:0 },
+    snapshots: [],        // {weekLabel, email, skool, insta, substack}
+    calendar: {},         // weekKey -> { 'Mon': {insta,threads,skool,substack,email,note}, ... }
+    launchName: '',
+    launchDate: '',
+    launchChecklist: new Array(10).fill(false)
+  };
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        state = Object.assign(state, parsed);
+        if (!Array.isArray(state.launchChecklist) || state.launchChecklist.length !== 10) {
+          state.launchChecklist = new Array(10).fill(false);
+        }
+        if (!state.audience) state.audience = { email:0, skool:0, insta:0, substack:0 };
+        if (!state.calendar) state.calendar = {};
+      }
+    } catch(e) { console.warn('Load failed', e); }
+  }
+  function save() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch(e) { console.warn('Save failed', e); }
+  }
+
+  /* ---------- Helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){ return '$' + (Math.round(n*100)/100).toLocaleString('en-US', {minimumFractionDigits: (n%1?2:0), maximumFractionDigits:2}); }
+  function fmtInt(n){ return Number(n||0).toLocaleString('en-US'); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+  var DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  var CHANNELS = [['insta','IG'],['threads','Th'],['skool','Sk'],['substack','Sub'],['email','Em']];
+
+  // Monday-based week key for "this week"
+  function weekStart(d){
+    d = new Date(d);
+    var day = (d.getDay() + 6) % 7; // 0 = Monday
+    d.setHours(0,0,0,0);
+    d.setDate(d.getDate() - day);
+    return d;
+  }
+  function weekKey(d){ var ws = weekStart(d); return ws.getFullYear()+'-'+(ws.getMonth()+1)+'-'+ws.getDate(); }
+  function monthKey(d){ d = new Date(d); return d.getFullYear()+'-'+(d.getMonth()+1); }
+  function dayKey(d){ d = new Date(d); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+
+  /* ============================ SECTION 1: REVENUE ============================ */
+  function thisMonthSales(){
+    var mk = monthKey(new Date());
+    return state.sales.filter(function(s){ return monthKey(s.ts) === mk; });
+  }
+  function renderRevenue(){
+    var sales = thisMonthSales();
+    var total = sales.reduce(function(a,s){ return a + Number(s.amount); }, 0);
+    $('monthTotal').textContent = fmt(total);
+
+    // Goal progress
+    var goal = Number(state.revGoal) || 0;
+    var pct = goal > 0 ? clamp((total/goal)*100, 0, 100) : 0;
+    $('revProgress').style.width = pct + '%';
+    $('revProgressLabel').textContent = goal > 0
+      ? Math.round(pct) + '% to goal (' + fmt(total) + ' of ' + fmt(goal) + ')'
+      : 'Set a goal to track progress';
+
+    // Stats
+    var count = sales.length;
+    var avg = count ? total / count : 0;
+    $('statAvg').textContent = fmt(avg);
+    $('statCount').textContent = count;
+
+    // Best day (highest single-day revenue this month)
+    var byDay = {};
+    sales.forEach(function(s){ byDay[s.dayKey] = (byDay[s.dayKey]||0) + Number(s.amount); });
+    var bestDay = '—', bestVal = 0;
+    Object.keys(byDay).forEach(function(k){ if (byDay[k] > bestVal){ bestVal = byDay[k]; bestDay = k; } });
+    if (bestDay !== '—') {
+      var parts = bestDay.split('-');
+      var dd = new Date(parts[0], parts[1]-1, parts[2]);
+      $('statBest').textContent = dd.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      $('statBest').title = fmt(bestVal) + ' on best day';
+    } else { $('statBest').textContent = '—'; }
+
+    // List (most recent first)
+    var ul = $('salesList');
+    ul.innerHTML = '';
+    if (!sales.length) { ul.innerHTML = '<li class="empty">No sales logged this month yet.</li>'; }
+    sales.slice().reverse().forEach(function(s){
+      var li = document.createElement('li');
+      var when = new Date(s.ts);
+      li.innerHTML = '<span><strong>'+escapeHtml(s.product||'Sale')+'</strong><br><span class="ts">'+when.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'</span></span>'
+                   + '<span style="display:flex;align-items:center;gap:8px;"><span class="amt">'+fmt(Number(s.amount))+'</span><button class="del-x" data-del-sale="'+s.id+'" title="Remove">&times;</button></span>';
+      ul.appendChild(li);
+    });
+
+    renderGoal(); // revenue feeds the goal section
+  }
+
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+
+  /* ============================ SECTION 2: GOAL ============================ */
+  function daysLeftInMonth(){
+    var now = new Date();
+    var last = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+    return last - now.getDate() + 1; // include today
+  }
+  function renderGoal(){
+    var goal = Number(state.incomeGoal) || 0;
+    var earned = thisMonthSales().reduce(function(a,s){ return a + Number(s.amount); }, 0);
+    var pct = goal > 0 ? clamp((earned/goal)*100, 0, 100) : 0;
+    $('goalProgress').style.width = pct + '%';
+    $('goalProgressLabel').textContent = goal > 0
+      ? Math.round(pct) + '% — ' + fmt(earned) + ' of ' + fmt(goal)
+      : 'Set an income goal above';
+
+    var daysLeft = daysLeftInMonth();
+    $('daysRemaining').textContent = daysLeft;
+    var remaining = Math.max(0, goal - earned);
+    var perDay = (goal > 0 && daysLeft > 0) ? remaining / daysLeft : 0;
+    $('perDayNeeded').textContent = goal > 0 ? fmt(perDay) : '$0';
+
+    // Motivational message by progress
+    var msg;
+    if (goal <= 0) msg = 'Set a goal above to get started.';
+    else if (pct >= 100) msg = '✨ Goal smashed! You hit your target — time to set a bigger one.';
+    else if (pct >= 75) msg = '🔥 So close! You’re in the home stretch — keep showing up.';
+    else if (pct >= 50) msg = '💪 Over halfway there. Steady momentum wins this month.';
+    else if (pct >= 25) msg = '🌱 Good start — stack a few more wins and you’ll feel the shift.';
+    else msg = '🚀 Fresh month, clean slate. ' + (perDay>0 ? 'Bring in ' + fmt(perDay) + '/day and you’re golden.' : 'One sale at a time.');
+    $('goalMotivation').textContent = msg;
+  }
+
+  /* ============================ SECTION 3: PRODUCTS ============================ */
+  function renderProducts(){
+    var sorted = state.products.slice().sort(function(a,b){
+      return (b.price*b.units) - (a.price*a.units);
+    });
+    var storeTotal = state.products.reduce(function(a,p){ return a + (Number(p.price)*Number(p.units)); }, 0);
+    $('storeRevenue').textContent = fmt(storeTotal);
+
+    var box = $('productList');
+    box.innerHTML = '';
+    if (!sorted.length) { box.innerHTML = '<div class="empty">No products yet. Add one above.</div>'; return; }
+    sorted.forEach(function(p){
+      var tot = Number(p.price) * Number(p.units);
+      var el = document.createElement('div');
+      el.className = 'product-card';
+      el.innerHTML =
+        '<div class="pc-top"><span class="pname">'+escapeHtml(p.name)+'</span><span class="ptot">'+fmt(tot)+'</span></div>'
+        + '<div class="pmeta">'+fmt(Number(p.price))+' · '+escapeHtml(p.platform||'—')+'</div>'
+        + '<div class="pc-units"><label>Units sold</label><input type="number" min="0" value="'+Number(p.units)+'" data-units="'+p.id+'">'
+        + '<button class="del-x" data-del-prod="'+p.id+'" title="Remove" style="margin-left:auto;">&times;</button></div>';
+      box.appendChild(el);
+    });
+  }
+
+  /* ============================ SECTION 4: AUDIENCE ============================ */
+  var audienceChart = null;
+  function lastSnapshot(){ return state.snapshots.length ? state.snapshots[state.snapshots.length-1] : null; }
+  function renderAudienceInputs(){
+    $('audEmail').value = state.audience.email || '';
+    $('audSkool').value = state.audience.skool || '';
+    $('audInsta').value = state.audience.insta || '';
+    $('audSubstack').value = state.audience.substack || '';
+    renderGrowth();
+    renderSnapshotInfo();
+  }
+  function renderGrowth(){
+    var prev = lastSnapshot();
+    var map = [['email','growEmail'],['skool','growSkool'],['insta','growInsta'],['substack','growSubstack']];
+    map.forEach(function(m){
+      var cur = Number(state.audience[m[0]]) || 0;
+      var el = $(m[1]);
+      if (!prev) { el.textContent = 'no prior week'; el.className = 'growth flat'; return; }
+      var diff = cur - (Number(prev[m[0]])||0);
+      el.textContent = (diff>0?'+':'') + fmtInt(diff) + ' since last week';
+      el.className = 'growth ' + (diff>0?'up':(diff<0?'down':'flat'));
+    });
+  }
+  function renderSnapshotInfo(){
+    $('snapshotInfo').textContent = state.snapshots.length
+      ? state.snapshots.length + ' weekly snapshot' + (state.snapshots.length>1?'s':'') + ' saved.'
+      : 'No snapshots saved yet — save one to start the growth chart.';
+  }
+  function buildChart(){
+    var ctx = $('audienceChart').getContext('2d');
+    var labels = state.snapshots.map(function(s){ return s.weekLabel; });
+    var ds = function(key, color){
+      return { label: key, data: state.snapshots.map(function(s){ return Number(s[key])||0; }),
+        borderColor: color, backgroundColor: color, tension: 0.3, pointRadius: 3, fill: false };
+    };
+    var data = {
+      labels: labels,
+      datasets: [
+        ds('email','#EDE9F5'),
+        ds('skool','#FFFFFF'),
+        ds('insta','#E0C68A'),
+        ds('substack','#EDE9F5')
+      ].map(function(d){
+        d.label = ({email:'Email',skool:'Skool',insta:'Instagram',substack:'Substack'})[d.label];
+        return d;
+      })
+    };
+    var gridColor = 'rgba(168,155,194,0.15)';
+    var tickColor = '#A89BC2';
+    var opts = {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: tickColor, font: { family: 'Nunito' } } },
+        tooltip: { titleColor: '#EDE9F5', bodyColor: '#FFFFFF', backgroundColor: '#2D1B4E', borderColor: '#FFFFFF', borderWidth: 1 }
+      },
+      scales: {
+        x: { ticks: { color: tickColor }, grid: { color: gridColor } },
+        y: { ticks: { color: tickColor }, grid: { color: gridColor }, beginAtZero: true }
+      }
+    };
+    if (audienceChart) { audienceChart.data = data; audienceChart.update(); }
+    else { audienceChart = new Chart(ctx, { type: 'line', data: data, options: opts }); }
+  }
+
+  /* ============================ SECTION 5: CONTENT CALENDAR ============================ */
+  function getWeekData(){
+    var wk = weekKey(new Date());
+    if (!state.calendar[wk]) {
+      state.calendar[wk] = {};
+      DAYS.forEach(function(d){ state.calendar[wk][d] = { insta:false, threads:false, skool:false, substack:false, email:false, note:'' }; });
+    }
+    return state.calendar[wk];
+  }
+  function renderCalendar(){
+    var wk = getWeekData();
+    var ws = weekStart(new Date());
+    var todayKey = dayKey(new Date());
+    $('calWeekLabel').textContent = 'Week of ' + ws.toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' — tick what you post.';
+
+    var row = $('calRow');
+    row.innerHTML = '';
+    var done = 0, totalCells = DAYS.length * CHANNELS.length;
+    DAYS.forEach(function(dname, i){
+      var dDate = new Date(ws); dDate.setDate(ws.getDate() + i);
+      var isToday = dayKey(dDate) === todayKey;
+      var day = wk[dname];
+      var td = document.createElement('td');
+      td.className = 'cal-day' + (isToday ? ' today' : '');
+      var checks = CHANNELS.map(function(c){
+        if (day[c[0]]) done++;
+        return '<label><input type="checkbox" data-cal="'+dname+'|'+c[0]+'"'+(day[c[0]]?' checked':'')+'> '+c[1]+'</label>';
+      }).join('');
+      td.innerHTML = '<div class="dnum" data-note="'+dname+'" title="Click to add a note">'+dname+' '+dDate.getDate()+'</div>'
+                   + '<div class="cal-checks">'+checks+'</div>'
+                   + (day.note ? '<div class="note-dot" title="'+escapeHtml(day.note)+'">📝 '+escapeHtml(day.note.slice(0,14))+(day.note.length>14?'…':'')+'</div>' : '');
+      row.appendChild(td);
+    });
+    var pct = totalCells ? Math.round((done/totalCells)*100) : 0;
+    $('calProgress').style.width = pct + '%';
+    $('calProgressLabel').textContent = pct + '% complete (' + done + ' of ' + totalCells + ' posts)';
+  }
+
+  /* ============================ SECTION 6: LAUNCH ============================ */
+  var CHECKLIST_ITEMS = [
+    'Offer & promise defined',
+    'Sales page written',
+    'Pricing & payment link live',
+    'Email sequence drafted',
+    'Social teasers scheduled',
+    'Lead magnet / waitlist ready',
+    'Launch graphics designed',
+    'Tech & checkout tested',
+    'Bonuses & deadlines set',
+    'Follow-up / cart-close plan'
+  ];
+  var countdownTimer = null;
+  function renderChecklist(){
+    var ul = $('launchChecklist');
+    ul.innerHTML = '';
+    var checked = 0;
+    CHECKLIST_ITEMS.forEach(function(label, i){
+      if (state.launchChecklist[i]) checked++;
+      var li = document.createElement('li');
+      li.innerHTML = '<input type="checkbox" data-launch="'+i+'"'+(state.launchChecklist[i]?' checked':'')+'> <span>'+escapeHtml(label)+'</span>';
+      ul.appendChild(li);
+    });
+    var pct = Math.round((checked/10)*100);
+    $('launchProgress').style.width = pct + '%';
+    $('launchScore').textContent = pct + '% ready (' + checked + ' of 10 done)';
+  }
+  function renderLaunchInputs(){
+    $('launchName').value = state.launchName || '';
+    $('launchDate').value = state.launchDate || '';
+    $('launchTitle').textContent = state.launchName ? 'Countdown to ' + state.launchName : 'Countdown';
+  }
+  function tickCountdown(){
+    var target = state.launchDate ? new Date(state.launchDate).getTime() : 0;
+    var now = Date.now();
+    var diff = target - now;
+    if (!state.launchDate || isNaN(target)) {
+      $('cdDays').textContent = $('cdHours').textContent = $('cdMins').textContent = $('cdSecs').textContent = '0';
+      return;
+    }
+    if (diff <= 0) {
+      $('cdDays').textContent = $('cdHours').textContent = $('cdMins').textContent = $('cdSecs').textContent = '0';
+      $('launchTitle').textContent = (state.launchName ? state.launchName + ' — ' : '') + 'It’s live! 🎉';
+      return;
+    }
+    var s = Math.floor(diff/1000);
+    var d = Math.floor(s/86400); s -= d*86400;
+    var h = Math.floor(s/3600); s -= h*3600;
+    var m = Math.floor(s/60); s -= m*60;
+    $('cdDays').textContent = d;
+    $('cdHours').textContent = h;
+    $('cdMins').textContent = m;
+    $('cdSecs').textContent = s;
+  }
+
+  /* ============================ EXPORT / CLEAR ============================ */
+  function buildSummary(){
+    var now = new Date();
+    var monthLabel = now.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+    var sales = thisMonthSales();
+    var revTotal = sales.reduce(function(a,s){ return a+Number(s.amount); },0);
+    var L = [];
+    L.push('================================================');
+    L.push('   THE AI BUSINESS DASHBOARD — MONTHLY SUMMARY');
+    L.push('   ' + monthLabel);
+    L.push('   Generated ' + now.toLocaleString('en-US'));
+    L.push('================================================');
+    L.push('');
+    L.push('-- REVENUE --');
+    L.push('Month revenue:        ' + fmt(revTotal));
+    L.push('Revenue goal:         ' + (state.revGoal>0 ? fmt(state.revGoal) + '  (' + Math.round(clamp(revTotal/state.revGoal*100,0,100)) + '% reached)' : 'not set'));
+    L.push('Number of sales:      ' + sales.length);
+    L.push('Average sale value:   ' + (sales.length ? fmt(revTotal/sales.length) : '$0'));
+    L.push('');
+    L.push('-- INCOME GOAL --');
+    L.push('Monthly income goal:  ' + (state.incomeGoal>0 ? fmt(state.incomeGoal) : 'not set'));
+    L.push('Days left in month:   ' + daysLeftInMonth());
+    var rem = Math.max(0, state.incomeGoal - revTotal);
+    L.push('Still needed:         ' + fmt(rem));
+    L.push('Per day to hit goal:  ' + (state.incomeGoal>0 ? fmt(rem/Math.max(1,daysLeftInMonth())) : '$0'));
+    L.push('');
+    L.push('-- PRODUCTS --');
+    var storeTotal = state.products.reduce(function(a,p){ return a+(Number(p.price)*Number(p.units)); },0);
+    L.push('Total store revenue:  ' + fmt(storeTotal));
+    state.products.slice().sort(function(a,b){ return (b.price*b.units)-(a.price*a.units); }).forEach(function(p){
+      L.push('  - ' + p.name + ' (' + fmt(Number(p.price)) + ' x ' + p.units + ' = ' + fmt(p.price*p.units) + ') [' + (p.platform||'—') + ']');
+    });
+    if (!state.products.length) L.push('  (no products added)');
+    L.push('');
+    L.push('-- AUDIENCE --');
+    L.push('Email list:           ' + fmtInt(state.audience.email));
+    L.push('Skool members:        ' + fmtInt(state.audience.skool));
+    L.push('Instagram followers:  ' + fmtInt(state.audience.insta));
+    L.push('Substack subscribers: ' + fmtInt(state.audience.substack));
+    var prev = lastSnapshot();
+    if (prev) {
+      L.push('Growth vs last week:  Email ' + signed(state.audience.email-prev.email)
+        + ', Skool ' + signed(state.audience.skool-prev.skool)
+        + ', IG ' + signed(state.audience.insta-prev.insta)
+        + ', Substack ' + signed(state.audience.substack-prev.substack));
+    }
+    L.push('');
+    L.push('-- LAUNCH --');
+    L.push('Launch:               ' + (state.launchName || 'not set'));
+    L.push('Launch date:          ' + (state.launchDate ? new Date(state.launchDate).toLocaleString('en-US') : 'not set'));
+    var checked = state.launchChecklist.filter(Boolean).length;
+    L.push('Readiness:            ' + (checked*10) + '% (' + checked + '/10 tasks done)');
+    L.push('');
+    L.push('-- CONTENT THIS WEEK --');
+    var wk = getWeekData();
+    var done=0, total=DAYS.length*CHANNELS.length;
+    DAYS.forEach(function(d){ CHANNELS.forEach(function(c){ if (wk[d][c[0]]) done++; }); });
+    L.push('Posts completed:      ' + done + '/' + total + ' (' + Math.round(done/total*100) + '%)');
+    L.push('');
+    L.push('================================================');
+    L.push('   GetPaidToBeYouOnline');
+    L.push('================================================');
+    return L.join('\n');
+  }
+  function signed(n){ n = Number(n)||0; return (n>0?'+':'') + fmtInt(n); }
+
+  function renderAll(){
+    renderRevenue();   // also calls renderGoal
+    renderProducts();
+    renderAudienceInputs();
+    buildChart();
+    renderCalendar();
+    renderChecklist();
+    renderLaunchInputs();
+    // sync goal/rev inputs
+    $('revGoalInput').value = state.revGoal || '';
+    $('incomeGoalInput').value = state.incomeGoal || '';
+  }
+
+  /* ============================ EVENT WIRING ============================ */
+  function init(){
+    load();
+    renderAll();
+
+    // Section 1: add sale
+    $('addSaleBtn').addEventListener('click', function(){
+      var amt = parseFloat($('saleAmount').value);
+      var prod = $('saleProduct').value.trim();
+      if (isNaN(amt) || amt < 0) { $('saleAmount').focus(); return; }
+      var now = new Date();
+      state.sales.push({ id: uid(), amount: amt, product: prod || 'Sale', ts: now.toISOString(), dayKey: dayKey(now) });
+      $('saleAmount').value = ''; $('saleProduct').value = '';
+      save(); renderRevenue();
+      $('saleAmount').focus();
+    });
+    $('revGoalInput').addEventListener('input', function(){ state.revGoal = parseFloat(this.value)||0; save(); renderRevenue(); });
+
+    // delete sale (delegated)
+    $('salesList').addEventListener('click', function(e){
+      var b = e.target.closest('[data-del-sale]'); if (!b) return;
+      var id = b.getAttribute('data-del-sale');
+      state.sales = state.sales.filter(function(s){ return s.id !== id; });
+      save(); renderRevenue();
+    });
+
+    // Section 2: income goal
+    $('incomeGoalInput').addEventListener('input', function(){ state.incomeGoal = parseFloat(this.value)||0; save(); renderGoal(); });
+
+    // Section 3: add product
+    $('addProdBtn').addEventListener('click', function(){
+      var name = $('prodName').value.trim();
+      var price = parseFloat($('prodPrice').value);
+      var platform = $('prodPlatform').value.trim();
+      if (!name || isNaN(price) || price < 0) { $('prodName').focus(); return; }
+      state.products.push({ id: uid(), name: name, price: price, platform: platform, units: 0 });
+      $('prodName').value=''; $('prodPrice').value=''; $('prodPlatform').value='';
+      save(); renderProducts();
+    });
+    // units change + delete (delegated)
+    $('productList').addEventListener('input', function(e){
+      var inp = e.target.closest('[data-units]'); if (!inp) return;
+      var id = inp.getAttribute('data-units');
+      var p = state.products.find(function(x){ return x.id===id; });
+      if (p) { p.units = Math.max(0, parseInt(inp.value,10)||0); save(); renderProducts(); }
+    });
+    $('productList').addEventListener('click', function(e){
+      var b = e.target.closest('[data-del-prod]'); if (!b) return;
+      var id = b.getAttribute('data-del-prod');
+      state.products = state.products.filter(function(x){ return x.id!==id; });
+      save(); renderProducts();
+    });
+
+    // Section 4: audience inputs + snapshot
+    [['audEmail','email'],['audSkool','skool'],['audInsta','insta'],['audSubstack','substack']].forEach(function(m){
+      $(m[0]).addEventListener('input', function(){ state.audience[m[1]] = parseInt(this.value,10)||0; save(); renderGrowth(); });
+    });
+    $('saveSnapshotBtn').addEventListener('click', function(){
+      var ws = weekStart(new Date());
+      var label = ws.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+      var snap = { weekLabel: label, weekKey: weekKey(new Date()),
+        email: Number(state.audience.email)||0, skool: Number(state.audience.skool)||0,
+        insta: Number(state.audience.insta)||0, substack: Number(state.audience.substack)||0 };
+      // replace if same week already snapshotted
+      var existingIdx = state.snapshots.findIndex(function(s){ return s.weekKey === snap.weekKey; });
+      if (existingIdx >= 0) state.snapshots[existingIdx] = snap; else state.snapshots.push(snap);
+      save(); renderGrowth(); renderSnapshotInfo(); buildChart();
+    });
+
+    // Section 5: calendar checkboxes + notes (delegated)
+    $('calRow').addEventListener('change', function(e){
+      var cb = e.target.closest('[data-cal]'); if (!cb) return;
+      var parts = cb.getAttribute('data-cal').split('|');
+      var wk = getWeekData();
+      wk[parts[0]][parts[1]] = cb.checked;
+      save(); renderCalendar();
+    });
+    $('calRow').addEventListener('click', function(e){
+      var n = e.target.closest('[data-note]'); if (!n) return;
+      var dname = n.getAttribute('data-note');
+      var wk = getWeekData();
+      var current = wk[dname].note || '';
+      var note = prompt('Content note for ' + dname + ':', current);
+      if (note !== null) { wk[dname].note = note.trim(); save(); renderCalendar(); }
+    });
+
+    // Section 6: launch
+    $('launchName').addEventListener('input', function(){ state.launchName = this.value; save(); renderLaunchInputs(); });
+    $('launchDate').addEventListener('input', function(){ state.launchDate = this.value; save(); renderLaunchInputs(); tickCountdown(); });
+    $('launchChecklist').addEventListener('change', function(e){
+      var cb = e.target.closest('[data-launch]'); if (!cb) return;
+      state.launchChecklist[parseInt(cb.getAttribute('data-launch'),10)] = cb.checked;
+      save(); renderChecklist();
+    });
+    countdownTimer = setInterval(tickCountdown, 1000);
+    tickCountdown();
+
+    // Footer tools
+    $('exportBtn').addEventListener('click', function(){
+      $('exportBox').value = buildSummary();
+    });
+    $('downloadBtn').addEventListener('click', function(){
+      var text = $('exportBox').value || buildSummary();
+      var blob = new Blob([text], {type:'text/plain'});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'business-dashboard-summary-' + dayKey(new Date()) + '.txt';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+    $('clearBtn').addEventListener('click', function(){
+      if (confirm('This will permanently erase ALL dashboard data on this device — sales, products, audience, calendar and launch info. This cannot be undone.\n\nClear everything?')) {
+        localStorage.removeItem(LS_KEY);
+        state = {
+          sales: [], revGoal: 0, incomeGoal: 0, products: [],
+          audience: { email:0, skool:0, insta:0, substack:0 },
+          snapshots: [], calendar: {}, launchName: '', launchDate: '',
+          launchChecklist: new Array(10).fill(false)
+        };
+        if (audienceChart) { audienceChart.destroy(); audienceChart = null; }
+        $('exportBox').value = '';
+        renderAll();
+      }
+    });
+
+    // refresh day-sensitive sections every minute (handles midnight rollover)
+    setInterval(function(){ renderGoal(); renderCalendar(); }, 60000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>

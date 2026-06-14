@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Income Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ===== Product-specific styles ===== */
+/* Scroll progress bar */
+#progress-bar {
+  position: fixed; top: 4px; left: 0; height: 4px; width: 0%;
+  background: linear-gradient(90deg, #EDE9F5, #FFFFFF);
+  z-index: 1001; transition: width .1s ease-out;
+  box-shadow: 0 0 8px rgba(240,208,128,0.7);
+}
+/* Two-column layout */
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 36px;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px 24px;
+}
+.toc {
+  position: sticky;
+  top: 40px;
+  align-self: start;
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 20px 18px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+.toc h3 { color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 12px; }
+.toc ol { list-style: none; counter-reset: toc; }
+.toc li { counter-increment: toc; margin-bottom: 4px; }
+.toc a {
+  display: block; color: var(--text-muted); text-decoration: none;
+  font-size: 0.9rem; padding: 6px 8px; border-radius: 6px;
+  transition: all .15s ease; line-height: 1.35;
+}
+.toc a::before { content: counter(toc) ". "; color: var(--accent); font-weight: 800; }
+.toc a:hover { color: var(--text-primary); background: var(--bg-secondary); }
+.toc a.active { color: var(--bg-primary); background: var(--accent); font-weight: 800; }
+.toc a.active::before { color: var(--bg-primary); }
+.content { min-width: 0; }
+.content section { scroll-margin-top: 24px; padding-top: 8px; }
+.content section h2.section-header {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  margin-bottom: 6px;
+}
+.section-num {
+  display: inline-block; color: var(--accent); font-weight: 800;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.content p { margin-bottom: 14px; color: var(--text-primary); }
+.content p.muted, .content .muted { color: var(--text-muted); }
+.callout {
+  background: linear-gradient(135deg, rgba(255, 255, 255,0.12), rgba(240,208,128,0.06));
+  border: 1px solid var(--accent);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px; padding: 16px 18px; margin: 18px 0;
+}
+.callout .label {
+  display: block; color: var(--accent-light);
+  font-family: 'Playfair Display', serif; font-weight: 700;
+  font-size: 1.05rem; margin-bottom: 6px;
+}
+.action-box {
+  background: var(--bg-secondary);
+  border: 1px dashed var(--accent);
+  border-radius: 8px; padding: 16px 18px; margin: 18px 0;
+}
+.action-box .label {
+  display: block; color: var(--text-secondary); font-weight: 800;
+  text-transform: uppercase; letter-spacing: 1px;
+  font-size: 0.85rem; margin-bottom: 6px;
+}
+.prompt-wrap { margin: 18px 0; }
+.prompt-wrap .prompt-head {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 8px; margin-bottom: 4px;
+}
+.prompt-wrap .prompt-head .gold { font-weight: 800; }
+.product-link {
+  display: inline-block; margin: 4px 0 8px;
+  color: var(--accent-light); font-weight: 700; text-decoration: none;
+  border-bottom: 1px solid var(--accent);
+}
+.product-link:hover { color: var(--accent); }
+.content section + section { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 28px; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 16px; padding: 0 16px 16px; }
+  .toc { position: static; max-height: none; top: auto; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+<div id="progress-bar"></div>
+
+<div class="page-header">
+  <h1>The AI Income Playbook</h1>
+  <p class="tagline">The complete reference guide to making money online using AI tools</p>
+</div>
+
+<div class="layout">
+  <!-- STICKY SIDEBAR TOC -->
+  <nav class="toc" aria-label="Table of contents">
+    <h3>Contents</h3>
+    <ol>
+      <li><a href="#s1">Choose Your AI Income Method</a></li>
+      <li><a href="#s2">Build Your First Digital Product</a></li>
+      <li><a href="#s3">Set Up Your Beacons Store</a></li>
+      <li><a href="#s4">Grow Your Audience Using AI</a></li>
+      <li><a href="#s5">Launch Your First Offer</a></li>
+      <li><a href="#s6">Build Your Email List</a></li>
+      <li><a href="#s7">Build &amp; Grow Your Skool Community</a></li>
+      <li><a href="#s8">Create Passive Income Streams</a></li>
+      <li><a href="#s9">Scale to Consistent Income</a></li>
+      <li><a href="#s10">The 90-Day AI Income Roadmap</a></li>
+    </ol>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="content">
+
+    <!-- SECTION 1 -->
+    <section id="s1" class="card">
+      <span class="section-num">Section 1</span>
+      <h2 class="section-header">Choose Your AI Income Method</h2>
+      <p>The single biggest reason people stall before they ever earn a dollar is choosing the wrong income method for who they actually are. AI hasn't changed that truth, it has only multiplied the number of options. Your job in this first step is not to find the "best" method in the abstract, it is to find the method that matches your skills, your time, and the speed at which you need results.</p>
+      <p>There are four proven AI income lanes. <strong>Digital products</strong> (templates, guides, prompt packs) are the fastest to launch and scale because you create once and sell forever. <strong>Services with AI leverage</strong> (writing, design, automation) pay quickly and require no audience, but trade your time for money. <strong>Content and audience monetisation</strong> (sponsorships, affiliates, ad revenue) compounds slowly but powerfully. <strong>Communities and recurring offers</strong> (Skool, memberships) produce the most predictable income but reward patience.</p>
+      <p>Match the lane to your situation. Need cash this month? Start with AI-leveraged services. Want long-term freedom and you can wait 60-90 days? Build digital products and a community. Already have an audience? Monetise it directly. There is no wrong answer, only a wrong fit, and fit is what determines whether you stick around long enough to win.</p>
+      <p class="muted">Be honest about your time budget. Five focused hours a week builds something real; zero hours builds nothing, no matter how good the method.</p>
+      <div class="callout">
+        <span class="label">Key Insight</span>
+        Speed of feedback matters more than size of opportunity. Pick the method that lets you make your first sale soonest, because momentum, not perfection, is what carries beginners across the finish line.
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="gold">Claude Prompt</span>
+          <button class="btn copy-btn" data-copy-target="p1">Copy</button></div>
+        <div class="prompt-box" id="p1">I want to make money online using AI tools. Here is my situation: I have [NUMBER] hours per week, my existing skills are [LIST SKILLS], my budget is [AMOUNT], and I need to see income within [TIMEFRAME]. Based on this, rank these four AI income methods for me from best to worst fit: 1) selling digital products, 2) offering AI-leveraged services, 3) monetising content/audience, 4) building a paid community. For my top recommendation, give me the exact first three actions I should take this week.</div>
+      </div>
+      <div class="action-box">
+        <span class="label">Action Step</span>
+        Write down your weekly hours, current skills, and target timeframe. Run the prompt above, pick ONE income method, and commit to it for the next 90 days. No switching lanes.
+      </div>
+      <p><a class="product-link" href="01-ai-toolkit.html">&rarr; Explore the AI Toolkit to find the right tools for your chosen method</a></p>
+    </section>
+
+    <!-- SECTION 2 -->
+    <section id="s2" class="card">
+      <span class="section-num">Section 2</span>
+      <h2 class="section-header">Build Your First Digital Product</h2>
+      <p>A digital product is the cornerstone of AI income because it scales without your time. The mistake beginners make is starting with the product. Start instead with a <strong>problem</strong>, a specific, painful, recurring problem that a specific group of people will pay to solve. AI can help you build almost anything in a weekend, so the constraint is never production, it is choosing the right thing to produce.</p>
+      <p>The fastest-selling first products are small and outcome-focused: a template, a checklist, a prompt pack, a swipe file, a mini-guide, or a notion dashboard. Aim for something a buyer can use in under 30 minutes and get a result from. "Done-for-you" beats "learn-how" for a first product because buyers pay more for shortcuts than for education.</p>
+      <p>Use AI as your co-creator, not your ghost. Have Claude draft the structure, write the first version, and pressure-test it against objections, then you add the real-world judgement, examples, and voice that make it trustworthy. The goal is a product that delivers a clear before-and-after transformation, not a 200-page document nobody finishes.</p>
+      <p>Price it for action. A first digital product in the $9-$47 range removes buyer hesitation and gives you fast feedback. You are buying data and testimonials, not maximising revenue, yet. Ship it at 80% quality and improve it from real customer feedback.</p>
+      <div class="callout">
+        <span class="label">Key Insight</span>
+        Sell the transformation, not the file. Nobody wants a PDF, they want the result the PDF delivers. Name and price your product around the outcome it creates.
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="gold">Claude Prompt</span>
+          <button class="btn copy-btn" data-copy-target="p2">Copy</button></div>
+        <div class="prompt-box" id="p2">Act as a digital product strategist. My audience is [WHO THEY ARE] and their #1 painful, recurring problem is [PROBLEM]. Brainstorm 5 small, fast-to-create digital products (templates, checklists, prompt packs, mini-guides) that solve this in under 30 minutes of use. For each idea give: the product name (outcome-focused), what's inside, the transformation it delivers, and a suggested price between $9 and $47. Then pick the single best one to launch first and outline its full table of contents.</div>
+      </div>
+      <div class="action-box">
+        <span class="label">Action Step</span>
+        Use the prompt to choose ONE product idea, then draft the full first version with AI in a single sitting. Don't polish, finish. You'll refine it after your first sale.
+      </div>
+      <p><a class="product-link" href="05-claude-templates-vault.html">&rarr; Use the Claude Templates Vault to draft your product faster</a></p>
+    </section>
+
+    <!-- SECTION 3 -->
+    <section id="s3" class="card">
+      <span class="section-num">Section 3</span>
+      <h2 class="section-header">Set Up Your Beacons Store</h2>
+      <p>Once you have a product, you need somewhere to sell it, and you need it to be live today, not "once the website is perfect." Beacons is ideal for beginners because it combines a link-in-bio page, a digital storefront, and a checkout in one free tool. No coding, no monthly software stack, no excuses. You can have a working store collecting payments in under an hour.</p>
+      <p>Your store has one job: turn a curious visitor into a buyer. That means clarity beats cleverness. Your headline should state who you help and the outcome you deliver. Your product card needs a benefit-driven title, three to five bullet points describing what's inside and the result, social proof if you have it, and a single obvious button. Remove every link and distraction that isn't pushing toward the sale.</p>
+      <p>Set up Stripe or PayPal for instant payouts, write a short product description that leads with the transformation, and add a simple delivery (an automatic download or a link to your file). Test the entire checkout yourself before sending traffic, buy your own product once to confirm the buyer receives exactly what they expect.</p>
+      <p class="muted">Treat your store as a living asset. Update the copy as you learn which words make people buy, and add new products beneath your bestseller to raise your average order value.</p>
+      <div class="callout">
+        <span class="label">Key Insight</span>
+        A confused mind never buys. Every element on your store page should answer one of three questions: What is it? What will it do for me? How do I get it? Delete everything else.
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="gold">Claude Prompt</span>
+          <button class="btn copy-btn" data-copy-target="p3">Copy</button></div>
+        <div class="prompt-box" id="p3">Write the copy for my Beacons store listing. My product is [PRODUCT NAME], it helps [TARGET CUSTOMER] achieve [SPECIFIC OUTCOME], and it costs [PRICE]. Give me: 1) a benefit-driven headline for my page, 2) a product title, 3) five bullet points describing what's inside and the result each delivers, 4) a 3-sentence product description that leads with the transformation, and 5) the exact text for the buy button. Keep it clear, confident, and free of jargon.</div>
+      </div>
+      <div class="action-box">
+        <span class="label">Action Step</span>
+        Create your free Beacons account, add your product with the copy above, connect Stripe or PayPal, then test-buy it yourself. Your store should be live before you go to bed tonight.
+      </div>
+      <p><a class="product-link" href="13-beacons-listing-builder.html">&rarr; Generate your full listing with the Beacons Listing Builder</a></p>
+    </section>
+
+    <!-- SECTION 4 -->
+    <section id="s4" class="card">
+      <span class="section-num">Section 4</span>
+      <h2 class="section-header">Grow Your Audience Using AI</h2>
+      <p>A product with no audience is a secret. Growth is simply the steady process of becoming known to the people who have the problem you solve. AI removes the two biggest bottlenecks of content creation, ideas and consistency, so you can show up daily without burning out or staring at a blank screen.</p>
+      <p>Pick ONE platform to start, the one where your audience already gathers and where you can stand to create. For most beginners that's a short-form video platform, a written platform like LinkedIn or X, or Instagram. Spreading yourself across five channels at once is how beginners quit. Master one, then repurpose.</p>
+      <p>Build a simple content engine around three buckets: <strong>educational</strong> (teach a piece of what you know), <strong>inspirational</strong> (show the transformation that's possible), and <strong>promotional</strong> (point to your offer). A healthy ratio is roughly 4 educational, 1 inspirational, 1 promotional for every six posts. Use AI to batch a week of content in one session, then add your personal stories and voice so it doesn't read like a robot.</p>
+      <p>Consistency compounds. Twenty average posts beat one perfect post, because every post teaches the algorithm who you are and teaches you what your audience responds to. Track which topics get saved and shared, then make more of what works.</p>
+      <div class="callout">
+        <span class="label">Key Insight</span>
+        You don't need to go viral, you need to be consistent and clear to a small, specific audience. A thousand true followers who trust you will out-earn a million who don't.
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="gold">Claude Prompt</span>
+          <button class="btn copy-btn" data-copy-target="p4">Copy</button></div>
+        <div class="prompt-box" id="p4">You are my content strategist. I help [AUDIENCE] solve [PROBLEM] and I sell [PRODUCT]. I'm focusing on [PLATFORM]. Give me a 7-day content plan using a 4:1:1 ratio of educational, inspirational, and promotional posts. For each day provide: the hook (first line), the core idea, a simple call to action, and one personal-story angle I could add. Make the hooks scroll-stopping and write in a warm, confident, jargon-free voice.</div>
+      </div>
+      <div class="action-box">
+        <span class="label">Action Step</span>
+        Choose your ONE platform, run the prompt, and schedule all seven posts now. Commit to posting daily for 30 days before judging the results.
+      </div>
+      <p><a class="product-link" href="05-claude-templates-vault.html">&rarr; Pull ready-made content prompts from the Claude Templates Vault</a></p>
+    </section>
+
+    <!-- SECTION 5 -->
+    <section id="s5" class="card">
+      <span class="section-num">Section 5</span>
+      <h2 class="section-header">Launch Your First Offer</h2>
+      <p>A launch is just a concentrated period where you make a clear, time-bound invitation to buy. Most beginners "soft-launch" by quietly posting a link once and wondering why nobody bought. A real launch builds anticipation, gives a reason to act now, and asks for the sale multiple times without apology.</p>
+      <p>The simplest beginner launch is a 5-day sequence. <strong>Days 1-2: warm up</strong>, share the problem and stir the desire for a solution, without selling yet. <strong>Day 3: announce</strong> the offer with a launch-day bonus or discount. <strong>Day 4: handle objections</strong>, answer the "but what about..." questions and share proof. <strong>Day 5: close</strong>, create urgency with a deadline ("price goes up tonight" or "bonus disappears at midnight"). Then actually honour the deadline.</p>
+      <p>People buy on emotion and justify with logic, so lead with the transformation and the feeling, then back it with the practical details. Address the three universal objections every buyer has: "Will this work for someone like me?", "Is it worth the money?", and "Can I trust you?" When you answer those honestly, you remove the friction between interest and purchase.</p>
+      <p>Don't fear repetition. Only a fraction of your audience sees any given post, so saying it five different ways across five days isn't annoying, it's how you reach the people who were ready but distracted.</p>
+      <div class="callout">
+        <span class="label">Key Insight</span>
+        Urgency is the bridge between "interested" and "purchased." A genuine deadline or disappearing bonus converts the fence-sitters who would otherwise mean to buy "someday" and never do.
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="gold">Claude Prompt</span>
+          <button class="btn copy-btn" data-copy-target="p5">Copy</button></div>
+        <div class="prompt-box" id="p5">Help me plan a 5-day launch for my offer. The product is [PRODUCT], it helps [AUDIENCE] achieve [OUTCOME], the price is [PRICE], and my launch bonus or discount is [BONUS/DISCOUNT]. Map out a day-by-day launch: Day 1-2 warm-up posts, Day 3 announcement, Day 4 objection-handling, Day 5 urgency/close. For each day give me a post hook, the key message, and the call to action. Also list the top 3 objections my buyers will have and how to answer each.</div>
+      </div>
+      <div class="action-box">
+        <span class="label">Action Step</span>
+        Pick your launch dates, set a real deadline, and write all five days of content with the prompt. Announce the launch to your audience so you're committed.
+      </div>
+      <p><a class="product-link" href="14-launch-email-writer.html">&rarr; Write your launch sequence with the Launch Email Writer</a></p>
+    </section>
+
+    <!-- SECTION 6 -->
+    <section id="s6" class="card">
+      <span class="section-num">Section 6</span>
+      <h2 class="section-header">Build Your Email List</h2>
+      <p>Social media is rented land, you don't own your followers and an algorithm change can erase your reach overnight. Your email list is the only audience you truly own, and it consistently out-earns every other channel because it reaches people directly in a space they check daily. If you build only one asset this year, build your list.</p>
+      <p>List-building has two parts: a <strong>lead magnet</strong> and a <strong>capture point</strong>. Your lead magnet is a small, instantly useful free resource (a checklist, template, mini-guide, or swipe file) that solves a sliver of the problem your paid product solves fully. It should be a quick win, not a textbook. The capture point is a simple form or landing page that trades the freebie for an email address.</p>
+      <p>Once someone joins, don't go silent. Set up a short <strong>welcome sequence</strong> of 3-5 automated emails that introduces who you are, delivers value, builds trust, and gently presents your offer. AI can draft this entire sequence in minutes, you just add your story and personality.</p>
+      <p>Then email consistently, at least weekly. The goal is to be a welcome guest in the inbox, not a stranger who only shows up to sell. Teach, share, be human, and make offers regularly. A list of 500 engaged subscribers who trust you is worth more than 50,000 cold followers.</p>
+      <div class="callout">
+        <span class="label">Key Insight</span>
+        The money is in the relationship, and email is where the relationship lives. Followers are borrowed attention, subscribers are owned trust.
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="gold">Claude Prompt</span>
+          <button class="btn copy-btn" data-copy-target="p6">Copy</button></div>
+        <div class="prompt-box" id="p6">I help [AUDIENCE] solve [PROBLEM] and I sell [PAID PRODUCT]. First, suggest 3 lead-magnet ideas (a quick-win checklist, template, or mini-guide) that give a fast result and naturally lead to my paid product. Then, for my favourite idea, write a 4-email welcome sequence: Email 1 deliver the freebie + welcome, Email 2 share my story/why, Email 3 deliver pure value, Email 4 introduce my offer. Keep each email under 200 words, warm and conversational.</div>
+      </div>
+      <div class="action-box">
+        <span class="label">Action Step</span>
+        Create one lead magnet, set up a free email tool with a capture form, and load your welcome sequence. Add the signup link to your bio and store today.
+      </div>
+      <p><a class="product-link" href="14-launch-email-writer.html">&rarr; Draft your welcome and broadcast emails with the Launch Email Writer</a></p>
+    </section>
+
+    <!-- SECTION 7 -->
+    <section id="s7" class="card">
+      <span class="section-num">Section 7</span>
+      <h2 class="section-header">Build and Grow Your Skool Community</h2>
+      <p>Communities are the most durable income on the internet because they sell belonging, not just information. A Skool community combines a discussion forum, a course area, and recurring billing in one place, which makes it the natural next step once you have a product and an audience. Members pay monthly to be part of something, to get access to you, and to be surrounded by people on the same path.</p>
+      <p>The power of a community is recurring revenue. Selling a $20 product to 100 people earns $2,000 once. A $20/month community with 100 members earns $2,000 every single month, and that predictability is what turns a hustle into a real business. It also deepens trust, your community members become your best testimonials, referrers, and repeat buyers.</p>
+      <p>The mistake is launching a community before you have anyone to put in it. Build your audience and email list first, then invite your warmest followers into a small founding cohort, ideally at a founding-member discount. Early energy is everything, so seed discussion yourself, welcome every new member personally, and post valuable content daily for the first 30 days until the members carry the momentum.</p>
+      <p>Structure beats chaos. Give the community a clear promise (the transformation members get), a simple onboarding path, a weekly rhythm (a live call, a challenge, or a themed prompt), and a few core channels. Gamify progress so members keep showing up.</p>
+      <div class="callout">
+        <span class="label">Key Insight</span>
+        Recurring revenue is the difference between starting from zero every month and starting from a baseline. One engaged paying community can replace dozens of one-off launches.
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="gold">Claude Prompt</span>
+          <button class="btn copy-btn" data-copy-target="p7">Copy</button></div>
+        <div class="prompt-box" id="p7">Help me plan a paid Skool community. My audience is [AUDIENCE], the transformation I deliver is [OUTCOME], and my monthly price is [PRICE]. Give me: 1) a clear one-sentence promise for the community, 2) a name and tagline, 3) a 30-day launch plan to fill the founding cohort, 4) a simple channel structure, 5) a weekly engagement rhythm (calls, challenges, prompts), and 6) an onboarding checklist for new members. Keep it beginner-friendly and focused on building early momentum.</div>
+      </div>
+      <div class="action-box">
+        <span class="label">Action Step</span>
+        Define your community's one-sentence promise and monthly price, then invite 10 of your warmest followers to a founding cohort at a launch discount before you build out the rest.
+      </div>
+      <p><a class="product-link" href="01-ai-toolkit.html">&rarr; Use the AI Toolkit to plan content and calls for your community</a></p>
+    </section>
+
+    <!-- SECTION 8 -->
+    <section id="s8" class="card">
+      <span class="section-num">Section 8</span>
+      <h2 class="section-header">Create Passive Income Streams</h2>
+      <p>"Passive" income is rarely effortless, but it can become <em>leverage</em>, money that keeps arriving from work you've already done. The goal of this stage is to build assets once and let them earn repeatedly, so your income stops being capped by the hours you trade. AI makes this realistic for solo creators because it slashes the time to produce digital assets.</p>
+      <p>Stack complementary streams rather than chasing unrelated ones. The most reliable for AI creators are: <strong>digital products</strong> that sell on autopilot through your store, <strong>affiliate income</strong> from recommending tools you genuinely use (AI tools, software, courses), <strong>a low-ticket product library</strong> where one happy buyer purchases several products, and <strong>recurring revenue</strong> from your community or a membership. Each new asset compounds the value of the audience you've already built.</p>
+      <p>The key to true passivity is <strong>automation</strong>: an evergreen funnel where your lead magnet captures emails, your welcome sequence sells your core product automatically, and your store handles delivery and payment without you touching it. Set it up once, drive traffic to the top, and let it run. AI can write every email, sales page, and product in the funnel.</p>
+      <p>Don't try to build five streams at once. Get one stream genuinely profitable and automated, then layer the next on top of the same audience. Passive income is built sequentially, not simultaneously.</p>
+      <div class="callout">
+        <span class="label">Key Insight</span>
+        Automation turns a launch into an asset. The same email sequence you wrote for one launch can sell for you every day for years if you make it evergreen.
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="gold">Claude Prompt</span>
+          <button class="btn copy-btn" data-copy-target="p8">Copy</button></div>
+        <div class="prompt-box" id="p8">Act as a passive-income strategist. My audience is [AUDIENCE], my main product is [PRODUCT], and I currently earn from [CURRENT INCOME SOURCES]. Map out 3-4 complementary income streams I can stack on this same audience (digital products, affiliate income, low-ticket library, recurring revenue). For each, explain how it works, the effort to set up, and how to automate it. Then design a simple evergreen funnel (lead magnet -> welcome sequence -> core offer) and outline the emails it needs.</div>
+      </div>
+      <div class="action-box">
+        <span class="label">Action Step</span>
+        Turn your best launch into an evergreen funnel: pick one lead magnet, automate the welcome sequence to sell your core product, and add one relevant affiliate recommendation.
+      </div>
+      <p><a class="product-link" href="01-ai-toolkit.html">&rarr; Find affiliate-worthy AI tools in the AI Toolkit</a></p>
+    </section>
+
+    <!-- SECTION 9 -->
+    <section id="s9" class="card">
+      <span class="section-num">Section 9</span>
+      <h2 class="section-header">Scale From First Sale to Consistent Income</h2>
+      <p>Your first sale proves the concept. Consistent income proves the business. The leap between them isn't about working harder, it's about doubling down on what already works and removing what doesn't. Most creators sabotage their scaling by constantly chasing new tactics instead of amplifying the proven one.</p>
+      <p>Start by reading your data. Which product sells most? Which content topic drives the most signups? Which email gets the most clicks? Which traffic source brings buyers, not just visitors? Your numbers will point clearly at your one or two winning levers. Scaling is simply pouring more fuel on those specific fires: more content in your best-performing format, more traffic to your best-converting offer, more of the emails that sell.</p>
+      <p>Next, raise your numbers in three ways: <strong>more buyers</strong> (more traffic to a proven funnel), <strong>higher prices</strong> (your offer is more valuable once you have proof and testimonials), and <strong>higher order value</strong> (add an upsell, a bundle, or a premium tier). Improving each by a modest amount multiplies your total income.</p>
+      <p>Finally, protect your time. Use AI to handle repeatable work, batch your content, templatize your launches, and document your processes so you're building a system, not just hustling. Consistency in income comes from consistency in process, the same actions, repeated, refined, and increasingly automated.</p>
+      <div class="callout">
+        <span class="label">Key Insight</span>
+        Don't add, amplify. The path from your first sale to a steady income is rarely a new idea, it's doing more of the one thing already working and quietly dropping the rest.
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="gold">Claude Prompt</span>
+          <button class="btn copy-btn" data-copy-target="p9">Copy</button></div>
+        <div class="prompt-box" id="p9">Act as my growth advisor. Here's my current data: best-selling product is [PRODUCT], best content topic is [TOPIC], best traffic source is [SOURCE], current monthly income is [AMOUNT], and email list size is [NUMBER]. Identify my 1-2 strongest levers and give me a concrete 30-day plan to scale them. Cover three growth paths: getting more buyers, raising prices/adding an upsell, and increasing order value. Then list which repeatable tasks I should automate or template first to protect my time.</div>
+      </div>
+      <div class="action-box">
+        <span class="label">Action Step</span>
+        Review your numbers and identify your single best-performing offer and content format. For the next 30 days, do MORE of only those two things and pause everything else.
+      </div>
+      <p><a class="product-link" href="05-claude-templates-vault.html">&rarr; Templatize your winning processes with the Claude Templates Vault</a></p>
+    </section>
+
+    <!-- SECTION 10 -->
+    <section id="s10" class="card">
+      <span class="section-num">Section 10</span>
+      <h2 class="section-header">The 90-Day AI Income Roadmap</h2>
+      <p>Knowledge without a timeline becomes endless "someday." This roadmap turns everything in the playbook into a 90-day sprint that takes you from zero to your first consistent income. Treat it as your operating plan, one focus per phase, no skipping ahead.</p>
+      <p><strong>Days 1-30, Foundation &amp; First Product (Sections 1-3).</strong> Week 1: choose your income method and validate your audience's #1 problem. Week 2: build your first small digital product with AI. Week 3: set up your Beacons store, payments, and delivery. Week 4: start posting daily on ONE platform and make your store live. Goal: a real product for sale by day 30.</p>
+      <p><strong>Days 31-60, Audience &amp; First Launch (Sections 4-6).</strong> Weeks 5-6: build your content engine and grow consistently. Week 7: create a lead magnet, set up your email list and welcome sequence. Week 8: run your first 5-day launch. Goal: your first sales and a growing email list by day 60.</p>
+      <p><strong>Days 61-90, Scale &amp; Recurring Income (Sections 7-9).</strong> Weeks 9-10: turn your launch into an evergreen funnel for passive sales. Week 11: read your data and double down on what works. Week 12: open a founding-member community or add a recurring offer. Goal: predictable, repeatable income and at least one recurring revenue stream by day 90.</p>
+      <p class="muted">Progress beats perfection at every phase. If a week slips, don't restart, just continue from where you are. Ninety days of imperfect consistent action will put you ahead of 99% of people who keep "getting ready."</p>
+      <div class="callout">
+        <span class="label">Key Insight</span>
+        A plan you follow beats a perfect plan you admire. The creators who win aren't the most talented, they're the ones still executing in week 12 when everyone else quit in week 2.
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-head"><span class="gold">Claude Prompt</span>
+          <button class="btn copy-btn" data-copy-target="p10">Copy</button></div>
+        <div class="prompt-box" id="p10">Turn this into my personal 90-day AI income plan. My chosen income method is [METHOD], my audience is [AUDIENCE], my product idea is [PRODUCT], and I can work [HOURS] per week. Build me a week-by-week 12-week plan across three phases: Days 1-30 foundation and first product, Days 31-60 audience growth and first launch, Days 61-90 scaling and recurring income. For each week give me 1-3 specific tasks and one clear milestone, and keep it realistic for my available hours.</div>
+      </div>
+      <div class="action-box">
+        <span class="label">Action Step</span>
+        Run the prompt, put your 12 weekly milestones on a calendar, and block recurring weekly work time now. Then start Week 1 today, your first sale is closer than you think.
+      </div>
+      <p><a class="product-link" href="01-ai-toolkit.html">&rarr; Equip yourself for all 90 days with the complete AI Toolkit</a></p>
+    </section>
+
+  </main>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* Scroll progress bar */
+var progressBar = document.getElementById('progress-bar');
+function updateProgress() {
+  var doc = document.documentElement;
+  var scrollTop = doc.scrollTop || document.body.scrollTop;
+  var scrollHeight = (doc.scrollHeight || document.body.scrollHeight) - doc.clientHeight;
+  var pct = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
+  progressBar.style.width = pct + '%';
+}
+window.addEventListener('scroll', updateProgress, { passive: true });
+window.addEventListener('resize', updateProgress);
+updateProgress();
+
+/* Active TOC highlighting */
+var tocLinks = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+var sections = tocLinks.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+function updateActive() {
+  var offset = 120;
+  var current = sections.length - 1;
+  for (var i = 0; i < sections.length; i++) {
+    if (sections[i] && sections[i].getBoundingClientRect().top - offset > 0) {
+      current = i - 1; break;
+    }
+  }
+  if (current < 0) current = 0;
+  tocLinks.forEach(function(a, i){ a.classList.toggle('active', i === current); });
+}
+window.addEventListener('scroll', updateActive, { passive: true });
+updateActive();
+</script>
+</body>
+</html>

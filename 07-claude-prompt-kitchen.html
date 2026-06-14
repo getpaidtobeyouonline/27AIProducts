@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Claude Prompt Kitchen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ---- Product-specific styles ---- */
+.filter-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 8px 0 32px; }
+.filter-btn {
+  background: var(--bg-secondary); color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: 30px;
+  padding: 9px 18px; cursor: pointer; font-family: 'Nunito', sans-serif;
+  font-weight: 600; font-size: 0.9rem; transition: all .2s ease;
+}
+.filter-btn:hover { border-color: var(--accent); color: var(--text-primary); }
+.filter-btn.active { background: var(--accent); color: var(--bg-primary); border-color: var(--accent); font-weight: 800; }
+.recipe-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.recipe-card {
+  background: var(--bg-card); border-left: 3px solid var(--accent);
+  border-radius: 10px; padding: 22px; cursor: pointer;
+  transition: box-shadow .3s ease, transform .2s ease;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.recipe-card:hover { box-shadow: 0 0 30px var(--purple-glow); transform: translateY(-3px); }
+.recipe-card h3 { color: var(--text-primary); font-size: 1.2rem; line-height: 1.3; }
+.recipe-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+.badge {
+  font-size: 0.78rem; font-weight: 700; border-radius: 20px; padding: 4px 12px;
+  background: var(--bg-secondary); color: var(--text-secondary); border: 1px solid var(--border);
+}
+.badge.cat { background: rgba(255, 255, 255,0.12); }
+.recipe-card .open-hint { color: var(--text-muted); font-size: 0.85rem; }
+
+/* Modal */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 2000;
+  background: rgba(13,13,26,0.82); backdrop-filter: blur(3px);
+  padding: 40px 16px; overflow-y: auto;
+}
+.modal-overlay.open { display: block; }
+.modal {
+  background: var(--bg-primary); border: 1px solid var(--border);
+  border-top: 4px solid var(--accent); border-radius: 14px;
+  max-width: 780px; margin: 0 auto; padding: 28px;
+  box-shadow: 0 0 60px var(--purple-glow);
+}
+.modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 6px; }
+.modal-head h2 { color: var(--text-secondary); font-size: 1.7rem; line-height: 1.25; }
+.modal-close {
+  background: none; border: none; color: var(--text-muted); font-size: 2rem;
+  line-height: 1; cursor: pointer; padding: 0 4px; transition: color .2s ease;
+}
+.modal-close:hover { color: var(--accent); }
+.modal-sub { color: var(--text-muted); margin-bottom: 20px; font-size: 0.95rem; }
+.step { margin-bottom: 18px; }
+.step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.step-num {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: var(--bg-primary); font-weight: 800;
+  display: flex; align-items: center; justify-content: center; font-size: 0.95rem;
+}
+.step-title { font-weight: 800; color: var(--text-primary); font-size: 1rem; }
+.gold-box {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: 8px;
+  padding: 14px 16px; white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem; margin-bottom: 8px;
+}
+.step .btn { padding: 8px 16px; font-size: 0.85rem; }
+.run-full { width: 100%; margin-top: 14px; padding: 16px; font-size: 1.05rem; }
+@media (max-width: 768px) {
+  .modal { padding: 20px 16px; }
+  .modal-head h2 { font-size: 1.35rem; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The Claude Prompt Kitchen</h1>
+  <p class="tagline">50 prompt recipes that produce complete business results from start to finish.</p>
+</div>
+
+<div class="container">
+  <div class="filter-bar" id="filterBar"></div>
+  <div class="recipe-grid" id="recipeGrid"></div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle"></h2>
+      <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+    </div>
+    <p class="modal-sub" id="modalSub"></p>
+    <div id="modalSteps"></div>
+    <button class="btn run-full" id="runFull">Run Full Recipe (copy all steps)</button>
+  </div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---------- Recipe data ---------- */
+var CATEGORIES = [
+  "Product Creation",
+  "Content Creation",
+  "Sales & Launch",
+  "Email & Community",
+  "Business Building"
+];
+
+var RECIPES = [
+  /* ===== Category 1 — Product Creation ===== */
+  { cat:0, name:"The Digital Product Recipe", steps:[
+    { t:"Idea generation", p:"You are my digital product strategist. My niche is [NICHE] and my audience is [WHO THEY ARE]. Their biggest struggle is [STRUGGLE]. Brainstorm 10 simple digital product ideas (templates, guides, mini-courses, swipe files) I could create in a weekend that solve a specific, painful problem for them. For each, give the product name, the exact problem it solves, the format, and a one-line promise." },
+    { t:"Validation", p:"Here are my top 3 product ideas:\n1. [IDEA 1]\n2. [IDEA 2]\n3. [IDEA 3]\nFor each idea, score demand 1-10, ease of creation 1-10, and willingness to pay 1-10. Tell me which one to build first and why. List 3 signals I could look for on social media or in my DMs to confirm people actually want this before I build it." },
+    { t:"Content creation", p:"I'm building this product: [WINNING IDEA + format]. Create the full content. Write a complete, ready-to-use [GUIDE / TEMPLATE / WORKBOOK] including an intro that frames the transformation, the core step-by-step content, and a closing that points them to a next step. Use clear headings, plain language, and a warm, confident tone that matches [BRAND VOICE]." },
+    { t:"Cover design brief", p:"Write a design brief for the cover of my product '[PRODUCT NAME]'. My brand colours are [COLOURS] and my style is [STYLE e.g. elegant/minimal/bold]. Give me: the exact title and subtitle text to put on the cover, a layout description, font style suggestions, and 3 alternative title options. Format it so I can paste it straight into Canva or a designer brief." },
+    { t:"Beacons listing", p:"Write the product listing for my Beacons (or Stan/Gumroad) store for '[PRODUCT NAME]'. Include: a scroll-stopping title, a 2-line hook, a benefit-driven description with bullet points of what's inside, who it's for, the transformation they'll get, and a confident call to action. Keep it skimmable and conversion-focused. Price point: [PRICE]." }
+  ]},
+  { cat:0, name:"The Prompt Pack Recipe", steps:[
+    { t:"Topic selection", p:"You are a digital product strategist. My audience is [AUDIENCE] and they want help with [GOAL]. Suggest 5 strong themes for a prompt pack I could sell. For each theme, explain why it's valuable, who specifically would buy it, and how many prompts it should contain to feel complete but not overwhelming." },
+    { t:"Prompt generation", p:"Create a prompt pack on the theme '[CHOSEN THEME]' for [AUDIENCE]. Write [NUMBER] genuinely useful, copy-and-paste Claude prompts that take someone from start to finish on this theme. Each prompt should use clear [BRACKET] placeholders for personalisation and produce a real, usable result. Number them and give each a short descriptive title." },
+    { t:"Organisation", p:"Here are my prompts:\n[PASTE PROMPTS]\nOrganise them into a logical pack structure. Group them into named sections that flow in the order someone would actually use them. Add a one-line 'how to use this prompt' note above each prompt and a short intro page explaining how to get the best results from the whole pack." },
+    { t:"Listing creation", p:"Write the sales listing for my prompt pack '[PACK NAME]' for [AUDIENCE]. Include a benefit-led title, a hook, a description that sells the outcome (not the prompts), bullet points of what's inside, who it's for, and a clear CTA. Add 3 alternative title options. Price: [PRICE]." }
+  ]},
+  { cat:0, name:"The Mini Course Recipe", steps:[
+    { t:"Topic", p:"You are my course strategist. My expertise is [EXPERTISE] and my audience is [AUDIENCE]. Suggest 5 mini-course topics I could teach that deliver one clear, valuable transformation in under 90 minutes of content. For each, give the course title, the specific before-and-after transformation, and why people would pay for it." },
+    { t:"Outline", p:"Create the full outline for my mini-course '[COURSE TITLE]'. The transformation is: [TRANSFORMATION]. Break it into 4-6 logical modules. For each module give the title, the learning outcome, and the 3-5 key points covered. Make sure the modules build on each other and end with the student getting the promised result." },
+    { t:"Module content", p:"Write the teaching content for Module [NUMBER]: '[MODULE TITLE]'. The outcome of this module is [OUTCOME]. Cover these points: [KEY POINTS]. Write it in a clear, encouraging teaching voice with examples, a simple framework or steps, and a short action task at the end. Aim for content I could narrate in [X] minutes." },
+    { t:"Lesson scripts", p:"Turn this module content into a word-for-word lesson script I can read on camera or in audio:\n[PASTE MODULE CONTENT]\nWrite it conversationally as if speaking directly to one student. Add a hook opening, natural transitions between points, and a motivating close that tees up the next lesson. Mark [PAUSE] and [SHOW SCREEN] cues where helpful." },
+    { t:"Sales page", p:"Write a sales page for my mini-course '[COURSE TITLE]', priced at [PRICE]. Include: a headline promising the transformation, an empathetic problem section, the solution (my course), a module-by-module curriculum breakdown, who it's for / not for, social proof placeholders, a guarantee, FAQs, and a strong CTA. Tone: [BRAND VOICE]." },
+    { t:"Launch email", p:"Write a launch announcement email for my mini-course '[COURSE TITLE]'. The course solves [PROBLEM] and costs [PRICE]. Open with a relatable story or pain point, introduce the course as the answer, list 3-4 key benefits, address one objection, and end with a clear CTA and link. Give me 3 subject line options." }
+  ]},
+  { cat:0, name:"The Checklist Recipe", steps:[
+    { t:"Topic", p:"My audience is [AUDIENCE] and they struggle with [PROCESS / GOAL]. Suggest 5 checklist topics I could turn into a free or paid lead magnet that would make their life easier. For each, explain the exact moment they'd reach for it and why a checklist (vs a guide) is the right format." },
+    { t:"Checklist items", p:"Create a complete, step-by-step checklist for '[CHECKLIST TITLE]' aimed at [AUDIENCE]. List every action item in the exact order it should be done, grouped into logical phases with headers. Make each item a clear, tickable action starting with a verb. Add a short note where a step is commonly missed or done wrong." },
+    { t:"Design and listing", p:"Two tasks for my checklist '[CHECKLIST TITLE]'.\n1. Write a Canva design brief: layout, sections, colours [COLOURS], and the exact text/headers to include.\n2. Write the store listing: a benefit-led title, a 2-line hook, a short description, who it's for, and a CTA. Price: [PRICE or FREE lead magnet]." }
+  ]},
+  { cat:0, name:"The Swipe File Recipe", steps:[
+    { t:"Topic", p:"My audience is [AUDIENCE]. A swipe file of done-for-you [TYPE e.g. captions, emails, hooks, DMs] would save them huge time. Suggest 5 swipe-file topics they'd happily pay for. For each, describe what's inside, the situation they'd use it in, and why having proven copy beats writing their own." },
+    { t:"Content collection", p:"Create a swipe file for '[SWIPE FILE TITLE]' for [AUDIENCE]. Write [NUMBER] ready-to-use [ITEMS e.g. captions / cold DMs / subject lines] that cover the most common situations they face. Make each one fill-in-the-bracket so it's instantly customisable, and vary the tone/angle so the file feels complete." },
+    { t:"Organisation", p:"Organise this swipe file into a usable resource:\n[PASTE ITEMS]\nGroup them into clearly named categories by situation or goal. Add a one-line 'use this when...' label above each item and a short intro explaining how to swipe and personalise them quickly. Order the categories from most to least commonly needed." },
+    { t:"Listing", p:"Write the sales listing for my swipe file '[SWIPE FILE TITLE]' for [AUDIENCE]. Sell the time saved and the confidence gained, not just the number of items. Include a hook title, description, what's inside as bullets, who it's for, and a CTA. Add 3 title alternatives. Price: [PRICE]." }
+  ]},
+  { cat:0, name:"The Template Pack Recipe", steps:[
+    { t:"Template type", p:"My audience is [AUDIENCE] and they repeatedly need to create [DOCUMENT/ASSET TYPE]. Suggest 5 template-pack ideas that would remove this friction. For each, list which specific templates the pack should contain, the format (doc, spreadsheet, Canva, Notion), and the outcome it delivers." },
+    { t:"Template creation", p:"Create the templates for my pack '[PACK NAME]'. Build [NUMBER] reusable templates for [PURPOSE], each with clear [BRACKET] fill-in fields, helpful placeholder/example text, and section headers. Make them generic enough to fit many situations but specific enough to feel done-for-you. Present each template clearly labelled." },
+    { t:"Usage guide", p:"Write a short 'how to use' guide for my template pack '[PACK NAME]'. For each template, explain in 2-3 sentences when to use it, how to customise it, and one pro tip to get the best result. Open with a quick-start section so a buyer can get value within 5 minutes of downloading." },
+    { t:"Listing", p:"Write the store listing for my template pack '[PACK NAME]' for [AUDIENCE]. Include a benefit-led title, a hook, a description selling speed and professionalism, bullets of the templates included, who it's for, and a CTA. Give 3 title options. Price: [PRICE]." }
+  ]},
+  { cat:0, name:"The Resource Guide Recipe", steps:[
+    { t:"Topic", p:"My audience is [AUDIENCE] working toward [GOAL]. Suggest 5 resource-guide topics (curated tools, links, steps, or recommendations) that would position me as a helpful expert. For each, explain what the guide would include and why a curated guide saves them time and overwhelm." },
+    { t:"Research", p:"For my resource guide '[GUIDE TITLE]' aimed at [AUDIENCE], list the key categories of resources/tools/steps it should cover to be genuinely comprehensive. Within each category, suggest the types of items to include and what makes a good vs poor recommendation. Flag anything I should verify or test myself before recommending." },
+    { t:"Content", p:"Write the full content of my resource guide '[GUIDE TITLE]'. For each category [PASTE CATEGORIES], write a short intro explaining why it matters, then present each recommended resource/step with a 1-2 sentence description of what it does and who it's best for. Keep it skimmable, useful, and free of fluff. Tone: [BRAND VOICE]." },
+    { t:"Formatting", p:"Format this resource guide into a clean, professional layout:\n[PASTE CONTENT]\nAdd a title page line, a short intro, a table of contents, consistent headers, and a closing 'next step' CTA. Suggest where to add callout boxes, checklists, or visuals. Output a Canva/Docs design brief alongside the formatted text." },
+    { t:"Listing", p:"Write the store listing for my resource guide '[GUIDE TITLE]'. Sell the clarity and time saved. Include a hook title, description, what's inside as bullets, who it's for, and a CTA. Provide 3 title alternatives. Price: [PRICE or FREE lead magnet]." }
+  ]},
+  { cat:0, name:"The Workbook Recipe", steps:[
+    { t:"Topic", p:"My audience is [AUDIENCE] and they want to achieve [TRANSFORMATION]. Suggest 5 workbook topics that guide them through a process with exercises and reflection. For each, give the workbook title, the outcome they'll reach by completing it, and why a workbook beats passive content for this topic." },
+    { t:"Exercises", p:"Create the core exercises for my workbook '[WORKBOOK TITLE]'. The outcome is [OUTCOME]. Design [NUMBER] practical, fill-in exercises that walk the user step-by-step toward that result. For each exercise give a title, brief instructions, the prompts/fields to fill in, and an example answer so they're never stuck." },
+    { t:"Reflection questions", p:"Write a set of reflection questions to deepen my workbook '[WORKBOOK TITLE]'. Create 2-3 thoughtful reflection questions per section [PASTE SECTIONS] that help the user connect the exercise to their own life/business and commit to action. Make them open-ended, specific, and encouraging." },
+    { t:"Design brief", p:"Write a Canva design brief for my workbook '[WORKBOOK TITLE]'. Brand colours: [COLOURS], style: [STYLE]. Specify the cover text, page layout for exercises (room to write), section dividers, fonts, and any icons or prompts. Include the exact headers and instruction text to place on each page type." },
+    { t:"Listing", p:"Write the store listing for my workbook '[WORKBOOK TITLE]' for [AUDIENCE]. Sell the transformation and the feeling of finally taking action. Include a hook title, description, what's inside as bullets, who it's for, and a CTA. Give 3 title options. Price: [PRICE]." }
+  ]},
+  { cat:0, name:"The Script Pack Recipe", steps:[
+    { t:"Script type", p:"My audience is [AUDIENCE] and they freeze up when they have to [SITUATION e.g. pitch, say no, sell, ask for a sale]. Suggest 5 script-pack ideas that would give them the exact words to use. For each, list the specific scripts inside and the high-stakes moment each one solves." },
+    { t:"Script creation", p:"Create the scripts for my pack '[PACK NAME]'. Write [NUMBER] word-for-word scripts for [SITUATIONS], each with [BRACKET] fields to personalise. Keep them natural, confident, and on-brand for [TONE]. Where useful, offer a shorter and a longer version of the same script." },
+    { t:"Customisation guide", p:"Write a short customisation guide for my script pack '[PACK NAME]'. For each script, explain when to use it, how to adapt the tone for different relationships/contexts, and one thing to never do. Add a quick-start note so buyers can send their first script within minutes." },
+    { t:"Listing", p:"Write the store listing for my script pack '[PACK NAME]' for [AUDIENCE]. Sell the confidence of always knowing what to say. Include a hook title, description, the scripts included as bullets, who it's for, and a CTA. Provide 3 title options. Price: [PRICE]." }
+  ]},
+  { cat:0, name:"The Case Study Recipe", steps:[
+    { t:"Story selection", p:"I want to turn a real result into a case study. Here are some wins I've helped create: [LIST CLIENT/CUSTOMER RESULTS]. Help me pick the strongest one to feature. For each option, note the clarity of the before-and-after, how relatable it is to my ideal buyer, and how compelling the outcome is. Recommend the best story and why." },
+    { t:"Story extraction", p:"Help me extract the full case study from this win:\n[PASTE NOTES / TRANSCRIPT / DETAILS]\nPull out: the starting situation and pain, what they tried before, what we did together (the process/steps), the specific results with numbers if available, and the emotional transformation. Ask me up to 5 questions if key details are missing." },
+    { t:"Formatting", p:"Turn these details into a polished case study:\n[PASTE EXTRACTED DETAILS]\nUse a clear before / during / after structure with a compelling headline, short skimmable paragraphs, a pull-quote, and a closing line that bridges to how a reader could get the same result. Keep it honest and specific. Tone: [BRAND VOICE]." },
+    { t:"Sales use", p:"Repurpose this case study into sales assets:\n[PASTE CASE STUDY]\nGive me: a social media caption version, a short email version, 3 testimonial-style pull quotes, and a 2-3 sentence version I can drop into a sales page. Keep the core result consistent across all of them." }
+  ]},
+
+  /* ===== Category 2 — Content Creation ===== */
+  { cat:1, name:"Instagram Month", steps:[
+    { t:"Pillar planning", p:"You are my Instagram content strategist. My niche is [NICHE], my audience is [AUDIENCE], and my offer is [OFFER]. Create 4-5 content pillars that build authority and lead to sales. For each pillar, explain what it covers, what it does for my audience, and roughly how often I should post it in a month." },
+    { t:"Hook creation", p:"Using these pillars [PASTE PILLARS], write 20 scroll-stopping hooks I could use for Instagram posts and reels this month. Mix curiosity, bold statements, relatable struggles, and results-based hooks. Keep them short, specific to [AUDIENCE], and free of clickbait that I can't deliver on." },
+    { t:"Caption writing", p:"Write a full Instagram caption for this hook: '[HOOK]'. My audience is [AUDIENCE] and the goal of the post is [GOAL]. Use a strong opening line, short readable paragraphs, one clear takeaway or story, and a CTA that fits the goal. Match my voice: [BRAND VOICE]. Add 5-10 relevant hashtags." },
+    { t:"Story prompts", p:"Give me 15 Instagram Story prompts for this month that build connection and softly sell [OFFER] to [AUDIENCE]. Include a mix of polls, questions, behind-the-scenes, quick tips, and gentle pitches. For each, write the exact on-screen text and the sticker/format to use." },
+    { t:"Reel scripts", p:"Write 3 short Instagram Reel scripts for [AUDIENCE] based on these topics: [TOPICS]. Each script should have a 3-second hook, 3-4 punchy value points, and a CTA, with on-screen text cues and a suggested trending format. Keep each under 45 seconds of talking." }
+  ]},
+  { cat:1, name:"Substack", steps:[
+    { t:"Topic", p:"I write a Substack for [AUDIENCE] about [THEME]. Suggest 10 newsletter post topics that would genuinely help them and keep them subscribed. For each, give the angle, the one big idea, and who it's most useful for. Prioritise topics that show my expertise and naturally lead toward [OFFER]." },
+    { t:"Hook", p:"Write 5 opening hooks for a Substack post on '[CHOSEN TOPIC]' for [AUDIENCE]. Each hook should pull the reader in within the first two sentences using a story, a bold claim, a question, a surprising stat, or a relatable moment. Tone: [BRAND VOICE]." },
+    { t:"Body", p:"Write the full body of my Substack post on '[TOPIC]' for [AUDIENCE], starting from this hook: '[CHOSEN HOOK]'. Deliver one clear, valuable idea with a story or example, a simple framework or steps, and short readable paragraphs with subheadings. Make it feel personal and worth the read. Aim for [WORD COUNT]." },
+    { t:"CTA and subject lines", p:"For my Substack post '[TOPIC]', do two things:\n1. Write a closing CTA that invites the reader to [DESIRED ACTION e.g. reply, share, check out OFFER] in a warm, non-pushy way.\n2. Write 5 subject line options that are honest, curiosity-driven, and likely to get opened." }
+  ]},
+  { cat:1, name:"Reel Script", steps:[
+    { t:"Hook", p:"Write 7 strong 3-second hooks for an Instagram Reel about '[TOPIC]' for [AUDIENCE]. Make them stop the scroll with curiosity, a bold opinion, a common mistake, or a relatable pain. Keep each hook to one short line that works as both spoken and on-screen text." },
+    { t:"Script", p:"Write a full Reel script for [AUDIENCE] using this hook: '[CHOSEN HOOK]'. After the hook, deliver 3-4 quick, valuable points that pay off the promise, then a single takeaway. Keep it conversational and under 45 seconds. Add on-screen text for each line and any [B-ROLL / SHOW] cues." },
+    { t:"CTA", p:"Write 3 CTA options to end my Reel on '[TOPIC]'. Goal: [GOAL e.g. follow, comment a word, save, check link]. Each CTA should feel natural after the value, give one clear instruction, and tell them exactly why it benefits them to do it." }
+  ]},
+  { cat:1, name:"Carousel", steps:[
+    { t:"Topic", p:"My audience is [AUDIENCE] and my niche is [NICHE]. Suggest 10 Instagram/LinkedIn carousel topics that teach something useful in a swipeable format and position me as the expert. For each, give the title, the core promise, and why it works better as a carousel than a single post." },
+    { t:"Slide outline", p:"Create a slide-by-slide outline for a carousel on '[CHOSEN TOPIC]' for [AUDIENCE]. Plan [NUMBER] slides: a hook cover, value slides that build logically, and a final CTA slide. For each slide give the purpose and the one idea it should communicate. Don't write final copy yet." },
+    { t:"Slide copy", p:"Write the final copy for each slide of my carousel on '[TOPIC]', following this outline: [PASTE OUTLINE]. Keep each slide to a punchy headline plus 1-2 short supporting lines. Make the cover irresistible and the last slide a clear CTA to [ACTION]. Tone: [BRAND VOICE]." },
+    { t:"Cover design brief", p:"Write a Canva design brief for the cover slide of my carousel '[TOPIC]'. Brand colours: [COLOURS], style: [STYLE]. Specify the headline text, any subtext, font hierarchy, layout, and a visual element that signals 'swipe'. Add 2 alternative cover headline options." }
+  ]},
+  { cat:1, name:"Repurposing", steps:[
+    { t:"Original content", p:"Here is a piece of content I already made:\n[PASTE POST / EMAIL / SCRIPT / TRANSCRIPT]\nIdentify the 3-5 strongest, most repurposable ideas, quotes, or takeaways inside it. For each, note why it's strong and which platform/format it would shine on." },
+    { t:"Platform adaptations", p:"Repurpose this content across platforms:\n[PASTE ORIGINAL CONTENT]\nGive me: 1 Instagram caption, 1 Reel/TikTok script, 1 carousel outline, 1 short email, 1 LinkedIn/Threads post, and 3 standalone quote graphics. Keep the core message consistent but adapt the tone and length to each platform. Audience: [AUDIENCE]." },
+    { t:"Scheduling plan", p:"Create a simple 1-2 week scheduling plan for these repurposed pieces:\n[PASTE PIECES]\nLay it out by day and platform so the same idea doesn't feel repetitive, spacing posts for maximum reach. Note the best general posting times and which piece should go first as the anchor." }
+  ]},
+  { cat:1, name:"Podcast Episode", steps:[
+    { t:"Topic", p:"My podcast is for [AUDIENCE] about [THEME]. Suggest 10 episode topics that would attract new listeners and serve current ones. For each, give the episode title, the big question it answers, and the takeaway a listener leaves with. Flag which would work best as solo vs interview episodes." },
+    { t:"Outline", p:"Create a detailed outline for a podcast episode titled '[EPISODE TITLE]' for [AUDIENCE]. Include a hook intro, 3-5 main talking-point sections with sub-points, a story or example for each, and a clear wrap-up with a takeaway and CTA. Aim for a [LENGTH] minute episode." },
+    { t:"Questions", p:"I'm interviewing [GUEST + their expertise] on my podcast about [TOPIC]. Write 12 thoughtful interview questions that draw out great stories and practical value for [AUDIENCE]. Order them to flow from warm-up to depth to actionable takeaways, and include 2 unexpected questions to spark memorable answers." },
+    { t:"Script", p:"Write a word-for-word script for my solo podcast episode '[EPISODE TITLE]', based on this outline: [PASTE OUTLINE]. Write it the way I'd actually speak, with a magnetic intro, natural transitions, and a confident close with a CTA. Mark [PAUSE] and emphasis cues. Tone: [BRAND VOICE]." },
+    { t:"Show notes", p:"Write show notes for my podcast episode '[EPISODE TITLE]'. Include a compelling 2-3 sentence summary, a bullet list of what listeners will learn, key timestamps placeholders, any links/resources mentioned [LIST], a guest bio if relevant, and a CTA to [ACTION]." }
+  ]},
+  { cat:1, name:"YouTube", steps:[
+    { t:"Title", p:"My YouTube channel is for [AUDIENCE] about [THEME]. I want to make a video on '[TOPIC]'. Write 10 high-click, honest title options that balance curiosity and clarity, including the searchable keyword. Note which 2-3 you'd test first and why." },
+    { t:"Outline", p:"Create a YouTube video outline for '[CHOSEN TITLE]' aimed at [AUDIENCE]. Plan a strong 15-second hook, a quick promise of what they'll learn, 3-5 main sections with key points, pattern interrupts to keep retention, and a clear CTA. Target length: [LENGTH] minutes." },
+    { t:"Script", p:"Write a full YouTube script for '[CHOSEN TITLE]' based on this outline: [PASTE OUTLINE]. Write it conversationally for camera with a gripping hook, smooth transitions, on-screen text cues, [B-ROLL] suggestions, and a CTA. Keep the energy high and the value dense. Tone: [BRAND VOICE]." },
+    { t:"Description", p:"Write a YouTube description for my video '[CHOSEN TITLE]'. Include a keyword-rich first two lines, a short summary of the value, a bulleted list of key moments/timestamps placeholders, relevant links [LIST], a CTA to subscribe, and 5-8 relevant tags." },
+    { t:"Thumbnail brief", p:"Write a thumbnail design brief for my YouTube video '[CHOSEN TITLE]'. Suggest the 3-5 word punchy text overlay, the facial expression/visual concept, colours that pop, and the focal point. Give 2 alternative concepts and explain what makes each clickable for [AUDIENCE]." }
+  ]},
+  { cat:1, name:"Newsletter", steps:[
+    { t:"Hook story", p:"Write 3 short, relatable hook stories I could open my newsletter with, leading into the theme '[THEME]' for [AUDIENCE]. Each should be a few sentences, feel personal and honest, and create a smooth bridge into the main lesson of the issue." },
+    { t:"Main insight", p:"For my newsletter on '[THEME]', write the main body delivering one clear, valuable insight to [AUDIENCE], starting from this hook: '[CHOSEN HOOK]'. Explain the idea simply, back it with an example or framework, and keep paragraphs short and skimmable. Tone: [BRAND VOICE]." },
+    { t:"Action step", p:"For my newsletter on '[THEME]', write a single clear action step the reader can take this week to apply the insight. Make it small enough to do today, specific, and motivating. Add one sentence on the result they'll get if they do it." },
+    { t:"CTA", p:"Write a closing CTA for my newsletter inviting readers to [ACTION e.g. reply, check out OFFER, share]. Keep it warm and natural after the value. Also give me 5 subject line options for this issue that are honest and open-worthy." }
+  ]},
+  { cat:1, name:"Threads Month", steps:[
+    { t:"Topic list", p:"My niche is [NICHE] and my audience is [AUDIENCE]. Generate 30 Threads post ideas for the month that build authority and engagement without being repetitive. Mix quick tips, hot takes, relatable observations, questions, and mini-stories. Group them by theme so I can batch." },
+    { t:"Post writing", p:"Write 10 standalone Threads posts from these ideas: [PASTE IDEAS]. Keep each punchy and native to Threads, with a strong first line, a clear point, and a conversational tone for [AUDIENCE]. Where it fits, end with a question to spark replies. Voice: [BRAND VOICE]." },
+    { t:"Thread creation", p:"Turn this idea into a multi-post thread for [AUDIENCE]: '[CHOSEN IDEA]'. Write a hook first post that earns the click, then 5-8 connected posts that each deliver one point and pull the reader to the next, ending with a takeaway and soft CTA. Number each post." }
+  ]},
+  { cat:1, name:"Content Audit", steps:[
+    { t:"Existing content review", p:"Here is a list/summary of content I've already published:\n[PASTE LIST OR LINKS + NOTES]\nReview it as a strategist. Identify my top-performing themes, the formats that work best for me, my strongest pieces, and any patterns in what resonates with [AUDIENCE]. Summarise what's clearly working." },
+    { t:"Repurposing opportunities", p:"Based on this content review [PASTE REVIEW], identify my 5 best repurposing opportunities. For each, name the original piece, the new format(s) to turn it into, the platform, and why it'll perform. Prioritise high-value content that I've under-used." },
+    { t:"New content gaps", p:"Based on my audience [AUDIENCE], my offer [OFFER], and what I've already covered [PASTE THEMES], identify the content gaps I'm missing. List 8-10 topics or angles I haven't addressed that would build authority and lead toward my offer. Note which are most urgent." }
+  ]},
+
+  /* ===== Category 3 — Sales & Launch ===== */
+  { cat:2, name:"Launch Email Sequence", steps:[
+    { t:"Tee-up", p:"Write a 'tee-up' email sent a few days before my launch of [OFFER] to [AUDIENCE]. Don't sell yet. Open a loop about a problem they have, share a quick story or insight, and hint that something is coming soon that will help. End with curiosity. Give 3 subject lines. Tone: [BRAND VOICE]." },
+    { t:"Waitlist", p:"Write a waitlist/early-access email for my upcoming launch of [OFFER]. Invite [AUDIENCE] to join the waitlist for [INCENTIVE e.g. early access, bonus, lower price]. Build anticipation, state exactly what they get for joining, and include a clear CTA and link. Give 3 subject lines." },
+    { t:"Launch day", p:"Write a launch-day announcement email for [OFFER] at [PRICE]. Open with energy, reveal the offer, explain the transformation it delivers, list 3-4 key benefits, include who it's for, and finish with a strong CTA and link. Add any launch bonus or early-bird detail [DETAIL]. Give 3 subject lines." },
+    { t:"Mid-launch", p:"Write a mid-launch email for [OFFER]. Use a customer story, an objection-buster, or a deeper benefit to re-engage people who haven't bought yet. Address the most common hesitation [OBJECTION], reinforce the value, and CTA to buy. Give 3 subject lines. Tone: [BRAND VOICE]." },
+    { t:"Last chance", p:"Write a 'last chance' / cart-closing email for [OFFER]. Create honest urgency around the closing deadline [DEADLINE], remind them of the transformation and what they'll miss, handle one final objection, and give a clear CTA. Keep it punchy. Give 3 subject lines." }
+  ]},
+  { cat:2, name:"DM Outreach", steps:[
+    { t:"Personalised opener", p:"Write 5 warm, personalised DM openers to start a real conversation with [TYPE OF PERSON] on [PLATFORM]. They should reference something specific (a post, a win, a shared interest) using a [DETAIL] placeholder, feel human not salesy, and invite a reply. No pitch yet." },
+    { t:"Value message", p:"Following a friendly opener, write a value-first DM I can send to [PERSON] that genuinely helps them with [THEIR SITUATION]. Share a quick tip, resource, or insight with no strings attached. Keep it short, specific, and generous so it builds trust. Voice: [BRAND VOICE]." },
+    { t:"Soft ask", p:"Write 3 soft-ask DM options to naturally transition a warm conversation toward [OFFER / CALL]. Each should reference the conversation, frame the offer as a helpful next step (not a hard pitch), and make it easy to say yes or learn more. Tone: friendly, low-pressure." }
+  ]},
+  { cat:2, name:"Checkout Page", steps:[
+    { t:"Headline", p:"Write 7 headline options for the checkout/order page of [OFFER] for [AUDIENCE] at [PRICE]. Each should reassure the buyer they're making the right choice and restate the core transformation. Mix outcome-focused, urgency, and confidence-building angles." },
+    { t:"Subheadline", p:"Write 3 subheadline options to sit under my checkout headline for [OFFER]. Each should expand on the promise, add a reason to act now, and remove last-second doubt. Keep them to one or two clear lines." },
+    { t:"Bullets", p:"Write 5-7 benefit bullets for my checkout page for [OFFER]. Focus on outcomes and transformation, not just features. Start each with a strong word and make the buyer feel the result. Audience: [AUDIENCE]." },
+    { t:"FAQs", p:"Write 6 FAQs with answers for my checkout page for [OFFER]. Cover the real objections buyers have at the point of payment: price, time, 'will this work for me', delivery/access, refunds, and support. Keep answers honest, reassuring, and concise." },
+    { t:"CTA", p:"Write 5 checkout button/CTA options and a one-line reassurance to sit beside the button for [OFFER]. The CTAs should be action-led and outcome-focused (not just 'Buy Now'), and the reassurance should reduce risk (e.g. guarantee, secure checkout, instant access)." },
+    { t:"Order bump", p:"Write an order-bump offer to add at checkout for buyers of [OFFER]. Suggest a low-cost, highly relevant add-on [ADD-ON or ask me to brainstorm], then write the bump headline, a one-sentence pitch, and a checkbox line that makes saying yes a no-brainer. Price: [BUMP PRICE]." }
+  ]},
+  { cat:2, name:"Flash Sale", steps:[
+    { t:"Announcement", p:"Write a flash-sale announcement (email + social caption) for [OFFER] at [DISCOUNT/PRICE], running for [DURATION]. Create excitement and clear urgency, state exactly what's discounted and for how long, and give a strong CTA and link. Give 3 subject lines. Tone: [BRAND VOICE]." },
+    { t:"Mid-sale reminder", p:"Write a mid-sale reminder email + caption for my flash sale on [OFFER]. Re-state the deal, the deadline [DEADLINE], and the transformation, then add a fresh angle (a benefit, a quick testimonial, or who it's perfect for) to convert fence-sitters. Give 3 subject lines." },
+    { t:"Last chance", p:"Write a 'final hours' flash-sale email + caption for [OFFER]. Make the urgency real and specific to the deadline [DEADLINE], remind them what they'll miss, keep it short and punchy, and drive straight to the CTA. Give 3 subject lines." },
+    { t:"It is over", p:"Write a short 'sale has ended' email + caption for [OFFER]. Thank everyone who bought, gently acknowledge those who missed it, and leave the door open (waitlist, full-price link, or next chance). Keep it warm and classy, never guilt-trippy." }
+  ]},
+  { cat:2, name:"Testimonial", steps:[
+    { t:"Request", p:"Write a friendly testimonial request message to send to a happy customer of [OFFER]. Make it easy for them by including 3-4 specific guiding questions (their starting problem, what changed, the result, who they'd recommend it to). Keep it short and warm. Voice: [BRAND VOICE]." },
+    { t:"Reminder", p:"Write a gentle, no-pressure follow-up reminder to a customer who hasn't yet sent the testimonial I asked for. Acknowledge they're busy, make it even easier (offer to take it as a quick voice note or a one-line answer), and keep the warmth. Give 2 versions." },
+    { t:"Thank you and usage", p:"A customer just sent this testimonial:\n[PASTE TESTIMONIAL]\n1. Write a warm thank-you reply.\n2. Ask permission to use it publicly (with their name/photo).\n3. Lightly edit the testimonial for clarity without changing their meaning, and give me a short pull-quote version for graphics." }
+  ]},
+  { cat:2, name:"Sales Page", steps:[
+    { t:"Headline", p:"Write 7 sales-page headline options for [OFFER] aimed at [AUDIENCE]. Each should lead with the biggest transformation or result, be specific, and be believable. Include a mix of outcome, time-frame, and 'without the pain point' angles. Note your top pick." },
+    { t:"Problem", p:"Write the problem/agitation section of my sales page for [OFFER]. Empathically describe the current struggle, frustrations, and failed attempts [AUDIENCE] face, so they feel understood. Don't be manipulative; mirror their reality honestly before introducing hope. Tone: [BRAND VOICE]." },
+    { t:"Solution", p:"Write the solution section of my sales page introducing [OFFER] as the answer to the problem above. Explain what it is, how it works, why it's different, and the transformation it delivers. Build belief that this is the path that finally works for [AUDIENCE]." },
+    { t:"Included", p:"Write the 'what's included' section of my sales page for [OFFER]. List each component/module/bonus [LIST] with a benefit-led name and 1-2 lines on what it does for the buyer. Make the total feel like far more value than the [PRICE]." },
+    { t:"Social proof", p:"Write the social-proof section of my sales page for [OFFER]. Using these results/testimonials [PASTE OR LEAVE PLACEHOLDERS], frame them to build trust and prove the transformation is real. Add intro and transition copy around the proof, plus suggestions for what proof to gather if I have gaps." },
+    { t:"CTA", p:"Write the closing section of my sales page for [OFFER] at [PRICE]: a confident CTA, a recap of the transformation, a risk-reversal/guarantee, an urgency or scarcity element if honest [DETAIL], and 3-4 FAQs that handle final objections. End on an inspiring, decisive note." }
+  ]},
+  { cat:2, name:"Discovery Call", steps:[
+    { t:"Prep", p:"I have a discovery/sales call with [PROSPECT + what I know about them]. Help me prepare. List what I should research beforehand, the likely goals and objections of this prospect, the ideal outcome of the call, and a simple call structure I can follow to stay in control while being helpful." },
+    { t:"Opening questions", p:"Write 10 discovery questions to ask early in a sales call with [PROSPECT TYPE] interested in [OFFER]. Order them to uncover their real goal, current situation, what they've tried, the cost of staying stuck, and what success looks like. Keep them conversational, not interrogating." },
+    { t:"Pitch", p:"Based on a prospect who wants [GOAL] but struggles with [PROBLEM], write a natural, non-pushy pitch for [OFFER] at [PRICE]. Connect their exact words back to how the offer solves it, present the investment confidently, and frame it as the logical next step. Give a short and a longer version." },
+    { t:"Follow-up", p:"Write 3 follow-up messages for after a discovery call: (1) for someone who said yes (next steps + excitement), (2) for someone thinking it over (recap value, handle their objection [OBJECTION], soft nudge), and (3) for someone who went quiet (warm re-open, no pressure). Tone: [BRAND VOICE]." }
+  ]},
+  { cat:2, name:"Proposal", steps:[
+    { t:"Situation summary", p:"Write the opening 'situation summary' section of a client proposal. Based on our conversation [PASTE NOTES], restate the client's goals, current challenges, and what they said success looks like, in their own language. The aim is for them to think 'yes, they completely get me'." },
+    { t:"Solution", p:"Write the solution section of my proposal for [CLIENT]. Lay out my recommended approach to get them from [CURRENT STATE] to [DESIRED OUTCOME], including the phases/deliverables [LIST], the process, and why this approach is right for them. Confident and clear, not jargon-heavy." },
+    { t:"Investment", p:"Write the investment section of my proposal for [CLIENT]. Present the price [PRICE] and any package options/payment plans [DETAILS] in a way that anchors against the value and outcome, not the cost. Include exactly what's included at each tier and a recommended option." },
+    { t:"Next steps", p:"Write the closing 'next steps' section of my proposal for [CLIENT]. Make it effortless to say yes: state the simple steps to get started, the timeline, how to accept/pay, and a warm, confident close that reaffirms the transformation. Add a gentle validity/deadline if appropriate." }
+  ]},
+  { cat:2, name:"Bundle Offer", steps:[
+    { t:"Bundle design", p:"I want to bundle some of my products/services for a bigger offer. Here's what I have: [LIST PRODUCTS + PRICES]. Help me design a compelling bundle: which items to combine, the central transformation the bundle promises, a benefit-led bundle name, the bundle price, and the 'value stack' showing the savings." },
+    { t:"Listing", p:"Write the sales listing for my bundle '[BUNDLE NAME]' for [AUDIENCE] at [BUNDLE PRICE]. Include a hook title, a description selling the combined transformation, a value-stack breakdown of everything included with individual values, who it's for, urgency if honest, and a strong CTA." },
+    { t:"Launch post", p:"Write a launch social post + email announcing my bundle '[BUNDLE NAME]'. Lead with the transformation and the deal (total value vs bundle price [VALUES]), list what's inside as quick bullets, add urgency if there's a deadline [DEADLINE], and end with a clear CTA and link. Give 3 subject lines." }
+  ]},
+  { cat:2, name:"Price Increase", steps:[
+    { t:"Announcement", p:"Write an email + social post announcing that the price of [OFFER] is rising from [OLD PRICE] to [NEW PRICE] on [DATE]. Frame it positively (the offer keeps getting better), give a genuine reason, and create an honest opportunity to buy at the current price before it goes up. Give 3 subject lines." },
+    { t:"Reminder", p:"Write a reminder email for the price increase on [OFFER]. Re-state the deadline [DATE], the current vs new price [PRICES], and the transformation, then add a fresh angle (testimonial, benefit, or who it's for) to nudge buyers who are on the fence. Give 3 subject lines." },
+    { t:"Last chance", p:"Write a 'final hours at this price' email + post for [OFFER] before it rises to [NEW PRICE]. Honest urgency around the deadline [DATE/TIME], a quick recap of the value, handle one last objection, and a direct CTA. Keep it short. Give 3 subject lines." },
+    { t:"New price live", p:"Write a short email + post announcing the new price of [OFFER] is now live at [NEW PRICE]. Thank those who acted early, reinforce the value at the new price for anyone considering it now, and include a confident CTA. Keep it positive and forward-looking." }
+  ]},
+
+  /* ===== Category 4 — Email & Community ===== */
+  { cat:3, name:"Welcome Sequence", steps:[
+    { t:"Welcome", p:"Write email 1 of a welcome sequence for new subscribers to my list for [AUDIENCE]. Warmly welcome them, deliver the freebie/reason they joined [LEAD MAGNET], set expectations for what's coming, and tell them how to whitelist me. End with one small engagement ask. Give 3 subject lines. Voice: [BRAND VOICE]." },
+    { t:"Story", p:"Write email 2 of my welcome sequence: my story. Share a relatable origin/turning-point story that connects my journey to the transformation [AUDIENCE] wants, building trust and showing I get them. Keep it personal and end with a takeaway. Give 3 subject lines." },
+    { t:"Value", p:"Write email 3 of my welcome sequence: pure value. Teach [AUDIENCE] one quick win or insight they can use today related to [THEME]. No pitch. Make them think 'if the free stuff is this good...'. End with a soft engagement ask. Give 3 subject lines." },
+    { t:"Social proof", p:"Write email 4 of my welcome sequence: social proof. Share a customer result or story [PASTE OR PLACEHOLDER] that proves the transformation is possible for someone like them, and gently connect it to [OFFER] without a hard pitch. Give 3 subject lines." },
+    { t:"Offer", p:"Write email 5 of my welcome sequence: the offer. Now that trust is built, introduce [OFFER] at [PRICE] as the natural next step for [AUDIENCE]. Recap the transformation, give 3 benefits, handle one objection, add any new-subscriber incentive [DETAIL], and a clear CTA. Give 3 subject lines." }
+  ]},
+  { cat:3, name:"Re-engagement", steps:[
+    { t:"Subject line test", p:"My email list has gone quiet. Write 10 high-curiosity subject lines designed to win back inactive subscribers in [NICHE] and get the open. Mix curiosity, a 'we miss you' angle, a value tease, and a pattern interrupt. Keep them honest. I'll test the top few." },
+    { t:"Re-engagement email", p:"Write a re-engagement email to inactive subscribers for [AUDIENCE]. Acknowledge it's been a while, remind them why they joined, deliver a quick piece of value or a 'here's what you missed', and invite them to stay by [ACTION e.g. clicking, replying]. Warm, not guilt-trippy. Give 3 subject lines." },
+    { t:"Sunset email", p:"Write a 'last email before I remove you' sunset email for subscribers who still haven't engaged. Be kind and clear: let them know I'll stop emailing unless they click/reply to stay, restate the value they'd miss, and make staying a one-click action. Keep it respectful. Give 3 subject lines." }
+  ]},
+  { cat:3, name:"Affiliate Recruitment", steps:[
+    { t:"Recruitment post", p:"Write a post/email inviting my audience and peers to become affiliates for [OFFER]. Explain the opportunity, the commission [%/AMOUNT], why it's easy and worthwhile to promote, who it's perfect for them to share with, and how to sign up. Make it exciting and low-friction. Voice: [BRAND VOICE]." },
+    { t:"Follow-up DM", p:"Write a personalised DM to invite a specific person [NAME + why they're a great fit] to become an affiliate for [OFFER]. Reference their audience/expertise, explain the win-win and commission [DETAIL], and make it easy to say yes. Friendly, peer-to-peer tone, no pressure." },
+    { t:"Training guide", p:"Write a short affiliate training guide for promoting [OFFER]. Include: the core message/angle, who their audience should be, 3 swipe captions, 2 email snippets, do's and don'ts, the key benefits to emphasise, and how/when commissions are paid [DETAILS]. Make it copy-paste easy for affiliates." }
+  ]},
+  { cat:3, name:"Community Launch", steps:[
+    { t:"Announcement", p:"Write an announcement (email + social) launching my new community/group '[COMMUNITY NAME]' for [AUDIENCE]. Explain what it is, the transformation/belonging it offers, who it's for, what's inside, the price or free entry [DETAIL], and a CTA to join. Build excitement and FOMO honestly. Voice: [BRAND VOICE]." },
+    { t:"First post", p:"Write the very first welcome post inside my community '[COMMUNITY NAME]'. Warmly welcome new members, set the vibe and 1-2 simple ground rules, tell them how to get started/introduce themselves, and point to the most valuable resource first. Make them feel they belong immediately." },
+    { t:"Welcome sequence", p:"Write a 3-message in-community (or email) welcome sequence for new members of '[COMMUNITY NAME]': (1) welcome + how to start, (2) where to find the best resources + a quick win, (3) how to get the most out of membership + an invite to engage. Keep each short and friendly." },
+    { t:"First engagement challenge", p:"Design a simple first engagement challenge to activate new members of '[COMMUNITY NAME]'. Give it a name, a clear goal, daily or step-based prompts for [DURATION], how members participate, and a reward or recognition. Write the announcement post to kick it off." }
+  ]},
+  { cat:3, name:"Live Event", steps:[
+    { t:"Announcement", p:"Write an announcement (email + social) for my live event/workshop '[EVENT NAME]' on [DATE] for [AUDIENCE]. Hook the transformation they'll get from attending, the format/length, the date and time, why now, and a CTA to register. Build anticipation. Voice: [BRAND VOICE]." },
+    { t:"Registration page", p:"Write a registration page for my live event '[EVENT NAME]'. Include a benefit-led headline, what attendees will learn/get (bullets), who it's for, the date/time/format details, a 'why attend live' reason, presenter credibility, and a strong registration CTA." },
+    { t:"Reminder sequence", p:"Write a 3-email reminder sequence leading up to my live event '[EVENT NAME]' on [DATE]: (1) 'you're registered + add to calendar', (2) day-before excitement + what to prepare, (3) 'we're live in X hours, here's the link'. Keep each short and energising. Give subject lines for each." },
+    { t:"Live prompts", p:"Give me a set of engagement prompts to use DURING my live event '[EVENT NAME]'. Include an opening icebreaker, 5 audience questions/polls to keep energy high, moments to invite chat participation, and a transition prompt to lead into my offer/CTA naturally near the end." },
+    { t:"Replay email", p:"Write a replay email for those who registered for '[EVENT NAME]'. Include the replay link [LINK], a recap of the top takeaways, a reason to watch soon (limited time or next-step offer [DETAIL]), and a CTA to [ACTION]. Warm and value-forward. Give 3 subject lines." }
+  ]},
+  { cat:3, name:"Newsletter Launch", steps:[
+    { t:"Announcement", p:"Write an announcement (email + social) launching my new newsletter '[NEWSLETTER NAME]' for [AUDIENCE]. Explain what it covers, how often it lands, the value/transformation subscribers get, and a clear CTA to subscribe. Make it sound like a must-read, not another inbox chore. Voice: [BRAND VOICE]." },
+    { t:"First issue", p:"Write the first issue of my newsletter '[NEWSLETTER NAME]' for [AUDIENCE]. Set the tone, deliver one strong, valuable idea on [THEME] with a story and a takeaway, tell readers what to expect going forward, and end with an engagement ask. Give 3 subject lines." },
+    { t:"Growth posts", p:"Write 5 social posts to grow my newsletter '[NEWSLETTER NAME]'. Each should tease the unique value of subscribing, share a snippet/teaser of what subscribers get, and CTA to sign up. Vary the angle (curiosity, results, behind-the-scenes, proof). Audience: [AUDIENCE]." },
+    { t:"Monetisation intro", p:"My newsletter '[NEWSLETTER NAME]' is growing. Suggest 4-5 ethical ways to monetise it for [AUDIENCE] (e.g. paid tier, sponsorships, products, affiliates), with pros/cons of each. Then write a short, value-first email that gently introduces my first monetisation move [CHOSEN METHOD]." }
+  ]},
+  { cat:3, name:"Referral Campaign", steps:[
+    { t:"Referral ask", p:"Write an email + post asking happy customers/subscribers to refer a friend to [OFFER / NEWSLETTER / COMMUNITY]. Explain the simple way to refer, the reward for both sides if any [REWARD], and why their friend would genuinely benefit. Make sharing feel good and easy. Voice: [BRAND VOICE]." },
+    { t:"Thank you message", p:"Write a warm thank-you message to send to someone who just referred a friend to [OFFER]. Make them feel genuinely appreciated, confirm their reward if applicable [REWARD], and gently encourage them to refer again. Keep it personal and sincere." },
+    { t:"Social proof post", p:"Write a social post celebrating my referral campaign for [OFFER]. Highlight the momentum (e.g. how many people are sharing or joining [NUMBER]), thank the community, and invite more people to join in by referring. Build a 'don't miss out' feeling without pressure." }
+  ]},
+  { cat:3, name:"Onboarding", steps:[
+    { t:"Welcome email", p:"Write a welcome email for a new customer of [OFFER]. Congratulate and reassure them they made a great decision, tell them exactly how to access/start, set expectations for what happens next, and where to get help. Build excitement for their first win. Give 3 subject lines. Voice: [BRAND VOICE]." },
+    { t:"First steps guide", p:"Write a 'first steps' quick-start guide for new customers of [OFFER]. Lay out the 3-5 actions they should take in their first session to get an early win, in order, with a short reason for each. Keep it simple so they don't feel overwhelmed and never start." },
+    { t:"Check-in message", p:"Write a friendly check-in message to send a customer a few days into using [OFFER]. Ask how it's going, offer help if they're stuck, point them to a high-value next step, and remind them of the result they're working toward. Warm and supportive, not salesy." },
+    { t:"Testimonial request", p:"Write a testimonial request to send a customer once they've had a win with [OFFER]. Celebrate their progress, then ask for a short testimonial with 3 guiding questions (where they started, what changed, the result). Make it quick and offer to take it as a voice note. Voice: [BRAND VOICE]." }
+  ]},
+  { cat:3, name:"Upsell Sequence", steps:[
+    { t:"Post-purchase email", p:"Write a post-purchase email for a customer who just bought [PRODUCT]. Thank them, confirm access, celebrate their decision, and help them get started fast. Lightly plant the seed that there's a natural next step [NEXT OFFER] without pitching hard yet. Give 3 subject lines. Voice: [BRAND VOICE]." },
+    { t:"Upsell offer", p:"Write an upsell email offering [NEXT OFFER] at [PRICE] to customers of [PRODUCT]. Connect it to the result they're already getting, explain how it takes them further/faster, give 3 benefits, add a customer-only incentive [DETAIL], and a clear CTA. Give 3 subject lines." },
+    { t:"Last chance", p:"Write a 'last chance' upsell email for [NEXT OFFER] for customers of [PRODUCT]. Create honest urgency around the customer-only deadline/bonus [DETAIL], remind them how it accelerates their result, handle one objection, and CTA. Keep it short. Give 3 subject lines." }
+  ]},
+  { cat:3, name:"List Reactivation", steps:[
+    { t:"Re-engagement email", p:"Write a re-engagement email to a cold segment of my list for [AUDIENCE]. Acknowledge the gap warmly, remind them who I am and why they joined, deliver a quick win or a 'here's what's new', and invite them to re-engage by clicking/replying. Give 3 subject lines. Voice: [BRAND VOICE]." },
+    { t:"Value email", p:"Write a high-value email to send to the re-warmed segment. Teach [AUDIENCE] one genuinely useful thing about [THEME] that delivers a quick result, with no pitch. The goal is to rebuild trust and prove I'm worth opening again. End with a soft engagement ask. Give 3 subject lines." },
+    { t:"Offer email", p:"Write an offer email to the now re-engaged segment introducing [OFFER] at [PRICE]. Bridge from the value I've given to the offer as the logical next step, recap the transformation, give 3 benefits, handle one objection, add a comeback incentive if any [DETAIL], and a clear CTA. Give 3 subject lines." }
+  ]},
+
+  /* ===== Category 5 — Business Building ===== */
+  { cat:4, name:"Brand Voice", steps:[
+    { t:"Voice analysis", p:"Here are 3-5 samples of my best writing:\n[PASTE SAMPLES]\nAnalyse my brand voice. Describe my tone, personality, sentence rhythm, vocabulary, recurring phrases, and what makes my writing distinctly me. Note what's working and any inconsistencies across the samples." },
+    { t:"Profile creation", p:"Based on this analysis [PASTE ANALYSIS], create a reusable Brand Voice Profile I can give to Claude or a team member. Include: 5 adjectives that define my voice, do's and don'ts, signature words/phrases, words to avoid, sentence style, and 2 short before/after examples of off-brand vs on-brand writing." },
+    { t:"Training prompt", p:"Turn my brand voice profile [PASTE PROFILE] into a single copy-and-paste 'system prompt' I can put at the top of any chat so Claude writes in my exact voice every time. Make it clear, complete, and instruct the AI to ask for context before writing if needed." },
+    { t:"Consistency check", p:"Here is a piece of content I (or AI) wrote:\n[PASTE CONTENT]\nUsing my brand voice profile [PASTE PROFILE], score how on-brand it is out of 10, flag any lines that feel off-voice, and rewrite those lines to match. Keep the meaning, fix the tone." }
+  ]},
+  { cat:4, name:"Niche Clarity", steps:[
+    { t:"Strengths audit", p:"Help me get clear on my niche. Here's about me: my skills [SKILLS], experience [EXPERIENCE], topics I love [TOPICS], and results I've helped create [RESULTS]. Identify my strongest, most monetisable strengths and the unique combination that sets me apart. Highlight what I'm uniquely positioned to help with." },
+    { t:"Audience definition", p:"Based on my strengths [PASTE STRENGTHS], define my ideal audience. Describe who they are, their biggest pain points, their desires, where they hang out, what they've already tried, and the exact transformation they want. Create a clear one-paragraph ideal-client snapshot I can refer to." },
+    { t:"Positioning statement", p:"Using my strengths [STRENGTHS] and audience [AUDIENCE], write 5 positioning statements in the format: 'I help [WHO] achieve [RESULT] through [HOW], without [PAIN]'. Make each specific and compelling. Note your top pick and why it would stand out in my market." },
+    { t:"Messaging guide", p:"Create a simple messaging guide from my positioning '[CHOSEN STATEMENT]'. Include: my core message in one line, 3 key talking points/themes, the problem and transformation I speak to, words my audience uses, and 3 example hooks/taglines. This should keep all my content and bio consistent." }
+  ]},
+  { cat:4, name:"Offer Suite", steps:[
+    { t:"Offer audit", p:"Here are my current offers: [LIST OFFERS + PRICES + WHO THEY'RE FOR]. Audit them as a strategist. For each, note who it serves, the transformation, the price-to-value fit, and how it connects (or doesn't) to my other offers. Flag anything confusing, overlapping, or underpriced." },
+    { t:"Gap identification", p:"Based on my offer audit [PASTE AUDIT] and my audience's journey from beginner to advanced, identify the gaps in my offer suite. Where do I have no entry point, no mid-tier, or no premium option? List the missing offers and the price points that would create a clear ascension path." },
+    { t:"New offer creation", p:"Create one of the missing offers identified: a [TYPE e.g. low-ticket/signature/premium] offer for [AUDIENCE] at roughly [PRICE]. Give it a name, the core transformation, what's included, the format/delivery, who it's perfect for, and how it connects to my existing offers." },
+    { t:"Pricing strategy", p:"Here's my full offer suite [LIST OFFERS]. Recommend a pricing strategy that creates a clear value ladder from entry to premium. For each offer suggest a price (or range), the role it plays in the journey, and how to position the jump between tiers so each feels like a natural next step." }
+  ]},
+  { cat:4, name:"90 Day Plan", steps:[
+    { t:"Goal setting", p:"Help me set a focused 90-day business goal. My current situation: [WHERE I AM]. What I want: [BIG GOAL]. Time/resources I have: [CAPACITY]. Recommend ONE clear, measurable 90-day goal that would move the needle most, explain why it's the right focus, and define what success looks like in numbers." },
+    { t:"Monthly breakdown", p:"Break my 90-day goal '[GOAL]' into 3 monthly milestones. For each month, give the theme/focus, the key milestone to hit, and the 2-3 priorities that matter most. Make sure each month builds toward the final goal and is realistic for my capacity [CAPACITY]." },
+    { t:"Weekly tasks", p:"Take Month [NUMBER] of my plan (focus: [MONTHLY FOCUS], milestone: [MILESTONE]) and break it into 4 weekly task lists. For each week, list the 3-5 most important tasks in priority order, with the outcome each week should produce. Keep it lean and achievable." },
+    { t:"Daily non-negotiables", p:"Based on my 90-day goal '[GOAL]', define my daily non-negotiables: the 3-5 small actions I should do most days to guarantee progress (e.g. content, outreach, sales activity). Make them specific and time-bound, and explain how each compounds toward the goal." }
+  ]},
+  { cat:4, name:"Product Launch Plan", steps:[
+    { t:"Pre-launch", p:"I'm launching [OFFER] to [AUDIENCE] on [LAUNCH DATE]. Create a pre-launch plan for the [X] weeks before. Map out the content, audience-warming, list-building, and anticipation-building activities week by week, with the goal of each phase. Include what to do to seed the problem before I pitch the solution." },
+    { t:"Launch assets", p:"List every asset I need to create for my launch of [OFFER], grouped by type (sales page, emails, social posts, graphics, checkout, etc.). For each, note its purpose and priority so I know what to build first. Flag anything I can repurpose or batch to save time." },
+    { t:"Launch sequence", p:"Create the day-by-day launch sequence for [OFFER] during my [X]-day open-cart period from [START] to [CLOSE]. For each day, specify the emails and social posts to send, the angle/theme of each, and the goal. Make it build from announcement through to urgency and close." },
+    { t:"Mid-launch", p:"My launch of [OFFER] is mid-way and sales have slowed. Give me a mid-launch rescue plan: 4-5 specific actions and content angles (objection-busters, testimonials, lives, bonuses, FAQs) to re-energise the launch and convert fence-sitters before the cart closes [DATE]." },
+    { t:"Post-launch", p:"My launch of [OFFER] just closed. Create a post-launch plan: how to onboard new buyers, what to send people who didn't buy (down-sell, waitlist, feedback), and a simple debrief framework with the metrics and questions I should review to improve the next launch." }
+  ]},
+  { cat:4, name:"Lead Magnet", steps:[
+    { t:"Topic selection", p:"I want a lead magnet that attracts [AUDIENCE] and naturally leads to [OFFER]. Suggest 5 lead-magnet ideas (checklist, guide, template, mini-training, swipe file) that solve one quick, specific problem and pre-sell my paid offer. For each, give the title, the quick win it delivers, and why it bridges to my offer." },
+    { t:"Content creation", p:"Create the full content for my lead magnet '[CHOSEN TITLE]' for [AUDIENCE]. Deliver one fast, valuable win in a [FORMAT], with a short intro framing the problem, the core step-by-step value, and a closing that naturally bridges to [OFFER]. Keep it focused enough to consume in under 15 minutes." },
+    { t:"Opt-in page", p:"Write an opt-in/landing page for my lead magnet '[TITLE]'. Include a benefit-led headline, 2-3 lines on the quick win they'll get, 3-4 bullets of what's inside, who it's for, a trust line, and a strong CTA on the sign-up button. Keep it short and conversion-focused. Audience: [AUDIENCE]." },
+    { t:"Delivery sequence", p:"Write a 3-email delivery sequence for my lead magnet '[TITLE]': (1) deliver the magnet + warm welcome, (2) help them implement it + a quick win, (3) bridge from the magnet to [OFFER] as the logical next step. Keep each short and value-first. Give subject lines for each." }
+  ]},
+  { cat:4, name:"Passive Income", steps:[
+    { t:"Product creation", p:"I want to create a passive-income digital product for [AUDIENCE]. Based on my expertise [EXPERTISE], suggest 3 evergreen product ideas that solve an ongoing problem and can sell on autopilot. Pick the best one and outline its full structure/contents so I can build it." },
+    { t:"Automated delivery", p:"Map out the automated delivery system for my product '[PRODUCT]' so it sells and delivers without my involvement. Recommend the simplest tech stack (checkout, delivery, email) for a solo creator, the automations to set up, and the exact steps a customer experiences from click to access." },
+    { t:"Evergreen promotion", p:"Create an evergreen promotion plan for my passive product '[PRODUCT]'. Include the always-on traffic sources, the evergreen content that keeps pointing to it, an automated email funnel outline, and 5 reusable social posts I can recycle. Goal: consistent sales without launching. Audience: [AUDIENCE]." },
+    { t:"Income tracking", p:"Set up a simple income-tracking framework for my passive product '[PRODUCT]'. Tell me the key metrics to watch (traffic, opt-ins, conversion rate, revenue), how to calculate each, what 'healthy' looks like, and a simple monthly review routine to spot what to optimise next." }
+  ]},
+  { cat:4, name:"Coaching Programme", steps:[
+    { t:"Programme design", p:"Help me design a coaching programme for [AUDIENCE] who want [TRANSFORMATION]. Recommend the format (1:1, group, hybrid), length, and rhythm of sessions. Outline the overall journey from where they start to the promised result, broken into clear phases. Give it a working name." },
+    { t:"Outcome mapping", p:"For my coaching programme '[NAME]', map the outcomes for each phase [PASTE PHASES]. For every phase, define the specific result the client should achieve, the milestones along the way, and how we'll know they've got there. Ensure the phases stack toward the final transformation." },
+    { t:"Content creation", p:"Create the content/curriculum for Phase [NUMBER]: '[PHASE NAME]' of my coaching programme. The outcome is [OUTCOME]. Outline the session topics, key teaching points, exercises/homework, and any resources/templates I should provide. Make it actionable and client-friendly." },
+    { t:"Pricing", p:"Help me price my coaching programme '[NAME]' (format: [FORMAT], length: [LENGTH], transformation: [RESULT]). Recommend a price or range based on the value and outcome, suggest 1-3 package/payment options, and give me the language to confidently justify the investment to prospects." },
+    { t:"Sales system", p:"Design a simple sales system to enrol clients into my coaching programme '[NAME]'. Map the path from stranger to enrolled client (content, lead magnet, nurture, application/call, close), and tell me what to build at each stage. Keep it lean enough for a solo coach to run consistently." }
+  ]},
+  { cat:4, name:"Partnership", steps:[
+    { t:"Partner identification", p:"I want collaboration/partnership opportunities to grow my [BUSINESS] serving [AUDIENCE]. Help me identify ideal partners: describe the types of creators/businesses who share my audience but aren't direct competitors, what they'd gain from partnering with me, and where to find them. List 10 example partner profiles." },
+    { t:"Outreach", p:"Write a warm partnership outreach message to [POTENTIAL PARTNER + what they do]. Reference something specific about them [DETAIL], explain the mutual benefit clearly, suggest a low-commitment first step (e.g. a chat or a small collab), and keep it genuine and peer-to-peer. Give a short and a longer version." },
+    { t:"Collaboration proposal", p:"Write a collaboration proposal for [PARTNER] for a joint [COLLAB TYPE e.g. webinar, bundle, swap, giveaway]. Outline the concept, what each side contributes, what each side gains, how we'd promote it, the simple logistics/timeline, and a clear next step to confirm. Make it a confident win-win." }
+  ]},
+  { cat:4, name:"Scale Plan", steps:[
+    { t:"Current audit", p:"Help me audit my business to prepare to scale. Here's my current state: offers [OFFERS], revenue/clients [NUMBERS], how I spend my time [TIME], and what's working/draining [NOTES]. Summarise what's generating the most results, what's eating my time, and where I'm the bottleneck." },
+    { t:"Bottleneck identification", p:"Based on this audit [PASTE AUDIT], identify the top 3 bottlenecks preventing me from scaling [BUSINESS]. For each, explain why it's limiting growth, the cost of leaving it, and whether the fix is a system, a hire, a tool, or an offer change. Rank them by impact." },
+    { t:"Systems creation", p:"For my biggest bottleneck '[BOTTLENECK]', help me build a system to fix it. Map the repeatable process step by step, identify which steps I should document, automate, or delegate, and draft a simple SOP I could hand to a tool or team member to run it without me." },
+    { t:"Team or tool plan", p:"Based on my bottlenecks and systems [PASTE NOTES], recommend whether to solve each with a tool, a contractor, or a hire. For each recommendation, suggest the type of tool/role, what to look for, a rough budget, and the first thing to offload. Give me a simple 'what to delegate first' priority order." }
+  ]}
+];
+
+/* ---------- Render ---------- */
+var grid = document.getElementById('recipeGrid');
+var filterBar = document.getElementById('filterBar');
+var activeCat = -1; // -1 = All
+
+function buildFilters() {
+  var all = makeFilterBtn('All Recipes', -1);
+  filterBar.appendChild(all);
+  CATEGORIES.forEach(function(c, i){ filterBar.appendChild(makeFilterBtn(c, i)); });
+  refreshFilterState();
+}
+function makeFilterBtn(label, idx) {
+  var b = document.createElement('button');
+  b.className = 'filter-btn';
+  b.textContent = label;
+  b.dataset.cat = idx;
+  b.addEventListener('click', function(){ activeCat = idx; refreshFilterState(); renderGrid(); });
+  return b;
+}
+function refreshFilterState() {
+  Array.prototype.forEach.call(filterBar.children, function(b){
+    b.classList.toggle('active', parseInt(b.dataset.cat,10) === activeCat);
+  });
+}
+function renderGrid() {
+  grid.innerHTML = '';
+  RECIPES.forEach(function(r, i){
+    if (activeCat !== -1 && r.cat !== activeCat) return;
+    var card = document.createElement('div');
+    card.className = 'recipe-card';
+    card.innerHTML =
+      '<h3>' + escapeHtml(r.name) + '</h3>' +
+      '<div class="open-hint">Tap to open the full recipe</div>' +
+      '<div class="recipe-meta">' +
+        '<span class="badge">' + r.steps.length + ' prompts</span>' +
+        '<span class="badge cat">' + escapeHtml(CATEGORIES[r.cat]) + '</span>' +
+      '</div>';
+    card.addEventListener('click', function(){ openModal(i); });
+    grid.appendChild(card);
+  });
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+/* ---------- Modal ---------- */
+var overlay = document.getElementById('modalOverlay');
+var modalTitle = document.getElementById('modalTitle');
+var modalSub = document.getElementById('modalSub');
+var modalSteps = document.getElementById('modalSteps');
+var runFullBtn = document.getElementById('runFull');
+var currentRecipe = null;
+
+function openModal(i) {
+  var r = RECIPES[i];
+  currentRecipe = r;
+  modalTitle.textContent = r.name;
+  modalSub.textContent = CATEGORIES[r.cat] + ' · ' + r.steps.length + ' prompts · follow them in order from start to finish.';
+  modalSteps.innerHTML = '';
+  r.steps.forEach(function(step, idx){
+    var stepEl = document.createElement('div');
+    stepEl.className = 'step';
+    var boxId = 'kitchen-step-' + i + '-' + idx;
+    stepEl.innerHTML =
+      '<div class="step-head">' +
+        '<div class="step-num">' + (idx+1) + '</div>' +
+        '<div class="step-title">' + escapeHtml(step.t) + '</div>' +
+      '</div>' +
+      '<div class="gold-box" id="' + boxId + '">' + escapeHtml(step.p) + '</div>' +
+      '<button class="btn" data-copy-target="' + boxId + '">Copy this prompt</button>';
+    modalSteps.appendChild(stepEl);
+  });
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  overlay.scrollTop = 0;
+}
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+  currentRecipe = null;
+}
+document.getElementById('modalClose').addEventListener('click', closeModal);
+overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal(); });
+
+runFullBtn.addEventListener('click', function(){
+  if (!currentRecipe) return;
+  var full = currentRecipe.steps.map(function(s, idx){
+    return 'STEP ' + (idx+1) + ' — ' + s.t + ':\n' + s.p;
+  }).join('\n\n----------\n\n');
+  copyText(full, runFullBtn);
+});
+
+buildFilters();
+renderGrid();
+</script>
+</body>
+</html>

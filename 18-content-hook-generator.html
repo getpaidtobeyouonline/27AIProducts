@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Content Hook Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* Product-specific styles (reusing brand tokens) */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-grid .full { grid-column: 1 / -1; }
+.field { margin-bottom: 4px; }
+.generate-row { margin-top: 18px; text-align: center; }
+.btn-lg { padding: 15px 38px; font-size: 1.05rem; }
+.hook-card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 20px 22px;
+  margin-bottom: 16px;
+  transition: box-shadow .3s ease, transform .2s ease;
+  position: relative;
+}
+.hook-card:hover { box-shadow: 0 0 30px var(--purple-glow); transform: translateY(-2px); }
+.hook-text { color: var(--text-primary); font-size: 1.18rem; font-weight: 600; line-height: 1.5; margin-bottom: 14px; padding-right: 36px; }
+.badges { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.badge { font-size: 0.74rem; font-weight: 800; padding: 4px 12px; border-radius: 999px; letter-spacing: .3px; text-transform: uppercase; }
+.badge-style { background: var(--accent); color: var(--bg-primary); }
+.badge-platform { background: var(--bg-secondary); color: var(--accent-light); border: 1px solid var(--border); }
+.hook-actions { display: flex; align-items: center; gap: 10px; }
+.btn-sm { padding: 8px 16px; font-size: 0.85rem; }
+.star-btn {
+  position: absolute; top: 18px; right: 18px;
+  background: none; border: none; cursor: pointer;
+  font-size: 1.5rem; line-height: 1; color: var(--border); transition: color .2s ease, transform .15s ease;
+}
+.star-btn:hover { transform: scale(1.2); color: var(--accent); }
+.star-btn.saved { color: var(--accent); text-shadow: 0 0 12px rgba(255, 255, 255,0.7); }
+.results-bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin: 8px 0 24px; }
+.saved-empty { color: var(--text-muted); font-style: italic; }
+.saved-card {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 12px; justify-content: space-between;
+}
+.saved-card .saved-text { color: var(--text-primary); font-size: 1rem; flex: 1; }
+.saved-card .saved-meta { color: var(--text-muted); font-size: 0.78rem; margin-top: 4px; }
+.saved-remove { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; }
+.saved-remove:hover { color: var(--accent-light); }
+.section-header.lg { font-size: 1.6rem; margin: 36px 0 16px; }
+.hidden { display: none; }
+@media (max-width: 600px) { .form-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <div class="page-header">
+    <h1>The Content Hook Generator</h1>
+    <p class="tagline">Generate 10 scroll-stopping hooks in seconds — for every platform and every topic</p>
+  </div>
+
+  <div class="card">
+    <div class="form-grid">
+      <div class="field">
+        <label for="niche">Your Niche</label>
+        <input id="niche" type="text" placeholder="e.g. faith-based business coaching" />
+      </div>
+      <div class="field">
+        <label for="topic">Your Topic</label>
+        <input id="topic" type="text" placeholder="e.g. showing up consistently online" />
+      </div>
+      <div class="field">
+        <label for="platform">Platform</label>
+        <select id="platform">
+          <option value="instagram">Instagram Caption</option>
+          <option value="threads">Threads Post</option>
+          <option value="skool">Skool Community Post</option>
+          <option value="substack">Substack Newsletter</option>
+          <option value="email">Email Subject Line</option>
+          <option value="all">All Platforms — generates 2 per platform</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="style">Hook Style</label>
+        <select id="style">
+          <option value="curiosity">Curiosity</option>
+          <option value="story">Personal Story</option>
+          <option value="bold">Bold Claim</option>
+          <option value="number">Number-Based</option>
+          <option value="question">Question</option>
+          <option value="contrast">Contrast</option>
+          <option value="all">All Styles — generates a mix</option>
+        </select>
+      </div>
+    </div>
+    <div class="generate-row">
+      <button class="btn btn-lg" id="generateBtn">Generate My Hooks</button>
+    </div>
+  </div>
+
+  <div id="resultsSection" class="hidden">
+    <h2 class="section-header lg">Your 10 Hooks</h2>
+    <div class="results-bar">
+      <button class="btn" id="copyAllBtn">Copy All 10</button>
+      <button class="btn" id="genMoreBtn">Generate 10 More</button>
+    </div>
+    <div id="hooksList"></div>
+  </div>
+
+  <h2 class="section-header lg">★ Best Hooks Saved</h2>
+  <div id="savedList"></div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+</script>
+
+<script>
+(function(){
+  "use strict";
+
+  var STYLE_LABELS = {
+    curiosity: 'Curiosity', story: 'Personal Story', bold: 'Bold Claim',
+    number: 'Number-Based', question: 'Question', contrast: 'Contrast'
+  };
+  var PLATFORM_LABELS = {
+    instagram: 'Instagram Caption', threads: 'Threads Post', skool: 'Skool Community Post',
+    substack: 'Substack Newsletter', email: 'Email Subject Line'
+  };
+  var STYLE_KEYS = ['curiosity','story','bold','number','question','contrast'];
+  var PLATFORM_KEYS = ['instagram','threads','skool','substack','email'];
+
+  // {n}=niche {t}=topic
+  var STYLE_BANK = {
+    curiosity: [
+      "Nobody in {n} talks about this side of {t} — but it changed everything for me.",
+      "There's a quiet reason {t} keeps tripping you up in {n}, and it's not what you think.",
+      "I almost didn't share this {t} discovery... it feels too good to give away in {n}.",
+      "The thing about {t} that no {n} guru will tell you out loud.",
+      "What I learned about {t} after years in {n} is honestly a little uncomfortable.",
+      "Here's the part of {t} everyone in {n} skips — and it's the part that actually works.",
+      "I tested every {t} approach in {n} so you wouldn't have to. The winner surprised me.",
+      "There's a hidden cost to ignoring {t} in {n} that nobody warns you about."
+    ],
+    story: [
+      "Two years ago I was completely stuck on {t} in my {n} journey. Then one tiny shift flipped it.",
+      "I used to think {t} was just 'not for me' in {n} — until the day it finally clicked.",
+      "The moment I stopped forcing {t} in {n} was the moment it started working.",
+      "I cried over {t} more times than I'll admit before I figured out my {n} rhythm.",
+      "Let me tell you about the {n} client who cracked {t} in a single weekend.",
+      "I built my whole {n} approach to {t} after one embarrassing mistake I'll never forget.",
+      "Three months ago {t} felt impossible for me in {n}. Here's exactly what changed.",
+      "Nobody saw the late nights behind my {t} breakthrough in {n} — so here's the real story."
+    ],
+    bold: [
+      "Most of what you've been taught about {t} in {n} is flat-out wrong.",
+      "You don't have a {t} problem in {n} — you have a strategy problem.",
+      "If you're still doing {t} the old way in {n}, you're leaving everything on the table.",
+      "{t} is the only thing that actually moves the needle in {n}. Everything else is noise.",
+      "You will never grow in {n} until you fix how you handle {t}. Full stop.",
+      "Stop overcomplicating {t} in {n}. It's simpler than the experts want you to believe.",
+      "The {n} world has {t} completely backwards — and it's costing people their results.",
+      "I'd bet my reputation in {n} that your {t} struggle comes down to one missing step."
+    ],
+    number: [
+      "5 {t} mistakes quietly killing your results in {n} (and how to fix each one).",
+      "3 things I wish I knew about {t} before I started in {n}.",
+      "7 {t} shifts that doubled my momentum in {n} this year.",
+      "The 2-minute {t} habit that's transforming how I show up in {n}.",
+      "10 {t} ideas for {n} that take less time than scrolling does.",
+      "4 signs your {t} approach in {n} needs a complete reset.",
+      "1 {t} question that instantly clarifies your next move in {n}.",
+      "6 underrated {t} moves that {n} pros swear by."
+    ],
+    question: [
+      "What if {t} in {n} was never supposed to feel this hard?",
+      "Why does {t} work effortlessly for some people in {n} — and feel impossible for you?",
+      "Have you ever wondered if you're approaching {t} in {n} completely backwards?",
+      "What would change in your {n} if {t} finally clicked tomorrow?",
+      "Is {t} actually your weak spot in {n}, or is it just the story you keep telling yourself?",
+      "What's really stopping you from mastering {t} in {n}?",
+      "When was the last time {t} in {n} felt genuinely easy?",
+      "Could the way you think about {t} be the real ceiling on your {n} growth?"
+    ],
+    contrast: [
+      "Everyone tells you to push harder on {t} in {n}. I did the opposite — and it worked.",
+      "Beginners chase {t} in {n}. Pros quietly master one thing instead.",
+      "The old way of doing {t} in {n} drains you. The new way feels almost too easy.",
+      "Less effort, more {t} — that's the {n} truth nobody believes until they try it.",
+      "Hustle culture says grind {t} in {n}. The data says rest and refine.",
+      "Cheap {t} tactics in {n} get you noticed. The real ones get you remembered.",
+      "Stop trying to be everywhere with {t} in {n}. Be unforgettable in one place.",
+      "Loud {t} burns out fast in {n}. Quiet consistency compounds forever."
+    ]
+  };
+
+  // Platform-specific wrappers/flavor. {h}=core hook
+  var PLATFORM_FLAVOR = {
+    instagram: [
+      "{h}\n\nSave this for the next time {t} feels heavy. 💛",
+      "{h}\n\nDouble-tap if you needed to hear this about {t} today.",
+      "{h}\n\n👇 Tell me your biggest {t} struggle in {n} below.",
+      "{h}\n\nShare this with someone in {n} who's wrestling with {t}."
+    ],
+    threads: [
+      "{h}",
+      "{h}\n\nWho else feels this about {t}?",
+      "Hot take 🔥 {h}",
+      "{h}\n\nReply with where you're at with {t} right now."
+    ],
+    skool: [
+      "{h}\n\nDrop a 🙌 in the comments if this lands — and let's talk {t} in {n} this week.",
+      "{h}\n\nPosting this for anyone in the community stuck on {t}. Let's unpack it together.",
+      "{h}\n\nNew thread: what's your #1 question about {t} in {n}?",
+      "{h}\n\nAccountability check 👇 What's one {t} move you're making in {n} this week?"
+    ],
+    substack: [
+      "{h}\n\nIn this week's letter, I'm breaking down exactly how I approach {t} in {n} — start to finish.",
+      "{h}\n\nGrab your coffee. This {t} edition for the {n} crowd is a long one.",
+      "{h}\n\nToday's essay: the {t} framework I keep coming back to in {n}.",
+      "{h}\n\nA quieter take on {t} for the {n} folks who are tired of the noise."
+    ],
+    email: [
+      "{hShort}",
+      "Re: your {t} question",
+      "{hShort} (open this one)",
+      "The {t} email I should've sent sooner"
+    ]
+  };
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  function fill(tpl, n, t) {
+    return tpl.replace(/\{n\}/g, n).replace(/\{t\}/g, t);
+  }
+  function shortenForSubject(text, t) {
+    // Email subjects: keep tight, strip trailing flourishes
+    var first = text.split('\n')[0];
+    if (first.length > 65) first = first.slice(0, 62).replace(/\s+\S*$/, '') + '…';
+    return first;
+  }
+
+  // round-robin index trackers so repeated generations vary
+  var styleIdx = {};
+  STYLE_KEYS.forEach(function(k){ styleIdx[k] = Math.floor(Math.random()*STYLE_BANK[k].length); });
+
+  function nextStyleHook(styleKey, n, t) {
+    var bank = STYLE_BANK[styleKey];
+    var i = styleIdx[styleKey] % bank.length;
+    styleIdx[styleKey] = (styleIdx[styleKey] + 1) % bank.length;
+    return fill(bank[i], n, t);
+  }
+
+  function applyPlatform(platformKey, coreHook, n, t) {
+    var flavors = PLATFORM_FLAVOR[platformKey];
+    var f = flavors[Math.floor(Math.random() * flavors.length)];
+    if (platformKey === 'email') {
+      var shortH = shortenForSubject(coreHook, t);
+      var out = f.replace(/\{hShort\}/g, shortH);
+      out = fill(out, n, t);
+      // if template doesn't reference the hook, fall back to short hook itself sometimes
+      return out.indexOf(shortH) === -1 && out.indexOf(t) === -1 ? shortH : out;
+    }
+    var res = f.replace(/\{h\}/g, coreHook);
+    return fill(res, n, t);
+  }
+
+  // Build a plan of {style, platform} pairs producing exactly 10 hooks.
+  function buildPlan(platformSel, styleSel) {
+    var plan = [];
+    var styles, platforms;
+
+    if (platformSel === 'all') {
+      // 2 per platform => 10 total across 5 platforms
+      platforms = PLATFORM_KEYS;
+      var stylePool = (styleSel === 'all') ? shuffle(STYLE_KEYS) : null;
+      var sp = 0;
+      platforms.forEach(function(p){
+        for (var k = 0; k < 2; k++) {
+          var st = (styleSel === 'all') ? stylePool[sp % stylePool.length] : styleSel;
+          sp++;
+          plan.push({ style: st, platform: p });
+        }
+      });
+    } else {
+      // single platform, 10 hooks
+      var pf = platformSel;
+      if (styleSel === 'all') {
+        // mix of styles, cycle through all 6 to total 10
+        var pool = shuffle(STYLE_KEYS);
+        // ensure all 6 appear at least once, then top up
+        var seq = pool.slice();
+        var idx = 0;
+        while (seq.length < 10) { seq.push(pool[idx % pool.length]); idx++; }
+        seq = shuffle(seq).slice(0, 10);
+        seq.forEach(function(st){ plan.push({ style: st, platform: pf }); });
+      } else {
+        for (var i = 0; i < 10; i++) plan.push({ style: styleSel, platform: pf });
+      }
+    }
+    return plan;
+  }
+
+  function generateHooks() {
+    var n = (document.getElementById('niche').value || '').trim() || 'your niche';
+    var t = (document.getElementById('topic').value || '').trim() || 'your topic';
+    var platformSel = document.getElementById('platform').value;
+    var styleSel = document.getElementById('style').value;
+
+    var plan = buildPlan(platformSel, styleSel);
+    var hooks = plan.map(function(item){
+      var core = nextStyleHook(item.style, n, t);
+      var text = applyPlatform(item.platform, core, n, t);
+      return {
+        id: 'h_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7),
+        text: text,
+        style: item.style,
+        platform: item.platform
+      };
+    });
+    return hooks;
+  }
+
+  // ---------- Rendering ----------
+  var currentHooks = [];
+
+  function escapeHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function renderHooks() {
+    var list = document.getElementById('hooksList');
+    list.innerHTML = '';
+    var saved = getSaved();
+    currentHooks.forEach(function(h){
+      var isSaved = saved.some(function(s){ return s.text === h.text; });
+      var card = document.createElement('div');
+      card.className = 'hook-card';
+      card.innerHTML =
+        '<button class="star-btn ' + (isSaved ? 'saved' : '') + '" title="Save to best hooks" aria-label="Save hook">' + (isSaved ? '★' : '☆') + '</button>' +
+        '<div class="hook-text"></div>' +
+        '<div class="badges">' +
+          '<span class="badge badge-style">' + escapeHtml(STYLE_LABELS[h.style]) + '</span>' +
+          '<span class="badge badge-platform">' + escapeHtml(PLATFORM_LABELS[h.platform]) + '</span>' +
+        '</div>' +
+        '<div class="hook-actions">' +
+          '<button class="btn btn-sm copy-one">Copy</button>' +
+        '</div>';
+      card.querySelector('.hook-text').textContent = h.text;
+      card.querySelector('.copy-one').addEventListener('click', function(){
+        copyText(h.text, this);
+      });
+      card.querySelector('.star-btn').addEventListener('click', function(){
+        toggleSave(h, this);
+      });
+      list.appendChild(card);
+    });
+    document.getElementById('resultsSection').classList.remove('hidden');
+  }
+
+  // ---------- Saved (localStorage) ----------
+  var SAVE_KEY = 'chg_saved_hooks_v1';
+  function getSaved() {
+    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '[]'); }
+    catch(e) { return []; }
+  }
+  function setSaved(arr) {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(arr)); } catch(e) {}
+  }
+  function toggleSave(hook, starEl) {
+    var saved = getSaved();
+    var existing = saved.findIndex(function(s){ return s.text === hook.text; });
+    if (existing >= 0) {
+      saved.splice(existing, 1);
+      if (starEl) { starEl.classList.remove('saved'); starEl.textContent = '☆'; }
+    } else {
+      saved.unshift({ text: hook.text, style: hook.style, platform: hook.platform });
+      if (starEl) { starEl.classList.add('saved'); starEl.textContent = '★'; }
+    }
+    setSaved(saved);
+    renderSaved();
+  }
+  function removeSaved(text) {
+    var saved = getSaved().filter(function(s){ return s.text !== text; });
+    setSaved(saved);
+    renderSaved();
+    // re-sync star state on visible hooks
+    renderHooks();
+  }
+  function renderSaved() {
+    var wrap = document.getElementById('savedList');
+    var saved = getSaved();
+    wrap.innerHTML = '';
+    if (!saved.length) {
+      var p = document.createElement('p');
+      p.className = 'saved-empty';
+      p.textContent = 'No saved hooks yet — tap the ☆ on any hook to save your favourites here.';
+      wrap.appendChild(p);
+      return;
+    }
+    saved.forEach(function(s){
+      var row = document.createElement('div');
+      row.className = 'saved-card';
+      var left = document.createElement('div');
+      left.style.flex = '1';
+      var txt = document.createElement('div');
+      txt.className = 'saved-text';
+      txt.textContent = s.text;
+      var meta = document.createElement('div');
+      meta.className = 'saved-meta';
+      meta.textContent = (STYLE_LABELS[s.style] || s.style) + ' · ' + (PLATFORM_LABELS[s.platform] || s.platform);
+      left.appendChild(txt); left.appendChild(meta);
+
+      var actions = document.createElement('div');
+      actions.style.display = 'flex';
+      actions.style.alignItems = 'center';
+      actions.style.gap = '8px';
+      var copyBtn = document.createElement('button');
+      copyBtn.className = 'btn btn-sm';
+      copyBtn.textContent = 'Copy';
+      copyBtn.addEventListener('click', function(){ copyText(s.text, this); });
+      var rm = document.createElement('button');
+      rm.className = 'saved-remove';
+      rm.title = 'Remove';
+      rm.textContent = '✕';
+      rm.addEventListener('click', function(){ removeSaved(s.text); });
+      actions.appendChild(copyBtn); actions.appendChild(rm);
+
+      row.appendChild(left); row.appendChild(actions);
+      wrap.appendChild(row);
+    });
+  }
+
+  // ---------- Wire up ----------
+  function runGeneration() {
+    currentHooks = generateHooks();
+    renderHooks();
+  }
+  document.getElementById('generateBtn').addEventListener('click', runGeneration);
+  document.getElementById('genMoreBtn').addEventListener('click', function(){
+    runGeneration();
+    document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  document.getElementById('copyAllBtn').addEventListener('click', function(){
+    if (!currentHooks.length) return;
+    var all = currentHooks.map(function(h, i){
+      return (i+1) + '. ' + h.text;
+    }).join('\n\n');
+    copyText(all, this);
+  });
+
+  renderSaved();
+})();
+</script>
+</body>
+</html>

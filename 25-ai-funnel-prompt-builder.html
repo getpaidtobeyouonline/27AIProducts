@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Funnel Prompt Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #C7BCDD;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --white-glow: rgba(255, 255, 255, 0.18);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px var(--white-glow); }
+.btn.copied { background: #EDE9F5; }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* Product-specific styles */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.form-grid .full { grid-column: 1 / -1; }
+.field { margin-bottom: 4px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.funnel-map { display: flex; flex-direction: column; align-items: center; gap: 0; margin: 8px 0 4px; }
+.funnel-step {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 800;
+  color: var(--text-primary);
+  padding: 12px 18px;
+}
+.funnel-arrow { color: var(--text-muted); font-size: 1.2rem; line-height: 1; padding: 4px 0; }
+.step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: var(--bg-primary);
+  font-weight: 800; font-size: 0.95rem; margin-right: 12px; flex: 0 0 auto;
+}
+.step-head { display: flex; align-items: center; margin-bottom: 6px; }
+.step-head h3 { color: var(--text-secondary); font-size: 1.2rem; }
+.prompt-card-actions { margin-top: 10px; }
+#output { display: none; margin-top: 28px; }
+.hidden { display: none !important; }
+@media (max-width: 768px) { .form-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <header class="page-header">
+    <h1>The AI Funnel Prompt Builder</h1>
+    <p class="tagline">Answer a few questions and get the full Claude prompt chain to build your entire funnel in order.</p>
+  </header>
+
+  <section class="card">
+    <h2 class="section-header" style="margin-bottom:18px;">Tell us about your offer</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="offerName">Offer Name</label>
+        <input type="text" id="offerName" placeholder="e.g. The 7-Day Launch Accelerator">
+      </div>
+      <div class="field">
+        <label for="price">Price</label>
+        <input type="text" id="price" placeholder="e.g. $97">
+      </div>
+      <div class="field">
+        <label for="audience">Your Audience</label>
+        <input type="text" id="audience" placeholder="e.g. coaches who want their first online product">
+      </div>
+      <div class="field">
+        <label for="promise">Main Promise</label>
+        <input type="text" id="promise" placeholder="e.g. launch a paid offer in 7 days without tech overwhelm">
+      </div>
+      <div class="field">
+        <label for="leadMagnet">Lead Magnet Idea <span class="muted">(optional)</span></label>
+        <input type="text" id="leadMagnet" placeholder="e.g. free 1-page Launch Checklist">
+      </div>
+      <div class="field">
+        <label for="urgency">Urgency / Deadline <span class="muted">(optional)</span></label>
+        <input type="text" id="urgency" placeholder="e.g. cart closes Friday at midnight">
+      </div>
+      <div class="field full">
+        <label for="funnelType">Funnel Type</label>
+        <select id="funnelType">
+          <option value="leadmagnet">Lead Magnet &rarr; Sales (free opt-in to paid)</option>
+          <option value="tripwire">Tripwire Funnel (low-ticket to upsell)</option>
+          <option value="webinar">Webinar / Masterclass Funnel</option>
+          <option value="directsales">Direct Sales Page Funnel</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="buildBtn">Build My Funnel Prompts</button>
+    </div>
+  </section>
+
+  <section id="output">
+    <div class="card">
+      <h2 class="section-header" style="margin-bottom:14px;">Your Funnel Map</h2>
+      <div class="funnel-map" id="funnelMap"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-header" style="margin-bottom:6px;">Your Claude Prompt Chain</h2>
+      <p class="muted" style="margin-bottom:8px;">Run these in order. Each step is pre-filled and tells Claude to build on the previous step's output.</p>
+      <div class="btn-row" style="margin-top:6px;">
+        <button class="btn" id="copyAllBtn">Copy Entire Funnel Chain</button>
+        <button class="btn" id="refineBtn">Generate Refined Version</button>
+      </div>
+    </div>
+
+    <div id="prompts"></div>
+  </section>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ===== AI Funnel Prompt Builder logic ===== */
+(function(){
+  var FUNNEL_LABELS = {
+    leadmagnet: 'Lead Magnet → Sales',
+    tripwire: 'Tripwire Funnel',
+    webinar: 'Webinar / Masterclass Funnel',
+    directsales: 'Direct Sales Page Funnel'
+  };
+
+  // Visual funnel maps (stage names) per funnel type
+  var FUNNEL_MAPS = {
+    leadmagnet: ['Free Opt-In Page', 'Thank-You / Delivery Page', 'Sales Page', 'Order Bump', 'Upsell Page', '5-Email Sequence', 'Promo Posts'],
+    tripwire: ['Tripwire Sales Page', 'Order Bump', 'One-Click Upsell', 'Downsell', 'Thank-You / Delivery Page', '5-Email Sequence', 'Promo Posts'],
+    webinar: ['Webinar Registration Page', 'Confirmation / Thank-You Page', 'Webinar Slide Outline', 'Offer Sales Page', 'Order Bump', '5-Email Sequence', 'Promo Posts'],
+    directsales: ['Long-Form Sales Page', 'Order Bump', 'Upsell Page', 'Thank-You / Delivery Page', '5-Email Sequence', 'Promo Posts']
+  };
+
+  function v(id){ var el = document.getElementById(id); return el ? el.value.trim() : ''; }
+
+  function buildContext(refine){
+    var offer = v('offerName') || '[your offer]';
+    var price = v('price') || '[your price]';
+    var aud = v('audience') || '[your audience]';
+    var promise = v('promise') || '[your main promise]';
+    var lead = v('leadMagnet');
+    var urgency = v('urgency');
+
+    var ctx = 'CONTEXT (use this for every step):\n';
+    ctx += '- Offer name: ' + offer + '\n';
+    ctx += '- Price: ' + price + '\n';
+    ctx += '- Target audience: ' + aud + '\n';
+    ctx += '- Main promise / transformation: ' + promise + '\n';
+    if (lead) ctx += '- Lead magnet: ' + lead + '\n';
+    if (urgency) ctx += '- Urgency / deadline: ' + urgency + '\n';
+    return ctx;
+  }
+
+  // Returns array of {title, body} for the chosen funnel type.
+  function buildSteps(type, refine){
+    var ctx = buildContext(refine);
+    var lead = v('leadMagnet');
+    var urgency = v('urgency');
+    var leadName = lead || 'a free lead magnet relevant to my offer';
+    var urgencyLine = urgency ? ('Weave in this urgency naturally: ' + urgency + '.') : 'If appropriate, add gentle, honest urgency.';
+    var chainNote = 'Use the copy and angles from the previous step so the whole funnel feels consistent. If I have not pasted the previous step\'s output, ask me for it first.';
+    var refineNote = refine
+      ? '\n\nREFINE MODE: After drafting, critique your own copy for clarity, persuasion, and emotional resonance, then deliver an improved final version. Cut fluff, sharpen the hook, and make every line earn its place.'
+      : '';
+
+    var steps = [];
+
+    function S(title, body){ steps.push({ title: title, body: ctx + '\n' + body + refineNote }); }
+
+    if (type === 'leadmagnet') {
+      S('Opt-In / Landing Page Copy',
+        'You are a direct-response copywriter. Write the full opt-in landing page copy for ' + leadName + '. Include a benefit-driven headline, a 2-sentence subheadline, 3-4 bullet points on what they\'ll get, a short trust line, and a button label. Speak directly to the target audience and tie the lead magnet to the main promise.');
+      S('Thank-You / Delivery Page',
+        'Write the thank-you / delivery page that appears right after someone opts in for the lead magnet. Confirm the delivery, set expectations for the email, build excitement, and include a soft transition that teases the paid offer. ' + chainNote);
+      S('Sales Page Copy',
+        'Write a complete sales page for the paid offer. Include: hook headline, problem agitation, the offer and what\'s inside, the transformation, who it\'s for, pricing presentation at ' + (v('price')||'[price]') + ', objection handling, guarantee, and a strong call to action. ' + urgencyLine + ' ' + chainNote);
+      S('Order Bump',
+        'Write a short order-bump offer (the checkbox at checkout) that complements the main offer. Give a punchy title, 2-3 lines of copy, a low price relative to the main offer, and a checkbox label. Make it an easy yes. ' + chainNote);
+      S('Upsell Page (One-Click)',
+        'Write a one-click upsell page shown immediately after purchase. Congratulate the buyer, present a logical next-level offer that accelerates the main promise, justify the price, and give clear Yes / No thanks button copy. ' + chainNote);
+      S('5-Email Nurture + Sales Sequence',
+        'Write a 5-email sequence delivered after the lead magnet opt-in. Email 1: deliver value + welcome. Email 2: story + relatability. Email 3: introduce the paid offer and its promise. Email 4: handle objections + social proof. Email 5: final call with the deadline. Give each email a subject line and body. ' + urgencyLine + ' ' + chainNote);
+      S('Ad / Social Promo Posts',
+        'Write 5 social media / ad posts that drive traffic to the opt-in page for the lead magnet. Vary the angles (curiosity, pain point, quick win, transformation, direct). Keep each scroll-stopping and end with a clear CTA to grab the freebie. ' + chainNote);
+    } else if (type === 'tripwire') {
+      S('Tripwire Sales Page Copy',
+        'Write a short, punchy tripwire sales page for the low-ticket offer at ' + (v('price')||'[price]') + '. Lead with an irresistible hook, stack quick value, make the price feel like a no-brainer, and drive an immediate buy. Keep it tight and impulse-friendly. ' + urgencyLine);
+      S('Order Bump',
+        'Write an order-bump offer for the checkout page that pairs perfectly with the tripwire. Punchy title, 2-3 lines of copy, a small add-on price, and a checkbox label that makes it an easy yes. ' + chainNote);
+      S('One-Click Upsell Page',
+        'Write a one-click upsell shown right after the tripwire purchase. Present the core/flagship offer that delivers the full main promise, justify the jump in price, and give Yes / No thanks button copy. ' + chainNote);
+      S('Downsell Page',
+        'Write a downsell page shown if the buyer declines the upsell. Offer a lighter, lower-priced version or a payment plan, reframe the value, and keep the door open. Include Yes / No thanks button copy. ' + chainNote);
+      S('Thank-You / Delivery Page',
+        'Write the final thank-you / delivery page confirming everything they purchased, how to access it, what to expect next, and a warm welcome that sets up the email sequence. ' + chainNote);
+      S('5-Email Nurture + Sales Sequence',
+        'Write a 5-email sequence for tripwire buyers. Email 1: deliver + onboard. Email 2: quick win to build momentum. Email 3: ascend them toward the flagship offer. Email 4: objections + proof. Email 5: deadline-driven close. Subject line + body for each. ' + urgencyLine + ' ' + chainNote);
+      S('Ad / Social Promo Posts',
+        'Write 5 social / ad posts driving cold and warm traffic to the tripwire sales page. Emphasize the irresistible low price and quick result. Vary the hooks and end each with a clear CTA. ' + chainNote);
+    } else if (type === 'webinar') {
+      S('Webinar Registration Page Copy',
+        'Write a webinar/masterclass registration page. Include a curiosity-and-benefit headline, 3 bullet points on what they\'ll learn, the date/time framing, a credibility line, and a register button label. Tie the training to the main promise.');
+      S('Confirmation / Thank-You Page',
+        'Write the confirmation page shown after webinar registration. Confirm their seat, tell them to add it to their calendar, build anticipation, and tease one big thing they\'ll discover live. ' + chainNote);
+      S('Webinar Slide / Talk Outline',
+        'Write a full webinar talk outline that teaches genuine value and naturally leads to the offer. Include: hook + promise, 3 core teaching points, the pitch transition, the offer at ' + (v('price')||'[price]') + ', and a Q&A close. ' + chainNote);
+      S('Offer Sales Page Copy',
+        'Write the sales page linked from the webinar for people who didn\'t buy live. Recap the webinar promise, present the full offer and what\'s inside, pricing at ' + (v('price')||'[price]') + ', objection handling, guarantee, and a strong CTA. ' + urgencyLine + ' ' + chainNote);
+      S('Order Bump',
+        'Write an order-bump offer for the webinar offer\'s checkout. Punchy title, 2-3 lines, a small complementary price, and a checkbox label. ' + chainNote);
+      S('5-Email Nurture + Sales Sequence',
+        'Write a 5-email sequence around the webinar. Email 1: registration confirmation + hype. Email 2: pre-webinar reminder + value tease. Email 3: post-webinar replay + offer intro. Email 4: objections + social proof. Email 5: deadline close. Subject + body each. ' + urgencyLine + ' ' + chainNote);
+      S('Ad / Social Promo Posts',
+        'Write 5 social / ad posts driving registrations to the webinar. Vary angles (big promise, curiosity, free training framing, pain point, testimonial style). End each with a CTA to register. ' + chainNote);
+    } else { // directsales
+      S('Long-Form Sales Page Copy',
+        'You are a direct-response copywriter. Write a complete long-form sales page for the offer at ' + (v('price')||'[price]') + '. Include: hook headline, story/lead, problem agitation, the offer and full breakdown of what\'s inside, the transformation, who it\'s for / not for, pricing presentation, objection handling, guarantee, FAQ, and a strong final CTA. ' + urgencyLine);
+      S('Order Bump',
+        'Write an order-bump offer for the checkout that complements the main offer. Punchy title, 2-3 lines of copy, a low add-on price, and a checkbox label that\'s an easy yes. ' + chainNote);
+      S('Upsell Page (One-Click)',
+        'Write a one-click upsell shown right after purchase. Present a logical next-level offer that accelerates the main promise, justify the price, and give Yes / No thanks button copy. ' + chainNote);
+      S('Thank-You / Delivery Page',
+        'Write the thank-you / delivery page confirming the purchase, how to access everything, what to expect next, and a warm welcome that sets up the email sequence. ' + chainNote);
+      S('5-Email Nurture + Sales Sequence',
+        'Write a 5-email sequence to drive sales of the offer. Email 1: hook + the big promise. Email 2: story + relatability. Email 3: offer details + what\'s inside. Email 4: objections + social proof. Email 5: final deadline close. Subject + body each. ' + urgencyLine + ' ' + chainNote);
+      S('Ad / Social Promo Posts',
+        'Write 5 social / ad posts driving traffic to the sales page. Vary the angles (curiosity, pain point, transformation, testimonial style, direct). End each with a clear CTA. ' + chainNote);
+    }
+    return steps;
+  }
+
+  function renderMap(type){
+    var map = FUNNEL_MAPS[type] || [];
+    var html = '';
+    map.forEach(function(stage, i){
+      html += '<div class="funnel-step">' + stage + '</div>';
+      if (i < map.length - 1) html += '<div class="funnel-arrow">&darr;</div>';
+    });
+    document.getElementById('funnelMap').innerHTML = html;
+  }
+
+  var lastSteps = [];
+
+  function renderPrompts(steps){
+    lastSteps = steps;
+    var wrap = document.getElementById('prompts');
+    var html = '';
+    steps.forEach(function(step, i){
+      var pid = 'prompt-' + i;
+      html += '<div class="card">';
+      html += '<div class="step-head"><span class="step-num">' + (i+1) + '</span><h3>' + step.title + '</h3></div>';
+      html += '<div class="prompt-box" id="' + pid + '">' + escapeHtml(step.body) + '</div>';
+      html += '<div class="prompt-card-actions"><button class="btn" data-copy-target="' + pid + '">Copy Prompt</button></div>';
+      html += '</div>';
+    });
+    wrap.innerHTML = html;
+  }
+
+  function escapeHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function build(refine){
+    var type = v('funnelType') || 'leadmagnet';
+    renderMap(type);
+    var steps = buildSteps(type, refine);
+    renderPrompts(steps);
+    document.getElementById('output').style.display = 'block';
+    document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function fullChainText(){
+    var type = v('funnelType') || 'leadmagnet';
+    var out = 'FUNNEL PROMPT CHAIN — ' + (FUNNEL_LABELS[type] || '') + '\n';
+    out += 'Run these prompts in Claude in order. Paste each step\'s output before running the next.\n';
+    out += '====================================================\n\n';
+    lastSteps.forEach(function(step, i){
+      out += 'STEP ' + (i+1) + ': ' + step.title + '\n';
+      out += '----------------------------------------------------\n';
+      out += step.body + '\n\n';
+    });
+    return out;
+  }
+
+  document.getElementById('buildBtn').addEventListener('click', function(){ build(false); });
+  document.getElementById('refineBtn').addEventListener('click', function(){ build(true); });
+  document.getElementById('copyAllBtn').addEventListener('click', function(){
+    if (!lastSteps.length) build(false);
+    copyText(fullChainText(), this);
+  });
+})();
+</script>
+</body>
+</html>

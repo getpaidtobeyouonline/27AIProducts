@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Digital Product Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #C7BCDD;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --white-glow: rgba(255, 255, 255, 0.18);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px var(--white-glow); }
+.btn.copied { background: #EDE9F5; }
+.btn.secondary { background: transparent; color: var(--text-primary); border: 1px solid var(--border); }
+.btn.secondary:hover { background: var(--bg-secondary); box-shadow: 0 0 18px var(--white-glow); }
+.btn.small { padding: 8px 14px; font-size: 0.82rem; }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-grid .full { grid-column: 1 / -1; }
+.field { margin-bottom: 4px; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.section-header { font-size: 1.6rem; margin-bottom: 14px; }
+.pill { display: inline-block; background: var(--bg-secondary); border: 1px solid var(--border); color: var(--text-muted); border-radius: 999px; padding: 4px 12px; font-size: 0.78rem; font-weight: 600; margin-bottom: 14px; }
+.product-name { font-family: 'Playfair Display', serif; font-weight: 900; font-size: 1.9rem; color: #fff; margin-bottom: 6px; }
+.promise { color: var(--accent-light); font-size: 1.1rem; font-style: italic; margin-bottom: 18px; }
+.outline-item { padding: 12px 0; border-bottom: 1px solid rgba(91,63,140,0.4); }
+.outline-item:last-child { border-bottom: none; }
+.outline-item strong { color: #fff; }
+.outline-item p { color: var(--text-muted); margin-top: 3px; font-size: 0.95rem; }
+.position-box { background: var(--bg-secondary); border-radius: 8px; padding: 16px; margin-top: 16px; color: var(--accent-light); }
+.prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.prompt-head h3 { color: #fff; font-size: 1.1rem; }
+.hidden { display: none; }
+.history-item { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.history-item .meta { color: var(--text-muted); font-size: 0.85rem; }
+.history-item .h-name { color: #fff; font-weight: 800; font-family: 'Playfair Display', serif; }
+.empty { color: var(--text-muted); font-style: italic; }
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } .form-grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <div class="page-header">
+    <h1>The AI Digital Product Generator</h1>
+    <p class="tagline">Get a complete product blueprint plus the exact Claude prompts to make Claude build the whole thing.</p>
+  </div>
+
+  <div class="card">
+    <h2 class="section-header">Tell me about your product</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="niche">Your Niche</label>
+        <input id="niche" type="text" placeholder="e.g. faith-based productivity">
+      </div>
+      <div class="field">
+        <label for="audience">Your Audience</label>
+        <input id="audience" type="text" placeholder="e.g. busy Christian mums">
+      </div>
+      <div class="field">
+        <label for="format">Product Format</label>
+        <select id="format">
+          <option>Ebook/Guide</option>
+          <option>Prompt Pack</option>
+          <option>Checklist</option>
+          <option>Template Pack</option>
+          <option>Mini Course</option>
+          <option>Workbook</option>
+          <option>Swipe File</option>
+          <option>Resource Guide</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="price">Price</label>
+        <input id="price" type="text" placeholder="e.g. $27">
+      </div>
+      <div class="field full">
+        <label for="outcome">Desired Outcome / Transformation</label>
+        <input id="outcome" type="text" placeholder="e.g. plan a peaceful, productive week in 15 minutes">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="generateBtn">Generate My Product</button>
+    </div>
+  </div>
+
+  <div id="output" class="hidden">
+    <div class="card">
+      <span class="pill" id="formatPill"></span>
+      <h2 class="section-header">Part 1 — The Blueprint</h2>
+      <div class="product-name" id="bpName"></div>
+      <div class="promise" id="bpPromise"></div>
+      <div id="bpOutline"></div>
+      <div class="position-box" id="bpPosition"></div>
+      <div class="btn-row">
+        <button class="btn" id="copyBlueprintBtn">Copy Full Blueprint</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-header">Part 2 — The Build Prompts</h2>
+      <p class="muted" style="margin-bottom:8px;">Paste these into Claude in order. Each one is pre-filled with your details so Claude builds <em>your</em> product, section by section.</p>
+      <div id="prompts"></div>
+      <div class="btn-row">
+        <button class="btn" id="copyAllPromptsBtn">Copy All Build Prompts</button>
+        <button class="btn secondary" id="generateAnotherBtn">Generate Another</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="section-header">Your Last 3 Products</h2>
+    <div id="history"><p class="empty">Your generated products will be saved here.</p></div>
+  </div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---------------- Product generation engine ---------------- */
+
+function titleCase(s){ return (s||'').replace(/\b\w/g, function(c){ return c.toUpperCase(); }); }
+
+function pick(arr, seed){ return arr[seed % arr.length]; }
+
+// Format-specific config: unit word, name patterns, section-title templates, body templates.
+var FORMATS = {
+  "Ebook/Guide": {
+    unit: "chapter",
+    names: ["The {N} Guide", "The Complete {N} Playbook", "{N}: The Essential Guide", "The {N} Roadmap"],
+    sections: [
+      ["The Real Problem With {N}", "Name the exact frustration {A} feel and reframe why the old way keeps failing them."],
+      ["The Core Shift", "Introduce the one mindset or method change that makes {O} finally possible."],
+      ["The Foundation", "Walk through the groundwork {A} must lay before anything else works."],
+      ["The Method, Step by Step", "Break the main process into clear, repeatable steps anyone can follow."],
+      ["Avoiding the Common Traps", "Show the mistakes that derail most people in {N} and how to sidestep them."],
+      ["Making It Stick", "Give simple systems and habits so the results last long after the read."],
+      ["Going Further, Faster", "Share advanced moves for {A} who want to accelerate toward {O}."]
+    ]
+  },
+  "Prompt Pack": {
+    unit: "prompt category",
+    names: ["The {N} Prompt Pack", "{N} Prompts That Convert", "The Ultimate {N} Prompt Vault", "{N}: 50 Done-For-You Prompts"],
+    sections: [
+      ["Getting Started Prompts", "Onboarding prompts that help {A} set up and orient around {N} fast."],
+      ["Ideation & Brainstorm Prompts", "Prompts that generate fresh ideas tailored to {O}."],
+      ["Creation & Drafting Prompts", "Prompts that produce ready-to-use first drafts for {A}."],
+      ["Refinement & Editing Prompts", "Prompts that sharpen, shorten, and polish existing work."],
+      ["Repurposing Prompts", "Prompts that turn one asset into many across formats."],
+      ["Strategy & Planning Prompts", "Prompts that map out a plan to reach {O}."],
+      ["Troubleshooting Prompts", "Prompts that diagnose and fix what is not working in {N}."]
+    ]
+  },
+  "Checklist": {
+    unit: "checklist phase",
+    names: ["The {N} Checklist", "The Ultimate {N} Checklist", "{N}: The No-Miss Checklist", "The {N} Pre-Flight Checklist"],
+    sections: [
+      ["Before You Begin", "Everything {A} must have ready before starting toward {O}."],
+      ["The Setup Steps", "The exact items to tick off when getting set up in {N}."],
+      ["The Core Actions", "The non-negotiable steps that drive {O}."],
+      ["Quality Check", "Items to verify so nothing important is missed."],
+      ["The Launch / Go-Live List", "Final checks before {A} put their work into the world."],
+      ["The Follow-Up List", "Steps to take after, so results compound."],
+      ["The Maintenance Routine", "Recurring checks that keep {N} running smoothly."]
+    ]
+  },
+  "Template Pack": {
+    unit: "template",
+    names: ["The {N} Template Pack", "{N} Templates: Copy, Paste, Done", "The {N} Swipe-and-Fill Pack", "The {N} Template Library"],
+    sections: [
+      ["Foundation Template", "A starter template that orients {A} and sets the structure for {N}."],
+      ["The Core Working Template", "The main fill-in-the-blank template that does the heavy lifting for {O}."],
+      ["Planning Template", "A template {A} use to map out their approach."],
+      ["Communication Template", "Ready-to-send wording {A} can adapt instantly."],
+      ["Tracking Template", "A template to measure progress toward {O}."],
+      ["Review Template", "A template to assess and improve results."],
+      ["Quick-Win Template", "A fast template for an immediate result in {N}."]
+    ]
+  },
+  "Mini Course": {
+    unit: "module",
+    names: ["The {N} Mini Course", "{N} in {C} Days", "The {N} Crash Course", "The {N} Fast-Track Course"],
+    sections: [
+      ["Welcome & Big Picture", "Set the destination and show {A} what {O} will look like."],
+      ["Module 1: The Foundation", "Teach the core concept everything else builds on."],
+      ["Module 2: The Setup", "Walk {A} through getting everything in place."],
+      ["Module 3: The Core Skill", "Teach the central skill that creates {O}."],
+      ["Module 4: Putting It Together", "Help {A} combine the pieces into a working system."],
+      ["Module 5: Levelling Up", "Show how to refine and scale results in {N}."],
+      ["Module 6: Your Action Plan", "Hand {A} a clear next-30-days plan toward {O}."]
+    ]
+  },
+  "Workbook": {
+    unit: "exercise",
+    names: ["The {N} Workbook", "The {N} Guided Workbook", "{N}: A Workbook for {A}", "The {N} Action Workbook"],
+    sections: [
+      ["Where You Are Now", "Reflection exercises that help {A} get honest about their starting point."],
+      ["Clarifying What You Want", "Prompts that define what {O} truly means for them."],
+      ["Mapping the Gap", "Exercises to identify what stands between now and {O}."],
+      ["Building Your Plan", "Worksheets that turn intention into a concrete plan."],
+      ["Taking Action", "Daily and weekly action pages to keep {A} moving."],
+      ["Tracking Progress", "Trackers and check-ins to measure momentum."],
+      ["Reflect & Adjust", "Review pages to celebrate wins and course-correct."]
+    ]
+  },
+  "Swipe File": {
+    unit: "swipe section",
+    names: ["The {N} Swipe File", "{N} Swipe File: Steal These", "The {N} Copy Vault", "The {N} Swipe & Deploy File"],
+    sections: [
+      ["High-Converting Openers", "Proven opening lines {A} can adapt for {N}."],
+      ["Hooks That Stop the Scroll", "Swipeable hooks engineered to grab attention."],
+      ["Body Copy Frameworks", "Fill-in structures that carry the message toward {O}."],
+      ["Calls to Action", "Tested CTAs that move {A} to act."],
+      ["Objection-Busting Lines", "Copy that handles the doubts {A} hear most."],
+      ["Email & DM Scripts", "Ready-to-send messages for common situations."],
+      ["Subject Lines & Headlines", "A swipe bank of openers that get clicks."]
+    ]
+  },
+  "Resource Guide": {
+    unit: "resource category",
+    names: ["The {N} Resource Guide", "The Ultimate {N} Toolkit", "{N}: The Curated Resource Guide", "The {N} Resource Vault"],
+    sections: [
+      ["Start-Here Essentials", "The must-have resources every beginner in {N} needs first."],
+      ["Tools & Software", "The best tools to help {A} reach {O} faster."],
+      ["Learning & Reading", "Curated places to go deeper on {N}."],
+      ["Templates & Shortcuts", "Done-for-you resources that save {A} time."],
+      ["Communities & Support", "Where {A} can find help and accountability."],
+      ["Free vs Paid Picks", "Honest recommendations for every budget."],
+      ["Next-Level Resources", "Advanced picks for {A} ready to go further."]
+    ]
+  }
+};
+
+var PROMISE_TEMPLATES = [
+  "Help {A} finally {O} — without the overwhelm.",
+  "The simple way for {A} to {O} faster than they thought possible.",
+  "Everything {A} need to {O}, in one place.",
+  "Turn confusion about {N} into a clear path to {O}.",
+  "Give {A} a shortcut to {O} that actually works."
+];
+
+function fill(t, ctx){
+  return t.replace(/\{N\}/g, ctx.niche)
+          .replace(/\{A\}/g, ctx.audience)
+          .replace(/\{O\}/g, ctx.outcome)
+          .replace(/\{C\}/g, ctx.days);
+}
+
+function buildBlueprint(ctx){
+  var cfg = FORMATS[ctx.format];
+  var seed = (ctx.niche + ctx.audience + ctx.outcome + ctx.format).length;
+  ctx.days = 5 + (seed % 3); // 5-7 days for course
+  // pick number of sections 5-7
+  var count = 5 + (seed % 3);
+  var chosen = cfg.sections.slice(0, count);
+
+  var name = fill(pick(cfg.names, seed), { niche: titleCase(ctx.niche), audience: ctx.audience, outcome: ctx.outcome, days: ctx.days });
+  var promise = fill(pick(PROMISE_TEMPLATES, seed + 1), ctx);
+
+  var outline = [];
+  outline.push({ t: "Introduction", d: fill("Set the stage: who this is for ({A}), what they will get, and why {O} matters now.", ctx), tag: "Intro" });
+  chosen.forEach(function(s, i){
+    outline.push({ t: fill(s[0], ctx), d: fill(s[1], ctx), tag: titleCase(cfg.unit) + " " + (i+1) });
+  });
+  outline.push({ t: "Conclusion", d: fill("Tie it together, remind {A} of the transformation, and point them to their first action toward {O}.", ctx), tag: "Wrap-up" });
+  outline.push({ t: "Bonus", d: fill("A quick-win bonus — a {U} or cheat-sheet that lets {A} get an instant result and feel momentum.", ctx).replace(/\{U\}/g, cfg.unit), tag: "Bonus" });
+
+  var position = buildPosition(ctx, cfg, count);
+  return { name: name, promise: promise, outline: outline, position: position, count: count, unit: cfg.unit };
+}
+
+function buildPosition(ctx, cfg, count){
+  var p = ctx.price || "your chosen price";
+  return "Suggested positioning: This is a " + ctx.format.toLowerCase() + " with " + count + " core " + cfg.unit + "s plus a bonus — substantial enough to feel like a real solution, lean enough to consume in one sitting. At " + p + " it sits in the easy-yes impulse range for " + ctx.audience + ", priced on the transformation (\"" + ctx.outcome + "\") rather than the page count. Anchor it against the cost of staying stuck, and stack the bonus to make " + p + " feel like an obvious deal.";
+}
+
+function blueprintText(bp, ctx){
+  var lines = [];
+  lines.push("PRODUCT BLUEPRINT");
+  lines.push("Format: " + ctx.format);
+  lines.push("Niche: " + ctx.niche + "  |  Audience: " + ctx.audience);
+  lines.push("");
+  lines.push("PRODUCT NAME: " + bp.name);
+  lines.push("ONE-LINE PROMISE: " + bp.promise);
+  lines.push("");
+  lines.push("OUTLINE:");
+  bp.outline.forEach(function(o){
+    lines.push("- [" + o.tag + "] " + o.t);
+    lines.push("    " + o.d);
+  });
+  lines.push("");
+  lines.push("PRICE POSITIONING:");
+  lines.push(bp.position);
+  return lines.join("\n");
+}
+
+/* ---------------- Build prompts ---------------- */
+
+function buildPrompts(bp, ctx){
+  var fmt = ctx.format;
+  var unit = bp.unit;
+  var coreSections = bp.outline.filter(function(o){ return o.tag.indexOf("Intro")<0 && o.tag.indexOf("Wrap")<0 && o.tag.indexOf("Bonus")<0; });
+  var sectionList = coreSections.map(function(o){ return "- " + o.t + ": " + o.d; }).join("\n");
+
+  var ctxBlock = "Context — keep this consistent across everything:\n"
+    + "- Niche: " + ctx.niche + "\n"
+    + "- Audience: " + ctx.audience + "\n"
+    + "- Format: " + fmt + "\n"
+    + "- Desired transformation: " + ctx.outcome + "\n"
+    + "- Working title: " + bp.name + "\n"
+    + "- Promise: " + bp.promise + "\n"
+    + "- Price: " + (ctx.price || "(to be decided)") + "\n";
+
+  var prompts = [];
+
+  prompts.push({
+    title: "1. Refine the outline",
+    body: "You are an expert digital product creator. I'm building a " + fmt + " for " + ctx.audience + " in the " + ctx.niche + " space. The goal is to help them " + ctx.outcome + ".\n\n" + ctxBlock + "\nHere is my draft outline:\n" + sectionList + "\n\nRefine and tighten this outline. Reorder if it improves flow, sharpen each " + unit + " title so it's benefit-driven, and flag any gaps or overlaps. Return the final outline as a numbered list with a one-sentence description under each " + unit + "."
+  });
+
+  prompts.push({
+    title: "2. Write each section",
+    body: "Using the refined outline, write the full content for the " + fmt.toLowerCase() + " titled \"" + bp.name + "\" for " + ctx.audience + ".\n\n" + ctxBlock + "\nWrite one " + unit + " at a time. For the first " + unit + ", produce complete, ready-to-publish content in a warm, clear, encouraging voice that speaks directly to " + ctx.audience + ". Make it practical and specific — examples, steps, and language they'd actually use. When you finish, ask me to say \"next\" and you'll write the following " + unit + ". Keep style, tone, and formatting consistent across all of them."
+  });
+
+  prompts.push({
+    title: "3. Write the intro & conclusion",
+    body: "Now write the Introduction and Conclusion for \"" + bp.name + "\".\n\n" + ctxBlock + "\nThe Introduction should hook " + ctx.audience + " by naming their current frustration, promise the transformation (" + ctx.outcome + "), and tell them exactly how to use this " + fmt.toLowerCase() + ". The Conclusion should recap the transformation, celebrate their progress, and give one clear first action to take today. Match the voice used in the sections."
+  });
+
+  prompts.push({
+    title: "4. Write the bonus",
+    body: "Create the bonus for \"" + bp.name + "\".\n\n" + ctxBlock + "\nThe bonus should be a fast, high-value quick-win — for example a one-page cheat-sheet, checklist, or " + unit + " — that lets " + ctx.audience + " get an instant result and feel momentum toward " + ctx.outcome + ". Make it self-contained and instantly usable. Format it so it could stand alone as its own page."
+  });
+
+  prompts.push({
+    title: "5. Write the Beacons listing",
+    body: "Write a high-converting Beacons (digital store) product listing for \"" + bp.name + "\".\n\n" + ctxBlock + "\nReturn:\n1) 3 title options (clear + benefit-led),\n2) a short tagline,\n3) a compelling product description (problem, solution, what's inside as bullet points, who it's for, the transformation),\n4) 5 bullet \"what you get\" points,\n5) a price-justification line for " + (ctx.price || "the price") + ".\nWrite it to convert " + ctx.audience + " who want to " + ctx.outcome + "."
+  });
+
+  prompts.push({
+    title: "6. Write a launch email",
+    body: "Write a launch email announcing \"" + bp.name + "\" to my audience of " + ctx.audience + ".\n\n" + ctxBlock + "\nThe email should: open with a relatable hook about their struggle, introduce the " + fmt.toLowerCase() + " as the solution, tease 2-3 things inside, state the price (" + (ctx.price || "the price") + ") and any launch incentive, and end with a single clear call to action with a link placeholder. Keep it warm, personal, and skimmable. Also give me 3 subject line options."
+  });
+
+  return prompts;
+}
+
+function promptsText(prompts){
+  return prompts.map(function(p){ return p.title + "\n\n" + p.body; }).join("\n\n----------------------------------------\n\n");
+}
+
+/* ---------------- Rendering ---------------- */
+
+var current = null;
+
+function getCtx(){
+  return {
+    niche: (document.getElementById('niche').value || "your topic").trim(),
+    audience: (document.getElementById('audience').value || "your audience").trim(),
+    format: document.getElementById('format').value,
+    outcome: (document.getElementById('outcome').value || "reach their goal").trim(),
+    price: (document.getElementById('price').value || "").trim()
+  };
+}
+
+function render(ctx, bp, prompts){
+  document.getElementById('formatPill').textContent = ctx.format;
+  document.getElementById('bpName').textContent = bp.name;
+  document.getElementById('bpPromise').textContent = '"' + bp.promise + '"';
+
+  var ol = document.getElementById('bpOutline');
+  ol.innerHTML = '';
+  bp.outline.forEach(function(o){
+    var div = document.createElement('div');
+    div.className = 'outline-item';
+    div.innerHTML = '<strong>[' + o.tag + '] ' + escapeHtml(o.t) + '</strong><p>' + escapeHtml(o.d) + '</p>';
+    ol.appendChild(div);
+  });
+
+  document.getElementById('bpPosition').textContent = bp.position;
+
+  var pc = document.getElementById('prompts');
+  pc.innerHTML = '';
+  prompts.forEach(function(p, i){
+    var id = 'prompt-' + i;
+    var wrap = document.createElement('div');
+    var head = document.createElement('div');
+    head.className = 'prompt-head';
+    head.innerHTML = '<h3>' + escapeHtml(p.title) + '</h3>';
+    var btn = document.createElement('button');
+    btn.className = 'btn small';
+    btn.setAttribute('data-copy-target', id);
+    btn.textContent = 'Copy';
+    head.appendChild(btn);
+    var box = document.createElement('div');
+    box.className = 'prompt-box';
+    box.id = id;
+    box.textContent = p.body;
+    wrap.appendChild(head);
+    wrap.appendChild(box);
+    pc.appendChild(wrap);
+  });
+
+  document.getElementById('output').classList.remove('hidden');
+  document.getElementById('output').scrollIntoView({ behavior: 'smooth' });
+}
+
+function escapeHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+document.getElementById('generateBtn').addEventListener('click', function(){
+  var ctx = getCtx();
+  var bp = buildBlueprint(ctx);
+  var prompts = buildPrompts(bp, ctx);
+  current = { ctx: ctx, bp: bp, prompts: prompts, when: Date.now() };
+  render(ctx, bp, prompts);
+  saveHistory(current);
+});
+
+document.getElementById('copyBlueprintBtn').addEventListener('click', function(){
+  if (current) copyText(blueprintText(current.bp, current.ctx), this);
+});
+document.getElementById('copyAllPromptsBtn').addEventListener('click', function(){
+  if (current) copyText(promptsText(current.prompts), this);
+});
+document.getElementById('generateAnotherBtn').addEventListener('click', function(){
+  document.getElementById('output').classList.add('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+/* ---------------- History (localStorage) ---------------- */
+
+var HKEY = 'ai_product_generator_history_v1';
+
+function saveHistory(item){
+  var list = loadHistory();
+  list.unshift({ name: item.bp.name, format: item.ctx.format, niche: item.ctx.niche, when: item.when,
+                 blueprint: blueprintText(item.bp, item.ctx), prompts: promptsText(item.prompts) });
+  list = list.slice(0, 3);
+  try { localStorage.setItem(HKEY, JSON.stringify(list)); } catch(e) {}
+  renderHistory();
+}
+
+function loadHistory(){
+  try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch(e){ return []; }
+}
+
+function renderHistory(){
+  var list = loadHistory();
+  var c = document.getElementById('history');
+  if (!list.length){ c.innerHTML = '<p class="empty">Your generated products will be saved here.</p>'; return; }
+  c.innerHTML = '';
+  list.forEach(function(it, i){
+    var div = document.createElement('div');
+    div.className = 'history-item';
+    var d = new Date(it.when);
+    var info = document.createElement('div');
+    info.innerHTML = '<div class="h-name">' + escapeHtml(it.name) + '</div><div class="meta">' + escapeHtml(it.format) + ' &middot; ' + escapeHtml(it.niche) + ' &middot; ' + d.toLocaleDateString() + '</div>';
+    var btns = document.createElement('div');
+    btns.style.display = 'flex';
+    btns.style.gap = '8px';
+    btns.style.flexWrap = 'wrap';
+    var b1 = document.createElement('button');
+    b1.className = 'btn small'; b1.textContent = 'Copy Blueprint';
+    b1.addEventListener('click', function(){ copyText(it.blueprint, this); });
+    var b2 = document.createElement('button');
+    b2.className = 'btn small secondary'; b2.textContent = 'Copy Prompts';
+    b2.addEventListener('click', function(){ copyText(it.prompts, this); });
+    btns.appendChild(b1); btns.appendChild(b2);
+    div.appendChild(info); div.appendChild(btns);
+    c.appendChild(div);
+  });
+}
+
+renderHistory();
+</script>
+</body>
+</html>

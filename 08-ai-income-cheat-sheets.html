@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Income Cheat Sheet Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ---- Tabbed interface ---- */
+.tab-nav {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; margin: 0 auto 28px; max-width: 1000px;
+}
+.tab-btn {
+  background: var(--bg-card); color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: 8px;
+  padding: 9px 16px; cursor: pointer; font-family: 'Nunito', sans-serif;
+  font-weight: 700; font-size: 0.88rem; transition: all .2s ease;
+}
+.tab-btn:hover { color: var(--text-primary); border-color: var(--accent); }
+.tab-btn.active {
+  background: var(--accent); color: var(--bg-primary);
+  border-color: var(--accent); box-shadow: 0 0 14px rgba(255, 255, 255,0.5);
+}
+.tab-num { font-weight: 900; opacity: 0.8; margin-right: 4px; }
+.sheet { display: none; }
+.sheet.active { display: block; }
+
+/* Cheat sheet card */
+.cheat {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: 12px;
+  padding: 32px;
+  max-width: 850px; margin: 0 auto;
+}
+.cheat-head { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 22px; }
+.cheat-head h2 { color: var(--text-secondary); font-size: 1.7rem; }
+.cheat-num { font-family: 'Playfair Display', serif; font-weight: 900; color: var(--accent); font-size: 2.2rem; line-height: 1; }
+.one-liner { font-size: 1.05rem; color: var(--text-primary); margin-top: 6px; font-style: italic; }
+.cheat h3 { color: var(--accent-light); font-size: 1.1rem; margin: 22px 0 10px; letter-spacing: 0.3px; }
+.tool-list { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; }
+.tool-list li { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 20px; padding: 6px 14px; font-weight: 600; font-size: 0.9rem; }
+.tool-list li::before { content: "\1F6E0"; margin-right: 6px; }
+.step-list { counter-reset: step; list-style: none; }
+.step-list li { position: relative; padding: 8px 0 8px 44px; border-bottom: 1px dashed rgba(91,63,140,0.5); }
+.step-list li:last-child { border-bottom: none; }
+.step-list li::before {
+  counter-increment: step; content: counter(step);
+  position: absolute; left: 0; top: 8px;
+  width: 30px; height: 30px; background: var(--accent); color: var(--bg-primary);
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-family: 'Playfair Display', serif;
+}
+.prompt-wrap { margin: 12px 0 20px; }
+.prompt-wrap .btn { margin-top: 8px; }
+.prompt-label { color: var(--text-muted); font-weight: 700; font-size: 0.85rem; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+.warning {
+  background: rgba(255, 255, 255,0.08);
+  border: 1px solid var(--accent);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px; padding: 16px 18px; margin: 22px 0;
+}
+.warning strong { color: var(--accent-light); display: block; margin-bottom: 4px; font-size: 1rem; }
+.income-box {
+  text-align: center; margin: 26px 0 6px;
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px;
+}
+.income-box .label { color: var(--text-muted); font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; }
+.income-box .amount {
+  font-family: 'Playfair Display', serif; font-weight: 900; font-size: 2rem;
+  background: var(--gold-gradient); -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+}
+.print-row { text-align: center; margin-top: 24px; }
+
+/* ---- Print: only active sheet, clean layout ---- */
+@media print {
+  body { background: #fff !important; color: #000 !important; }
+  .gold-bar-top, .gold-bar-bottom, .tab-nav, .page-header, .site-footer, .print-row, .copy-btn { display: none !important; }
+  .sheet:not(.active) { display: none !important; }
+  .container { padding: 0; max-width: 100%; }
+  .cheat { background: #fff !important; border: 2px solid #000; box-shadow: none; max-width: 100%; padding: 18px; }
+  .cheat-head h2, .cheat h3, .income-box .amount, .cheat-num { color: #000 !important; -webkit-text-fill-color: #000 !important; }
+  .one-liner, .step-list li, .prompt-box, .muted, .tool-list li { color: #000 !important; }
+  .prompt-box, .tool-list li, .income-box, .warning { background: #f4f4f4 !important; border-color: #000 !important; }
+  .step-list li::before { background: #000 !important; color: #fff !important; }
+  a { color: #000 !important; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <div class="page-header">
+    <h1>The AI Income Cheat Sheet Stack</h1>
+    <p class="tagline">10 cheat sheets covering every AI income method &mdash; save, print, and use daily</p>
+  </div>
+
+  <!-- Tab navigation -->
+  <div class="tab-nav" id="tabNav">
+    <button class="tab-btn active" data-tab="s1"><span class="tab-num">1</span>Digital Products</button>
+    <button class="tab-btn" data-tab="s2"><span class="tab-num">2</span>Prompt Packs</button>
+    <button class="tab-btn" data-tab="s3"><span class="tab-num">3</span>Web Apps &amp; Tools</button>
+    <button class="tab-btn" data-tab="s4"><span class="tab-num">4</span>Content Creator</button>
+    <button class="tab-btn" data-tab="s5"><span class="tab-num">5</span>Email List</button>
+    <button class="tab-btn" data-tab="s6"><span class="tab-num">6</span>Skool Community</button>
+    <button class="tab-btn" data-tab="s7"><span class="tab-num">7</span>Affiliate</button>
+    <button class="tab-btn" data-tab="s8"><span class="tab-num">8</span>Flash Sale</button>
+    <button class="tab-btn" data-tab="s9"><span class="tab-num">9</span>Coaching Clients</button>
+    <button class="tab-btn" data-tab="s10"><span class="tab-num">10</span>Passive Income</button>
+  </div>
+
+  <!-- SHEET 1: Digital Products -->
+  <div class="sheet active" id="s1">
+    <div class="cheat">
+      <div class="cheat-head">
+        <div>
+          <h2>Digital Products</h2>
+          <p class="one-liner">Use AI to create downloadable products (templates, planners, ebooks) once and sell them on repeat with no inventory.</p>
+        </div>
+        <div class="cheat-num">01</div>
+      </div>
+
+      <h3>Free Tools Needed</h3>
+      <ul class="tool-list"><li>Claude</li><li>Canva (free)</li><li>Gumroad / Payhip</li><li>Google Docs</li></ul>
+
+      <h3>5-Step Action Plan</h3>
+      <ol class="step-list">
+        <li>Pick one painful problem your audience googles weekly (e.g. "meal planning," "budgeting").</li>
+        <li>Ask Claude to outline a product that solves it in under 30 minutes of the buyer's time.</li>
+        <li>Generate all the copy and structure with Claude, then design it in Canva.</li>
+        <li>Export as PDF, upload to Gumroad or Payhip, and write the sales description with AI.</li>
+        <li>Post the product link daily for 2 weeks; refine the title/price based on click data.</li>
+      </ol>
+
+      <h3>3 Most Important Prompts</h3>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Validate the idea</div>
+        <div class="prompt-box" id="p1a">Act as a digital product strategist. My audience is [WHO YOUR AUDIENCE IS]. Give me 10 digital product ideas (templates, planners, swipe files, or mini-courses) that solve an urgent, recurring problem they'd pay $9-$47 for. For each, list the problem, the format, and a one-line sales hook.</div>
+        <button class="btn copy-btn" data-copy-target="p1a">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Build the product</div>
+        <div class="prompt-box" id="p1b">Create the full content for a digital product titled "[PRODUCT NAME]" for [AUDIENCE]. Format it as [PLANNER / TEMPLATE / GUIDE]. Include a cover page, table of contents, an intro promising the outcome, the core sections with fill-in fields, and a "how to use this" page. Keep it skimmable and action-first.</div>
+        <button class="btn copy-btn" data-copy-target="p1b">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Write the sales page</div>
+        <div class="prompt-box" id="p1c">Write a Gumroad product description for "[PRODUCT NAME]" priced at $[PRICE]. Audience: [AUDIENCE]. Open with the pain, agitate it, present the product as the shortcut, list 5 bullet benefits (outcome-focused, not features), add a who-it's-for line, and end with a confident call to action.</div>
+        <button class="btn copy-btn" data-copy-target="p1c">Copy Prompt</button>
+      </div>
+
+      <div class="warning"><strong>&#9888; Common Mistake to Avoid</strong>Don't build a sprawling "everything" product. Bloated 80-page bundles overwhelm buyers and tank reviews. One sharp product that solves ONE problem fast sells far better and gets finished.</div>
+
+      <div class="income-box"><div class="label">Realistic Income Range</div><div class="amount">$200 &ndash; $2,000 / month</div></div>
+
+      <div class="print-row"><button class="btn" onclick="window.print()">&#128424; Print This Cheat Sheet</button></div>
+    </div>
+  </div>
+
+  <!-- SHEET 2: Prompt Packs -->
+  <div class="sheet" id="s2">
+    <div class="cheat">
+      <div class="cheat-head">
+        <div>
+          <h2>Prompt Packs</h2>
+          <p class="one-liner">Package proven AI prompts into themed bundles people buy to skip the trial-and-error of writing prompts themselves.</p>
+        </div>
+        <div class="cheat-num">02</div>
+      </div>
+
+      <h3>Free Tools Needed</h3>
+      <ul class="tool-list"><li>Claude</li><li>Notion (free)</li><li>Gumroad</li><li>Canva</li></ul>
+
+      <h3>5-Step Action Plan</h3>
+      <ol class="step-list">
+        <li>Choose a niche audience that already uses AI (coaches, marketers, teachers, real estate agents).</li>
+        <li>Identify 30-50 recurring tasks they do and have Claude write a tested prompt for each.</li>
+        <li>Test every prompt yourself and tighten the bracketed variables so they're plug-and-play.</li>
+        <li>Organise them in a clean Notion doc or PDF with categories and a "how to use" intro.</li>
+        <li>Sell on Gumroad; offer a free 5-prompt sampler to build an email list for the full pack.</li>
+      </ol>
+
+      <h3>3 Most Important Prompts</h3>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Map the use cases</div>
+        <div class="prompt-box" id="p2a">List the 40 most common, repetitive tasks that [TARGET PROFESSION] does every week that could be done faster with an AI prompt. Group them into 5 themed categories. These will become the chapters of a prompt pack.</div>
+        <button class="btn copy-btn" data-copy-target="p2a">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Write a reusable prompt</div>
+        <div class="prompt-box" id="p2b">Write a high-quality, reusable AI prompt that helps [TARGET PROFESSION] accomplish this task: [TASK]. Use clearly labelled [BRACKETED] variables for anything the user must fill in. Add a one-line tip on how to get the best result from it.</div>
+        <button class="btn copy-btn" data-copy-target="p2b">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Name and bundle it</div>
+        <div class="prompt-box" id="p2c">Suggest 10 catchy, benefit-driven names for a prompt pack containing [NUMBER] prompts for [TARGET PROFESSION]. Then write a 2-sentence pitch I can use on the sales page and a price recommendation between $17 and $47.</div>
+        <button class="btn copy-btn" data-copy-target="p2c">Copy Prompt</button>
+      </div>
+
+      <div class="warning"><strong>&#9888; Common Mistake to Avoid</strong>Don't sell untested prompts. If a buyer's first prompt produces junk, they refund and never return. Run every single prompt yourself and screenshot a real result for your sales page.</div>
+
+      <div class="income-box"><div class="label">Realistic Income Range</div><div class="amount">$150 &ndash; $1,500 / month</div></div>
+
+      <div class="print-row"><button class="btn" onclick="window.print()">&#128424; Print This Cheat Sheet</button></div>
+    </div>
+  </div>
+
+  <!-- SHEET 3: Web Apps & Tools -->
+  <div class="sheet" id="s3">
+    <div class="cheat">
+      <div class="cheat-head">
+        <div>
+          <h2>Web Apps &amp; Tools</h2>
+          <p class="one-liner">Have AI build simple single-page web tools (calculators, generators, planners) you sell or use as lead magnets.</p>
+        </div>
+        <div class="cheat-num">03</div>
+      </div>
+
+      <h3>Free Tools Needed</h3>
+      <ul class="tool-list"><li>Claude</li><li>Netlify / GitHub Pages</li><li>A text editor</li><li>Gumroad</li></ul>
+
+      <h3>5-Step Action Plan</h3>
+      <ol class="step-list">
+        <li>Find a repetitive calculation or decision your niche makes (pricing, macros, ROI, scheduling).</li>
+        <li>Ask Claude to build it as one self-contained HTML file with inline CSS and JavaScript.</li>
+        <li>Open the file in your browser to test; send fixes back to Claude until it works perfectly.</li>
+        <li>Deploy free on Netlify or GitHub Pages, or sell the HTML file directly on Gumroad.</li>
+        <li>Use the tool as a free lead magnet to grow a list, or charge $9-$29 for the standalone app.</li>
+      </ol>
+
+      <h3>3 Most Important Prompts</h3>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Spec the tool</div>
+        <div class="prompt-box" id="p3a">I want to build a simple web tool for [AUDIENCE] that helps them [DESIRED OUTCOME]. List 8 small, single-purpose tool ideas (calculators, generators, trackers, planners) that would be genuinely useful and could be built as one HTML file. For each, name the inputs and the output.</div>
+        <button class="btn copy-btn" data-copy-target="p3a">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Build it in one file</div>
+        <div class="prompt-box" id="p3b">Build a complete, self-contained single HTML file for a [TOOL NAME]. Inputs: [LIST INPUTS]. Output: [WHAT IT SHOULD CALCULATE OR GENERATE]. Inline all CSS and JavaScript, no external files except a Google Fonts link. Make it mobile responsive and clean. Give me the full file I can save and open in a browser.</div>
+        <button class="btn copy-btn" data-copy-target="p3b">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Debug it</div>
+        <div class="prompt-box" id="p3c">Here is my HTML tool. When I [DESCRIBE WHAT HAPPENS], it does [THE BUG] instead of [EXPECTED RESULT]. Find the cause and give me the corrected full file. Pasted code: [PASTE CODE].</div>
+        <button class="btn copy-btn" data-copy-target="p3c">Copy Prompt</button>
+      </div>
+
+      <div class="warning"><strong>&#9888; Common Mistake to Avoid</strong>Don't over-scope the tool. A 12-feature dashboard will break and never ship. Build ONE input, ONE output, ship it, then add features only if people actually ask.</div>
+
+      <div class="income-box"><div class="label">Realistic Income Range</div><div class="amount">$100 &ndash; $1,800 / month</div></div>
+
+      <div class="print-row"><button class="btn" onclick="window.print()">&#128424; Print This Cheat Sheet</button></div>
+    </div>
+  </div>
+
+  <!-- SHEET 4: Content Creator Income -->
+  <div class="sheet" id="s4">
+    <div class="cheat">
+      <div class="cheat-head">
+        <div>
+          <h2>Content Creator Income</h2>
+          <p class="one-liner">Use AI to produce consistent, scroll-stopping content so you grow an audience that you monetise through brand deals, products, and views.</p>
+        </div>
+        <div class="cheat-num">04</div>
+      </div>
+
+      <h3>Free Tools Needed</h3>
+      <ul class="tool-list"><li>Claude</li><li>CapCut (free)</li><li>Canva</li><li>A phone camera</li></ul>
+
+      <h3>5-Step Action Plan</h3>
+      <ol class="step-list">
+        <li>Pick one platform and one content pillar you can post about for a year without boredom.</li>
+        <li>Use Claude to batch 30 hooks and 30 short scripts in one sitting.</li>
+        <li>Film or design in batches; schedule daily posts so you stay consistent.</li>
+        <li>Track which 3 posts performed best each week and ask Claude to make 5 variations of them.</li>
+        <li>Once you have ~1,000 engaged followers, add a product, affiliate link, or brand pitch.</li>
+      </ol>
+
+      <h3>3 Most Important Prompts</h3>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Batch your hooks</div>
+        <div class="prompt-box" id="p4a">Write 30 scroll-stopping hooks for short-form videos about [YOUR TOPIC] aimed at [AUDIENCE]. Mix curiosity, bold claims, mistakes, and "how to" angles. Each hook must be under 12 words and make someone stop scrolling.</div>
+        <button class="btn copy-btn" data-copy-target="p4a">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Script a post</div>
+        <div class="prompt-box" id="p4b">Write a 30-second video script for this hook: "[HOOK]". Audience: [AUDIENCE]. Structure: hook, 3 quick value points, and a call to action telling them to follow for more on [TOPIC]. Write it the way people actually talk, not corporate.</div>
+        <button class="btn copy-btn" data-copy-target="p4b">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Repurpose a winner</div>
+        <div class="prompt-box" id="p4c">This post performed well: "[PASTE TOP POST]". Give me 5 fresh variations that keep the winning angle but change the example, format, or hook so I can keep riding what works without repeating myself.</div>
+        <button class="btn copy-btn" data-copy-target="p4c">Copy Prompt</button>
+      </div>
+
+      <div class="warning"><strong>&#9888; Common Mistake to Avoid</strong>Don't post AI text word-for-word in your own voice. Audiences smell generic content instantly. Always edit scripts so they sound like you and add one real story or opinion.</div>
+
+      <div class="income-box"><div class="label">Realistic Income Range</div><div class="amount">$0 &ndash; $5,000 / month</div></div>
+
+      <div class="print-row"><button class="btn" onclick="window.print()">&#128424; Print This Cheat Sheet</button></div>
+    </div>
+  </div>
+
+  <!-- SHEET 5: Email List Income -->
+  <div class="sheet" id="s5">
+    <div class="cheat">
+      <div class="cheat-head">
+        <div>
+          <h2>Email List Income</h2>
+          <p class="one-liner">Build an email list with an AI-made freebie, then sell to it on autopilot with AI-written sequences and broadcasts.</p>
+        </div>
+        <div class="cheat-num">05</div>
+      </div>
+
+      <h3>Free Tools Needed</h3>
+      <ul class="tool-list"><li>Claude</li><li>MailerLite (free tier)</li><li>Canva</li><li>Gumroad / Stripe</li></ul>
+
+      <h3>5-Step Action Plan</h3>
+      <ol class="step-list">
+        <li>Create a quick-win freebie (checklist, template) with Claude that solves one small problem.</li>
+        <li>Set up a free MailerLite landing page and offer the freebie in exchange for an email.</li>
+        <li>Have Claude write a 5-email welcome sequence that delivers value and introduces your offer.</li>
+        <li>Drive traffic to the landing page daily from social bios, posts, and comments.</li>
+        <li>Send one valuable broadcast weekly; pitch a product every 3rd or 4th email.</li>
+      </ol>
+
+      <h3>3 Most Important Prompts</h3>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Create the lead magnet</div>
+        <div class="prompt-box" id="p5a">Create a one-page lead magnet for [AUDIENCE] that delivers a fast, obvious win related to [TOPIC]. Format it as a checklist or template. Include a title with a clear promise, the content, and a single line at the bottom inviting them to my paid offer [OFFER NAME].</div>
+        <button class="btn copy-btn" data-copy-target="p5a">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Write the welcome sequence</div>
+        <div class="prompt-box" id="p5b">Write a 5-email welcome sequence for new subscribers who downloaded "[FREEBIE NAME]". Audience: [AUDIENCE]. Email 1 delivers the freebie and sets expectations; emails 2-4 build trust with quick value and a story; email 5 pitches [OFFER] with a clear call to action. Keep each under 200 words and conversational.</div>
+        <button class="btn copy-btn" data-copy-target="p5b">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Write a sales broadcast</div>
+        <div class="prompt-box" id="p5c">Write a short sales email to my list for [OFFER NAME] priced at $[PRICE]. Audience: [AUDIENCE]. Use a curiosity subject line, open with a relatable problem, present the offer as the solution, name 3 benefits, and add urgency with [REASON TO ACT NOW]. End with one clear link call to action.</div>
+        <button class="btn copy-btn" data-copy-target="p5c">Copy Prompt</button>
+      </div>
+
+      <div class="warning"><strong>&#9888; Common Mistake to Avoid</strong>Don't only email when you're selling. Lists that hear from you only at launch unsubscribe fast. Send regular value so that when you do pitch, people are warm and trust you.</div>
+
+      <div class="income-box"><div class="label">Realistic Income Range</div><div class="amount">$300 &ndash; $4,000 / month</div></div>
+
+      <div class="print-row"><button class="btn" onclick="window.print()">&#128424; Print This Cheat Sheet</button></div>
+    </div>
+  </div>
+
+  <!-- SHEET 6: Skool Community Income -->
+  <div class="sheet" id="s6">
+    <div class="cheat">
+      <div class="cheat-head">
+        <div>
+          <h2>Skool Community Income</h2>
+          <p class="one-liner">Run a paid Skool community where members pay monthly for access, content, and connection &mdash; with AI doing the heavy lifting on content.</p>
+        </div>
+        <div class="cheat-num">06</div>
+      </div>
+
+      <h3>Free Tools Needed</h3>
+      <ul class="tool-list"><li>Claude</li><li>Skool (14-day trial)</li><li>Canva</li><li>Loom (free)</li></ul>
+
+      <h3>5-Step Action Plan</h3>
+      <ol class="step-list">
+        <li>Choose a clear transformation your community delivers (e.g. "launch your first offer in 30 days").</li>
+        <li>Use Claude to outline a classroom curriculum of 5-10 modules members work through.</li>
+        <li>Set a monthly price ($19-$49) and seed the community with daily discussion prompts.</li>
+        <li>Post a daily AI-assisted prompt or win to keep engagement high and reduce churn.</li>
+        <li>Run a monthly live call; invite your email list and audience to join the community.</li>
+      </ol>
+
+      <h3>3 Most Important Prompts</h3>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Design the curriculum</div>
+        <div class="prompt-box" id="p6a">Outline a Skool classroom curriculum for a community that helps [AUDIENCE] achieve [TRANSFORMATION]. Give me 8 modules in logical order, each with a title, the outcome of that module, and 3 lessons inside it.</div>
+        <button class="btn copy-btn" data-copy-target="p6a">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Daily engagement posts</div>
+        <div class="prompt-box" id="p6b">Write 30 daily community engagement prompts for a Skool group of [AUDIENCE] focused on [TOPIC]. Mix question posts, share-your-win posts, quick challenges, and hot-take debates. Each should be 1-2 sentences and easy to reply to.</div>
+        <button class="btn copy-btn" data-copy-target="p6b">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Invite people to join</div>
+        <div class="prompt-box" id="p6c">Write a warm, non-salesy invitation post and email inviting my audience to join my paid community "[COMMUNITY NAME]" for $[PRICE]/month. Audience: [AUDIENCE]. Explain who it's for, the transformation, what's inside, and why now is a good time to join.</div>
+        <button class="btn copy-btn" data-copy-target="p6c">Copy Prompt</button>
+      </div>
+
+      <div class="warning"><strong>&#9888; Common Mistake to Avoid</strong>Don't launch to an empty room. A dead community feels like a ghost town and members cancel in week one. Seed conversations daily yourself for the first month before relying on members to post.</div>
+
+      <div class="income-box"><div class="label">Realistic Income Range</div><div class="amount">$500 &ndash; $10,000 / month</div></div>
+
+      <div class="print-row"><button class="btn" onclick="window.print()">&#128424; Print This Cheat Sheet</button></div>
+    </div>
+  </div>
+
+  <!-- SHEET 7: Affiliate Income -->
+  <div class="sheet" id="s7">
+    <div class="cheat">
+      <div class="cheat-head">
+        <div>
+          <h2>Affiliate Income</h2>
+          <p class="one-liner">Earn commissions recommending tools you believe in, using AI to create the reviews, comparisons, and content that drive clicks.</p>
+        </div>
+        <div class="cheat-num">07</div>
+      </div>
+
+      <h3>Free Tools Needed</h3>
+      <ul class="tool-list"><li>Claude</li><li>A blog or social account</li><li>Pretty Links / Bitly</li><li>Affiliate programs</li></ul>
+
+      <h3>5-Step Action Plan</h3>
+      <ol class="step-list">
+        <li>Pick 3-5 products you genuinely use and join their affiliate programs.</li>
+        <li>Use Claude to write honest reviews, tutorials, and "X vs Y" comparison content.</li>
+        <li>Target buyer-intent keywords ("best [tool] for [use case]") people search before purchasing.</li>
+        <li>Add clear disclosures and your affiliate links naturally inside helpful content.</li>
+        <li>Refresh your top-performing posts every quarter so they keep ranking and converting.</li>
+      </ol>
+
+      <h3>3 Most Important Prompts</h3>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Write an honest review</div>
+        <div class="prompt-box" id="p7a">Write an honest, balanced review of [PRODUCT] for [AUDIENCE]. Cover what it is, who it's best for, the top 3 strengths, 2 honest drawbacks, and a clear verdict. Include a natural spot to place my affiliate link and a sentence disclosing it's an affiliate link.</div>
+        <button class="btn copy-btn" data-copy-target="p7a">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Build a comparison</div>
+        <div class="prompt-box" id="p7b">Create a "[PRODUCT A] vs [PRODUCT B]" comparison for [AUDIENCE]. Include a quick verdict up top, a feature comparison table, who each one is best for, and pricing. Stay objective so it builds trust, then recommend the best fit for different scenarios.</div>
+        <button class="btn copy-btn" data-copy-target="p7b">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Find buyer keywords</div>
+        <div class="prompt-box" id="p7c">List 20 buyer-intent search phrases people type right before purchasing [PRODUCT CATEGORY]. Focus on "best," "vs," "for [use case]," and "is X worth it" style queries. For each, suggest the content format I should create to capture that search.</div>
+        <button class="btn copy-btn" data-copy-target="p7c">Copy Prompt</button>
+      </div>
+
+      <div class="warning"><strong>&#9888; Common Mistake to Avoid</strong>Don't promote products you've never used. One bad recommendation destroys trust and your future income. Only push tools you'd recommend to a friend, and always disclose affiliate links honestly.</div>
+
+      <div class="income-box"><div class="label">Realistic Income Range</div><div class="amount">$100 &ndash; $3,000 / month</div></div>
+
+      <div class="print-row"><button class="btn" onclick="window.print()">&#128424; Print This Cheat Sheet</button></div>
+    </div>
+  </div>
+
+  <!-- SHEET 8: Flash Sale Income -->
+  <div class="sheet" id="s8">
+    <div class="cheat">
+      <div class="cheat-head">
+        <div>
+          <h2>Flash Sale Income</h2>
+          <p class="one-liner">Run short, urgency-driven sales on products you already have, using AI to write the entire campaign in an afternoon.</p>
+        </div>
+        <div class="cheat-num">08</div>
+      </div>
+
+      <h3>Free Tools Needed</h3>
+      <ul class="tool-list"><li>Claude</li><li>Your email tool</li><li>Canva</li><li>An existing offer</li></ul>
+
+      <h3>5-Step Action Plan</h3>
+      <ol class="step-list">
+        <li>Pick an existing product and a genuine reason for the sale (birthday, season, milestone).</li>
+        <li>Set a real deadline (48-72 hours) and a real discount or bonus stack.</li>
+        <li>Use Claude to write a 3-4 email flash-sale sequence: announce, value, last chance.</li>
+        <li>Create matching social posts and a simple sale graphic in Canva.</li>
+        <li>Send and post on schedule; remove the discount the moment the timer ends to keep trust.</li>
+      </ol>
+
+      <h3>3 Most Important Prompts</h3>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Plan the campaign</div>
+        <div class="prompt-box" id="p8a">Plan a 72-hour flash sale for [PRODUCT] normally priced at $[PRICE]. The reason for the sale is [REASON]. Suggest the discount or bonus, a campaign theme, the email send schedule, and 3 social post angles to support it.</div>
+        <button class="btn copy-btn" data-copy-target="p8a">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Write the email sequence</div>
+        <div class="prompt-box" id="p8b">Write a 3-email flash sale sequence for [PRODUCT] at [SALE PRICE] ending [DEADLINE]. Email 1 announces the sale and the reason; email 2 handles the main objection and adds proof; email 3 is a "last few hours" urgency email. Keep each short with one clear call to action.</div>
+        <button class="btn copy-btn" data-copy-target="p8b">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Last-chance post</div>
+        <div class="prompt-box" id="p8c">Write 3 short "last chance" social posts for my flash sale on [PRODUCT] ending tonight at [TIME]. Make the urgency real and specific, restate the offer and price, and end each with the link and a clear instruction to act now.</div>
+        <button class="btn copy-btn" data-copy-target="p8c">Copy Prompt</button>
+      </div>
+
+      <div class="warning"><strong>&#9888; Common Mistake to Avoid</strong>Don't fake urgency or extend the deadline. If buyers learn the timer never really ends, your sales lose all power. Honour every deadline so your audience trusts the next one.</div>
+
+      <div class="income-box"><div class="label">Realistic Income Range</div><div class="amount">$200 &ndash; $3,000 / sale</div></div>
+
+      <div class="print-row"><button class="btn" onclick="window.print()">&#128424; Print This Cheat Sheet</button></div>
+    </div>
+  </div>
+
+  <!-- SHEET 9: Coaching Client Income -->
+  <div class="sheet" id="s9">
+    <div class="cheat">
+      <div class="cheat-head">
+        <div>
+          <h2>Coaching Client Income</h2>
+          <p class="one-liner">Sell your knowledge as 1:1 or group coaching, using AI to handle marketing, onboarding, and session prep so you focus on clients.</p>
+        </div>
+        <div class="cheat-num">09</div>
+      </div>
+
+      <h3>Free Tools Needed</h3>
+      <ul class="tool-list"><li>Claude</li><li>Calendly (free)</li><li>Zoom (free)</li><li>Stripe / PayPal</li></ul>
+
+      <h3>5-Step Action Plan</h3>
+      <ol class="step-list">
+        <li>Define one specific outcome you help clients reach and who exactly it's for.</li>
+        <li>Use Claude to write your offer, pricing tiers, and a simple sales page or DM script.</li>
+        <li>Post client-attracting content and invite warm leads to a free discovery call.</li>
+        <li>Use an AI-prepped call framework to qualify, diagnose, and present your offer on the call.</li>
+        <li>Onboard with an AI-built welcome packet and session templates so delivery feels premium.</li>
+      </ol>
+
+      <h3>3 Most Important Prompts</h3>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Package your offer</div>
+        <div class="prompt-box" id="p9a">Help me package a coaching offer. I help [WHO] go from [STARTING POINT] to [DESIRED OUTCOME]. Suggest a clear offer name, what's included, a delivery format (1:1 or group), a recommended price, and a one-sentence promise I can lead with.</div>
+        <button class="btn copy-btn" data-copy-target="p9a">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Discovery call script</div>
+        <div class="prompt-box" id="p9b">Write a discovery call framework for selling my coaching offer [OFFER NAME] to [AUDIENCE]. Include rapport-building questions, questions that surface their real problem and the cost of not solving it, how to present my offer, and how to handle the "I need to think about it" objection without being pushy.</div>
+        <button class="btn copy-btn" data-copy-target="p9b">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Attract clients with content</div>
+        <div class="prompt-box" id="p9c">Write 10 social posts that attract coaching clients for [OFFER]. Audience: [AUDIENCE]. Mix posts that show the transformation, bust a common myth, share a client-style result, and end with a soft invitation to DM me or book a call.</div>
+        <button class="btn copy-btn" data-copy-target="p9c">Copy Prompt</button>
+      </div>
+
+      <div class="warning"><strong>&#9888; Common Mistake to Avoid</strong>Don't undercharge to feel "safe." Cheap coaching attracts uncommitted clients who don't do the work and don't get results. Price for the transformation and you'll get serious clients who refer others.</div>
+
+      <div class="income-box"><div class="label">Realistic Income Range</div><div class="amount">$1,000 &ndash; $15,000 / month</div></div>
+
+      <div class="print-row"><button class="btn" onclick="window.print()">&#128424; Print This Cheat Sheet</button></div>
+    </div>
+  </div>
+
+  <!-- SHEET 10: Passive Income Streams -->
+  <div class="sheet" id="s10">
+    <div class="cheat">
+      <div class="cheat-head">
+        <div>
+          <h2>Passive Income Streams</h2>
+          <p class="one-liner">Stack multiple "build once, earn repeatedly" assets with AI so income keeps flowing while you sleep.</p>
+        </div>
+        <div class="cheat-num">10</div>
+      </div>
+
+      <h3>Free Tools Needed</h3>
+      <ul class="tool-list"><li>Claude</li><li>Gumroad</li><li>YouTube / a blog</li><li>An email tool</li></ul>
+
+      <h3>5-Step Action Plan</h3>
+      <ol class="step-list">
+        <li>Pick 2-3 asset types you'll build: products, evergreen content, and an email funnel.</li>
+        <li>Use Claude to batch-create the first asset fully before starting the next.</li>
+        <li>Connect them: content sends people to your freebie, the freebie sells your product.</li>
+        <li>Automate delivery and the welcome sequence so sales need zero manual work.</li>
+        <li>Review numbers monthly; double down on the one stream earning the most per hour built.</li>
+      </ol>
+
+      <h3>3 Most Important Prompts</h3>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Map your stack</div>
+        <div class="prompt-box" id="p10a">I want to build a stack of passive income streams around [TOPIC] for [AUDIENCE]. Suggest a connected system of 3 assets (a free lead magnet, an evergreen content channel, and a paid product) and explain exactly how each one feeds the next.</div>
+        <button class="btn copy-btn" data-copy-target="p10a">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Create evergreen content</div>
+        <div class="prompt-box" id="p10b">Give me 20 evergreen content ideas about [TOPIC] for [AUDIENCE] that will stay relevant and keep getting found for years. For each, note the format (video, blog, post) and which of my products it could naturally lead into.</div>
+        <button class="btn copy-btn" data-copy-target="p10b">Copy Prompt</button>
+      </div>
+      <div class="prompt-wrap">
+        <div class="prompt-label">Automate the funnel</div>
+        <div class="prompt-box" id="p10c">Design a simple evergreen funnel for [PRODUCT] aimed at [AUDIENCE]. Map the steps from first content touch to freebie opt-in to automated email sequence to sale. Tell me exactly what to set up at each step so it runs without me.</div>
+        <button class="btn copy-btn" data-copy-target="p10c">Copy Prompt</button>
+      </div>
+
+      <div class="warning"><strong>&#9888; Common Mistake to Avoid</strong>Don't chase 10 streams at once. Half-built assets earn nothing. Finish and connect ONE complete stream that actually makes money before you start the next.</div>
+
+      <div class="income-box"><div class="label">Realistic Income Range</div><div class="amount">$300 &ndash; $8,000 / month</div></div>
+
+      <div class="print-row"><button class="btn" onclick="window.print()">&#128424; Print This Cheat Sheet</button></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* Tab switching */
+document.getElementById('tabNav').addEventListener('click', function(e){
+  var btn = e.target.closest('.tab-btn');
+  if (!btn) return;
+  var target = btn.dataset.tab;
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('.sheet').forEach(function(s){ s.classList.remove('active'); });
+  btn.classList.add('active');
+  var sheet = document.getElementById(target);
+  if (sheet) sheet.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+</script>
+</body>
+</html>

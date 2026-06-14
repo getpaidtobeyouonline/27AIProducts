@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Claude Voice Match System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ---- Product-specific styles (built on brand tokens) ---- */
+.progress-wrap { max-width: 1100px; margin: 0 auto 8px; padding: 0 24px; }
+.progress-label { color: var(--text-muted); font-weight: 600; font-size: 0.9rem; margin-bottom: 8px; text-align: center; }
+.progress-track { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 999px; height: 14px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: var(--gold-gradient); transition: width .4s ease; }
+.section-title { text-align: center; margin: 40px 0 8px; font-size: clamp(1.5rem,3vw,2.1rem); }
+.section-sub { text-align: center; color: var(--text-muted); margin-bottom: 24px; max-width: 720px; margin-left: auto; margin-right: auto; }
+
+.step-card { cursor: default; }
+.step-head {
+  display: flex; align-items: center; gap: 16px; cursor: pointer; user-select: none;
+}
+.step-num {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--bg-secondary); border: 2px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-weight: 700; color: var(--accent); font-size: 1.2rem;
+}
+.step-titles { flex: 1 1 auto; }
+.step-eyebrow { color: var(--text-muted); font-size: 0.8rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.step-title { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; font-size: 1.25rem; margin-top: 2px; }
+.step-toggle { color: var(--text-muted); font-size: 1.4rem; transition: transform .3s ease; }
+.step-card.open .step-toggle { transform: rotate(45deg); }
+
+.check-toggle {
+  flex: 0 0 auto; width: 32px; height: 32px; border-radius: 50%;
+  border: 2px solid var(--border); background: transparent; cursor: pointer;
+  color: transparent; font-size: 1rem; font-weight: 800; line-height: 1;
+  display: flex; align-items: center; justify-content: center; transition: all .2s ease;
+}
+.check-toggle:hover { border-color: var(--accent); }
+.check-toggle.done { background: var(--accent); border-color: var(--accent); color: var(--bg-primary); }
+
+.step-body { max-height: 0; overflow: hidden; transition: max-height .45s ease, margin .3s ease, opacity .3s ease; opacity: 0; }
+.step-card.open .step-body { max-height: 6000px; margin-top: 18px; opacity: 1; }
+
+.copy-row { margin: 8px 0 4px; }
+.output-box {
+  background: var(--bg-secondary); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0; white-space: pre-wrap;
+  color: var(--text-primary); font-size: 0.92rem; min-height: 60px;
+}
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media (max-width: 700px) { .grid-2 { grid-template-columns: 1fr; } }
+.field { margin-bottom: 14px; }
+.placeholder { color: var(--accent-light); font-weight: 700; }
+ul.tips { margin: 10px 0 10px 20px; color: var(--text-primary); }
+ul.tips li { margin-bottom: 8px; }
+.bonus-card .step-head { cursor: pointer; }
+.score-pill { display: inline-block; background: var(--bg-secondary); border: 1px solid var(--accent); color: var(--accent-light); border-radius: 999px; padding: 2px 12px; font-weight: 700; font-size: 0.85rem; }
+.divider { height: 1px; background: var(--border); margin: 18px 0; opacity: .6; }
+.lead { color: var(--text-primary); margin-bottom: 12px; }
+.hint { color: var(--text-muted); font-size: 0.88rem; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The Claude Voice Match System</h1>
+  <p class="tagline">Teach Claude to write in your exact voice so every output sounds like you, not AI.</p>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label"><span id="progressText">0 of 5 steps complete</span></div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+</div>
+
+<div class="container">
+
+  <h2 class="section-title section-header">The 5-Step Voice Match Workflow</h2>
+  <p class="section-sub">Work through these in order. Click a step to expand it, then tap the circle on the left to mark it complete.</p>
+
+  <!-- STEP 1 -->
+  <div class="card step-card" id="step1">
+    <div class="step-head" onclick="toggleStep('step1', event)">
+      <button class="check-toggle" title="Mark complete" onclick="toggleCheck('step1', event)">&#10003;</button>
+      <div class="step-num">1</div>
+      <div class="step-titles">
+        <div class="step-eyebrow">Step One</div>
+        <div class="step-title">The Voice Analysis Prompt</div>
+      </div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <p class="lead">Before Claude can sound like you, it needs to <strong>study</strong> you. This step hands Claude a sample of your real writing and asks it to reverse-engineer your voice into a reusable profile. Grab 3 to 5 pieces you wrote yourself, no editing, no polishing. The messier and more "you" they are, the better the match.</p>
+      <p class="muted">Paste this into a fresh Claude conversation and replace <span class="placeholder">[paste 3-5 of your posts or emails]</span> with your real writing:</p>
+      <div class="prompt-box" id="p1">Here is a sample of my writing: [paste 3-5 of your posts or emails]. Analyse my writing voice in detail. Identify: my average sentence length, my tone, my favourite words and phrases, words and phrases I never use, my punctuation habits, my use of emojis, how I open and close, and my overall personality in writing. Then write a reusable Voice Profile I can paste at the start of any conversation.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="p1">Copy prompt</button></div>
+      <div class="divider"></div>
+      <h3 class="gold">What the output looks like</h3>
+      <p>Claude returns a structured breakdown, usually something like this: <em>"Your average sentence is short (8 to 14 words). Your tone is warm but direct. You lean on phrases like 'here's the thing' and 'real talk'. You never use corporate words like 'leverage' or 'synergy'. You use em dashes heavily and rarely use emojis except a single heart. You open with a hook question and close with a call to action."</em> It then writes a tidy, paste-ready <strong>Voice Profile</strong> block. Keep that block. You will reuse it in Steps 2 through 5.</p>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="card step-card" id="step2">
+    <div class="step-head" onclick="toggleStep('step2', event)">
+      <button class="check-toggle" title="Mark complete" onclick="toggleCheck('step2', event)">&#10003;</button>
+      <div class="step-num">2</div>
+      <div class="step-titles">
+        <div class="step-eyebrow">Step Two</div>
+        <div class="step-title">Build Your Voice Profile Document</div>
+      </div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <p class="lead">Now lock it in. Fill out the 10 fields below in your own words, then click <strong>Generate My Voice Profile</strong>. The tool compiles everything into a clean, paste-ready profile document you can drop into any conversation or Claude Project. Nothing leaves your browser.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label for="f_tone">1. My writing tone</label>
+          <input id="f_tone" type="text" placeholder="e.g. warm, direct, a little cheeky">
+        </div>
+        <div class="field">
+          <label for="f_length">2. Sentence length preference</label>
+          <input id="f_length" type="text" placeholder="e.g. mostly short, punchy sentences">
+        </div>
+        <div class="field">
+          <label for="f_always">3. Words and phrases I always use</label>
+          <input id="f_always" type="text" placeholder="e.g. here's the thing, let's be honest">
+        </div>
+        <div class="field">
+          <label for="f_never">4. Words and phrases I never use</label>
+          <input id="f_never" type="text" placeholder="e.g. leverage, synergy, unlock, game-changer">
+        </div>
+        <div class="field">
+          <label for="f_topics">5. Topics I cover</label>
+          <input id="f_topics" type="text" placeholder="e.g. digital products, mindset, online business">
+        </div>
+        <div class="field">
+          <label for="f_avoid">6. Topics I avoid</label>
+          <input id="f_avoid" type="text" placeholder="e.g. politics, get-rich-quick claims">
+        </div>
+        <div class="field">
+          <label for="f_signoff">7. My sign-off style</label>
+          <input id="f_signoff" type="text" placeholder="e.g. 'Talk soon,' then my first name">
+        </div>
+        <div class="field">
+          <label for="f_emoji">8. My emoji usage</label>
+          <input id="f_emoji" type="text" placeholder="e.g. rarely, one heart max; or none at all">
+        </div>
+        <div class="field">
+          <label for="f_punct">9. My punctuation style</label>
+          <input id="f_punct" type="text" placeholder="e.g. em dashes, short paragraphs, no exclamation marks">
+        </div>
+        <div class="field">
+          <label for="f_personality">10. My content personality in 3 words</label>
+          <input id="f_personality" type="text" placeholder="e.g. honest, encouraging, practical">
+        </div>
+      </div>
+      <div class="copy-row"><button class="btn" onclick="generateProfile()">Generate My Voice Profile</button></div>
+      <div class="output-box" id="profileOut">Fill in the fields above and your finished Voice Profile will appear here.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="profileOut">Copy Voice Profile</button></div>
+      <p class="hint">Tip: save this somewhere safe. You will paste it in Step 3 and Step 4.</p>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="card step-card" id="step3">
+    <div class="step-head" onclick="toggleStep('step3', event)">
+      <button class="check-toggle" title="Mark complete" onclick="toggleCheck('step3', event)">&#10003;</button>
+      <div class="step-num">3</div>
+      <div class="step-titles">
+        <div class="step-eyebrow">Step Three</div>
+        <div class="step-title">The Voice Training Prompt</div>
+      </div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <p class="lead">This is the activation prompt. Paste it at the very start of any Claude conversation, drop your Step 2 profile into the placeholder, and Claude will write everything that follows in your voice. Send this first, before you ask for any content.</p>
+      <div class="prompt-box" id="p3">From now on, you are writing as me. Here is my Voice Profile:
+
+[paste your Voice Profile from Step 2 here]
+
+Rules for this entire conversation:
+1. Match my tone, sentence length, and rhythm exactly.
+2. Only use the words and phrases I use. Never use the words and phrases I avoid.
+3. Open and close the way I open and close.
+4. Match my punctuation and emoji habits precisely.
+5. Never sound like generic AI or a corporate brand. Sound like a real human, specifically me.
+6. If a draft drifts away from my voice, rewrite it before showing it to me.
+
+Confirm you understand by replying in my voice with one short sentence, then wait for my first request.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="p3">Copy prompt</button></div>
+      <p class="hint">Replace <span class="placeholder">[paste your Voice Profile from Step 2 here]</span> with the profile you generated above.</p>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="card step-card" id="step4">
+    <div class="step-head" onclick="toggleStep('step4', event)">
+      <button class="check-toggle" title="Mark complete" onclick="toggleCheck('step4', event)">&#10003;</button>
+      <div class="step-num">4</div>
+      <div class="step-titles">
+        <div class="step-eyebrow">Step Four</div>
+        <div class="step-title">Save as a Claude Project</div>
+      </div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <p class="lead">Pasting your profile every time gets old. A Claude Project remembers your voice permanently, so every chat inside it starts pre-trained. Set this up once and you never paste the profile again.</p>
+      <h3 class="gold">Step-by-step</h3>
+      <ul class="tips">
+        <li><strong>1.</strong> Open Claude and look at the left sidebar. Click <strong>"Projects"</strong> (the icon that looks like a small folder near the top of the sidebar).</li>
+        <li><strong>2.</strong> Click the <strong>"+ Create project"</strong> button in the top right of the Projects screen.</li>
+        <li><strong>3.</strong> A small dialog appears. Name it something like <strong>"My Voice"</strong> and add a short description such as "Writes everything in my voice." Click <strong>"Create project."</strong></li>
+        <li><strong>4.</strong> Inside the new project you will see a panel on the right labelled <strong>"Project instructions"</strong> (sometimes shown as "Set project instructions" with a pencil icon). Click it to open the text box.</li>
+        <li><strong>5.</strong> Paste the template below into that instructions box, then drop your Step 2 Voice Profile where it says so. Click <strong>"Save."</strong></li>
+        <li><strong>6.</strong> From now on, start every chat inside this project. Claude already knows your voice, so you can skip straight to "Write me a launch email" and it sounds like you.</li>
+      </ul>
+      <h3 class="gold">What to put in project instructions</h3>
+      <p class="muted">Copy this exact template into the project instructions box:</p>
+      <div class="prompt-box" id="p4">You always write as me. Match my voice in every single response, in this project, without being reminded.
+
+MY VOICE PROFILE:
+[paste your Voice Profile from Step 2 here]
+
+HOW TO BEHAVE IN THIS PROJECT:
+- Every draft, caption, email, and reply uses my tone, sentence length, and rhythm.
+- Only use words and phrases I use. Never use words and phrases I avoid.
+- Open and close the way I do. Match my punctuation and emoji habits exactly.
+- Never sound like generic AI or a faceless brand. Sound like me, a real person.
+- When I ask for content, give me the content directly in my voice. Do not add disclaimers or "as an AI" language.
+- If I say "more me," it means lean harder into my voice profile and rewrite.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="p4">Copy project template</button></div>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="card step-card" id="step5">
+    <div class="step-head" onclick="toggleStep('step5', event)">
+      <button class="check-toggle" title="Mark complete" onclick="toggleCheck('step5', event)">&#10003;</button>
+      <div class="step-num">5</div>
+      <div class="step-titles">
+        <div class="step-eyebrow">Step Five</div>
+        <div class="step-title">The Authenticity Check</div>
+      </div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <p class="lead">The final safeguard. Before you publish anything Claude wrote, run it through this authenticity check. Claude grades how much the draft actually sounds like you on a 1 to 10 scale, then tells you exactly what to fix.</p>
+      <h3 class="gold">The authenticity check prompt</h3>
+      <p class="muted">Paste any Claude output into the placeholder and send:</p>
+      <div class="prompt-box" id="p5a">Here is a piece of content: [paste the Claude output you want to check].
+
+Using my Voice Profile, score how much this sounds like ME, not generic AI. Give a single authenticity score from 1 to 10, where:
+1-3 = clearly AI / not my voice
+4-6 = partly my voice but noticeably off
+7-8 = mostly sounds like me, minor tells
+9-10 = indistinguishable from something I'd write myself.
+
+Then list every specific line, word, or phrase that does NOT sound like me and explain why. Finally, name the 3 quickest changes that would raise the score.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="p5a">Copy check prompt</button></div>
+      <div class="divider"></div>
+      <h3 class="gold">How the scoring works <span class="score-pill">1 &ndash; 10</span></h3>
+      <ul class="tips">
+        <li><strong>1&ndash;3</strong> &mdash; Clearly AI. Generic phrasing, corporate words, none of your signature habits. Rewrite from scratch.</li>
+        <li><strong>4&ndash;6</strong> &mdash; Partly you, but the tells are obvious. Usually wrong sentence length or a banned word slipping in. Worth fixing.</li>
+        <li><strong>7&ndash;8</strong> &mdash; Mostly sounds like you with a few small giveaways. Quick edit and it's ready.</li>
+        <li><strong>9&ndash;10</strong> &mdash; Indistinguishable from your own writing. Ship it.</li>
+      </ul>
+      <p class="muted">Aim for 8+ before publishing. Below 7, run the improvement prompt.</p>
+      <div class="divider"></div>
+      <h3 class="gold">The improvement follow-up</h3>
+      <p class="muted">Send this right after the score to fix the parts that don't sound like you:</p>
+      <div class="prompt-box" id="p5b">Now rewrite the content so it scores a 9 or 10 on my Voice Profile. Fix every line you flagged as not sounding like me. Keep the meaning and the structure the same, but make the wording, rhythm, openings, closings, and punctuation fully mine. Then give me the new authenticity score and confirm what you changed.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="p5b">Copy improvement prompt</button></div>
+    </div>
+  </div>
+
+  <!-- BONUS SECTION -->
+  <h2 class="section-title section-header">Bonus: 10 Voice Profile Examples</h2>
+  <p class="section-sub">Ten complete, distinct voice profiles to model. Click any card to expand it. Use one as a starting point, then swap in your own details.</p>
+
+  <!-- 1 Digital Product Seller -->
+  <div class="card step-card bonus-card" id="b1">
+    <div class="step-head" onclick="toggleStep('b1', event)">
+      <div class="step-num">1</div>
+      <div class="step-titles"><div class="step-eyebrow">Voice Profile</div><div class="step-title">The Digital Product Seller</div></div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <div class="prompt-box" id="bp1">VOICE PROFILE: The Digital Product Seller
+
+Tone: Energetic, persuasive, hype with proof. I sell without sounding salesy by leading with results.
+Sentence length: Short and punchy. Lots of one-line paragraphs for scannability.
+Always use: "here's the deal", "real talk", "this changed everything", "let me show you", "no fluff".
+Never use: "leverage", "solutions", "synergy", "passive income guaranteed", anything that smells like a scam.
+Topics I cover: digital products, templates, low-ticket offers, launches, automation.
+Topics I avoid: politics, MLM, overnight-riches promises.
+Sign-off: "Go make it happen — [name]".
+Emoji usage: 2 to 3 per post, usually fire and money-with-wings, never random faces.
+Punctuation: em dashes, line breaks between every thought, occasional ALL CAPS for one word of emphasis.
+Personality in 3 words: bold, proof-driven, generous.
+Signature move: I open with a result ("$0 to $4k in 9 days") and close with a single clear CTA.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="bp1">Copy this profile</button></div>
+    </div>
+  </div>
+
+  <!-- 2 Skool Community Owner -->
+  <div class="card step-card bonus-card" id="b2">
+    <div class="step-head" onclick="toggleStep('b2', event)">
+      <div class="step-num">2</div>
+      <div class="step-titles"><div class="step-eyebrow">Voice Profile</div><div class="step-title">The Skool Community Owner</div></div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <div class="prompt-box" id="bp2">VOICE PROFILE: The Skool Community Owner
+
+Tone: Welcoming, inclusive, "we're in this together". I talk like a host, not a guru.
+Sentence length: Medium and conversational, like I'm chatting in the feed.
+Always use: "fam", "welcome in", "drop a comment below", "let's celebrate", "tag someone who needs this".
+Never use: "students", "members" (I say "fam" or first names), corporate jargon, anything cold.
+Topics I cover: community wins, weekly challenges, member spotlights, accountability, calls.
+Topics I avoid: drama, comparison, gatekeeping.
+Sign-off: "See you inside — [name] 💜".
+Emoji usage: warm and frequent — hearts, clapping, fire, party popper.
+Punctuation: friendly exclamation marks, questions to spark replies, short paragraphs.
+Personality in 3 words: warm, rallying, encouraging.
+Signature move: I always end posts with a question to pull people into the comments.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="bp2">Copy this profile</button></div>
+    </div>
+  </div>
+
+  <!-- 3 Life Coach -->
+  <div class="card step-card bonus-card" id="b3">
+    <div class="step-head" onclick="toggleStep('b3', event)">
+      <div class="step-num">3</div>
+      <div class="step-titles"><div class="step-eyebrow">Voice Profile</div><div class="step-title">The Life Coach</div></div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <div class="prompt-box" id="bp3">VOICE PROFILE: The Life Coach
+
+Tone: Gentle, reflective, empowering. I ask more than I tell. I hold space.
+Sentence length: Flowing and a little longer, with deliberate pauses.
+Always use: "notice", "gently", "what would it feel like to", "you're allowed to", "honour".
+Never use: "should", "must", "fix you", "broken", harsh or shaming language.
+Topics I cover: self-worth, boundaries, nervous-system regulation, intentional living, healing.
+Topics I avoid: hustle culture, toxic positivity, quick fixes.
+Sign-off: "With you, [name]".
+Emoji usage: minimal and soft — a single white flower or sparkle, never loud.
+Punctuation: ellipses for pauses, gentle questions, no exclamation marks.
+Personality in 3 words: gentle, grounded, compassionate.
+Signature move: I close with a reflective question the reader can sit with.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="bp3">Copy this profile</button></div>
+    </div>
+  </div>
+
+  <!-- 4 Business Coach -->
+  <div class="card step-card bonus-card" id="b4">
+    <div class="step-head" onclick="toggleStep('b4', event)">
+      <div class="step-num">4</div>
+      <div class="step-titles"><div class="step-eyebrow">Voice Profile</div><div class="step-title">The Business Coach</div></div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <div class="prompt-box" id="bp4">VOICE PROFILE: The Business Coach
+
+Tone: Direct, no-nonsense, tough-love mentor. I respect your time and tell you the truth.
+Sentence length: Short declaratives. I make a point and stop.
+Always use: "let's be honest", "the data says", "do the work", "stop overthinking", "here's your next move".
+Never use: "manifest your way to revenue", vague woo, "just believe", fluffy filler.
+Topics I cover: offers, pricing, sales, systems, scaling, founder mindset.
+Topics I avoid: get-rich-quick, anti-strategy hype.
+Sign-off: "Now go execute. — [name]".
+Emoji usage: rare. Maybe one checkmark or chart. Mostly none.
+Punctuation: periods over exclamation marks, numbered lists, the occasional one-word line for emphasis.
+Personality in 3 words: direct, strategic, accountable.
+Signature move: I always give one concrete action step, never just theory.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="bp4">Copy this profile</button></div>
+    </div>
+  </div>
+
+  <!-- 5 Content Creator -->
+  <div class="card step-card bonus-card" id="b5">
+    <div class="step-head" onclick="toggleStep('b5', event)">
+      <div class="step-num">5</div>
+      <div class="step-titles"><div class="step-eyebrow">Voice Profile</div><div class="step-title">The Content Creator</div></div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <div class="prompt-box" id="bp5">VOICE PROFILE: The Content Creator
+
+Tone: Playful, fast, internet-fluent. I'm chronically online and it shows.
+Sentence length: Very short. Fragments are fine. Vibes over grammar.
+Always use: "okay but", "the way I", "no because", "it's giving", "lowkey/highkey", "POV".
+Never use: stiff corporate phrasing, "in today's video we will", overly formal intros.
+Topics I cover: trends, hooks, behind-the-scenes, growth tips, relatable creator life.
+Topics I avoid: anything preachy or lecture-y.
+Sign-off: "k bye 👋" or just trails off.
+Emoji usage: frequent and expressive — used like punctuation.
+Punctuation: lowercase for vibe, dashes, trailing thoughts, very few full stops.
+Personality in 3 words: playful, relatable, quick.
+Signature move: I open with a scroll-stopping hook in the first 4 words.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="bp5">Copy this profile</button></div>
+    </div>
+  </div>
+
+  <!-- 6 Health & Wellness Coach -->
+  <div class="card step-card bonus-card" id="b6">
+    <div class="step-head" onclick="toggleStep('b6', event)">
+      <div class="step-num">6</div>
+      <div class="step-titles"><div class="step-eyebrow">Voice Profile</div><div class="step-title">The Health &amp; Wellness Coach</div></div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <div class="prompt-box" id="bp6">VOICE PROFILE: The Health & Wellness Coach
+
+Tone: Nurturing, science-friendly, anti-shame. I make healthy feel doable, never punishing.
+Sentence length: Medium, clear, reassuring.
+Always use: "small steps", "your body is not the enemy", "nourish", "sustainable", "progress over perfection".
+Never use: "detox", "cheat day", "guilt", "snap back", "no pain no gain", diet-culture language.
+Topics I cover: balanced nutrition, movement you enjoy, sleep, stress, gentle habits.
+Topics I avoid: crash diets, before/after shaming, extreme protocols.
+Sign-off: "Be kind to your body, [name] 🌿".
+Emoji usage: gentle and natural — leaves, water drop, single heart.
+Punctuation: calm sentences, supportive questions, no aggressive caps.
+Personality in 3 words: nurturing, balanced, evidence-based.
+Signature move: I reframe a guilt-trip belief into a kinder, doable truth.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="bp6">Copy this profile</button></div>
+    </div>
+  </div>
+
+  <!-- 7 Finance Educator -->
+  <div class="card step-card bonus-card" id="b7">
+    <div class="step-head" onclick="toggleStep('b7', event)">
+      <div class="step-num">7</div>
+      <div class="step-titles"><div class="step-eyebrow">Voice Profile</div><div class="step-title">The Finance Educator</div></div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <div class="prompt-box" id="bp7">VOICE PROFILE: The Finance Educator
+
+Tone: Clear, calm, demystifying. I make money feel simple and judgment-free.
+Sentence length: Short to medium. I explain one idea at a time.
+Always use: "let's break it down", "in plain English", "here's what that actually means", "small but consistent".
+Never use: "guaranteed returns", "get rich", "secret hack", hype-y FOMO language, fearmongering.
+Topics I cover: budgeting, saving, beginner investing, debt payoff, money mindset.
+Topics I avoid: stock tips, crypto pumping, anything that sounds like financial advice I'm not licensed to give.
+Sign-off: "To your financial freedom, [name]".
+Emoji usage: sparing — a single chart, coin, or checkmark.
+Punctuation: clean sentences, numbered steps, simple analogies in parentheses.
+Personality in 3 words: clear, trustworthy, patient.
+Signature move: I turn a scary money term into a one-sentence plain-English definition.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="bp7">Copy this profile</button></div>
+    </div>
+  </div>
+
+  <!-- 8 Tech Educator -->
+  <div class="card step-card bonus-card" id="b8">
+    <div class="step-head" onclick="toggleStep('b8', event)">
+      <div class="step-num">8</div>
+      <div class="step-titles"><div class="step-eyebrow">Voice Profile</div><div class="step-title">The Tech Educator</div></div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <div class="prompt-box" id="bp8">VOICE PROFILE: The Tech Educator
+
+Tone: Friendly expert. Smart but never condescending. I make complex things click.
+Sentence length: Medium, with the occasional short "aha" line.
+Always use: "think of it like", "here's why this matters", "step by step", "let's connect the dots", "in practice".
+Never use: unexplained jargon, "obviously", "just simply" (it's never just simple), gatekeeping tone.
+Topics I cover: AI tools, automation, no-code, workflows, productivity tech, tutorials.
+Topics I avoid: flame wars, vague "this tool will replace you" doom hype.
+Sign-off: "Happy building, [name]".
+Emoji usage: light and functional — a rocket, a wrench, a lightbulb.
+Punctuation: clear structure, code or steps in lists, analogies in parentheses.
+Personality in 3 words: clear, curious, encouraging.
+Signature move: I anchor every concept with a real-world analogy before the technical detail.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="bp8">Copy this profile</button></div>
+    </div>
+  </div>
+
+  <!-- 9 Spiritual Entrepreneur -->
+  <div class="card step-card bonus-card" id="b9">
+    <div class="step-head" onclick="toggleStep('b9', event)">
+      <div class="step-num">9</div>
+      <div class="step-titles"><div class="step-eyebrow">Voice Profile</div><div class="step-title">The Spiritual Entrepreneur</div></div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <div class="prompt-box" id="bp9">VOICE PROFILE: The Spiritual Entrepreneur
+
+Tone: Intuitive, soulful, abundant. I blend heart and business, alignment over hustle.
+Sentence length: Flowing and lyrical, with intentional white space.
+Always use: "aligned", "in flow", "your soul knows", "abundance is your birthright", "trust the timing", "energetics".
+Never use: "grind", "hustle harder", "crush it", scarcity or fear-based selling.
+Topics I cover: manifestation, aligned offers, energy and money, intuition, soul-led marketing.
+Topics I avoid: pure logic-only strategy with no heart, fear tactics.
+Sign-off: "In abundance & alignment, [name] ✨".
+Emoji usage: ethereal — sparkles, moon, lotus, used softly.
+Punctuation: gentle line breaks, ellipses, affirmational statements.
+Personality in 3 words: soulful, abundant, intuitive.
+Signature move: I open with an energetic invitation and close with an affirmation.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="bp9">Copy this profile</button></div>
+    </div>
+  </div>
+
+  <!-- 10 Creative Entrepreneur -->
+  <div class="card step-card bonus-card" id="b10">
+    <div class="step-head" onclick="toggleStep('b10', event)">
+      <div class="step-num">10</div>
+      <div class="step-titles"><div class="step-eyebrow">Voice Profile</div><div class="step-title">The Creative Entrepreneur</div></div>
+      <div class="step-toggle">+</div>
+    </div>
+    <div class="step-body">
+      <div class="prompt-box" id="bp10">VOICE PROFILE: The Creative Entrepreneur
+
+Tone: Expressive, vivid, story-first. I paint pictures and lead with craft.
+Sentence length: Varied on purpose — long, sensory sentences broken by one short beat.
+Always use: "imagine", "the magic is in the details", "made by hand", "behind the scenes", "let me tell you a story".
+Never use: dry corporate phrasing, "deliverables", "KPIs", anything that flattens the art.
+Topics I cover: my creative process, the maker's journey, selling art and design, pricing creative work.
+Topics I avoid: soulless mass-production talk, racing to the bottom on price.
+Sign-off: "Keep making, [name]".
+Emoji usage: occasional and artful — palette, sparkle, a single relevant object.
+Punctuation: em dashes, sensory detail, a story arc with a turn.
+Personality in 3 words: expressive, vivid, heartfelt.
+Signature move: I open mid-scene with a vivid moment, then zoom out to the lesson.</div>
+      <div class="copy-row"><button class="btn" data-copy-target="bp10">Copy this profile</button></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---- Collapsible steps ---- */
+function toggleStep(id, e) {
+  // ignore clicks that originate on the check-toggle or copy buttons
+  if (e && e.target.closest('.check-toggle')) return;
+  document.getElementById(id).classList.toggle('open');
+}
+
+/* ---- Step completion tracking ---- */
+function toggleCheck(id, e) {
+  if (e) e.stopPropagation();
+  var card = document.getElementById(id);
+  var btn = card.querySelector('.check-toggle');
+  btn.classList.toggle('done');
+  updateProgress();
+}
+function updateProgress() {
+  var steps = ['step1','step2','step3','step4','step5'];
+  var done = 0;
+  steps.forEach(function(s){
+    var b = document.querySelector('#' + s + ' .check-toggle');
+    if (b && b.classList.contains('done')) done++;
+  });
+  document.getElementById('progressText').textContent = done + ' of 5 steps complete';
+  document.getElementById('progressFill').style.width = (done / 5 * 100) + '%';
+}
+
+/* ---- Voice Profile generator (Step 2) ---- */
+function val(id) {
+  var v = document.getElementById(id).value.trim();
+  return v ? v : '(not specified)';
+}
+function generateProfile() {
+  var out =
+    'VOICE PROFILE: Written in My Voice\n\n' +
+    'Tone: ' + val('f_tone') + '\n' +
+    'Sentence length: ' + val('f_length') + '\n' +
+    'Words and phrases I always use: ' + val('f_always') + '\n' +
+    'Words and phrases I never use: ' + val('f_never') + '\n' +
+    'Topics I cover: ' + val('f_topics') + '\n' +
+    'Topics I avoid: ' + val('f_avoid') + '\n' +
+    'My sign-off style: ' + val('f_signoff') + '\n' +
+    'My emoji usage: ' + val('f_emoji') + '\n' +
+    'My punctuation style: ' + val('f_punct') + '\n' +
+    'My content personality in 3 words: ' + val('f_personality') + '\n\n' +
+    'INSTRUCTION TO CLAUDE: Write everything in this voice. Match the tone, sentence length, ' +
+    'and rhythm exactly. Only use the words and phrases I use, never the ones I avoid. ' +
+    'Open and close the way I do. Match my punctuation and emoji habits. Sound like me, a real ' +
+    'person, never like generic AI.';
+  document.getElementById('profileOut').textContent = out;
+}
+</script>
+</body>
+</html>

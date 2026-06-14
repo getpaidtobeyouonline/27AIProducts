@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Prompt Chaining Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #C7BCDD;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --white-glow: rgba(255, 255, 255, 0.18);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px var(--white-glow); }
+.btn.copied { background: #EDE9F5; }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ---- Product-specific styles ---- */
+.intro-card h2 { color: #fff; font-size: 1.5rem; margin-bottom: 12px; }
+.intro-card p { color: var(--text-muted); margin-bottom: 12px; }
+.intro-card .flow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+  margin-top: 16px; justify-content: center;
+}
+.intro-card .flow .pill {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 999px; padding: 8px 16px; color: #fff; font-weight: 600; font-size: 0.9rem;
+}
+.intro-card .flow .arrow { color: var(--accent); font-weight: 800; }
+
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 auto 28px; max-width: 900px; }
+.filter-btn {
+  background: var(--bg-card); color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 8px 18px; cursor: pointer; font-family: 'Nunito', sans-serif;
+  font-weight: 600; font-size: 0.9rem; transition: all .2s ease;
+}
+.filter-btn:hover { color: #fff; box-shadow: 0 0 14px var(--purple-glow); }
+.filter-btn.active { background: var(--accent); color: var(--bg-primary); font-weight: 800; }
+
+.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+.recipe-card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px; padding: 22px; cursor: pointer;
+  transition: box-shadow .3s ease, transform .2s ease;
+  display: flex; flex-direction: column;
+}
+.recipe-card:hover { box-shadow: 0 0 30px var(--purple-glow); transform: translateY(-3px); }
+.recipe-card .num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Playfair Display', serif; font-weight: 900; font-size: 1.1rem;
+  margin-bottom: 14px;
+}
+.recipe-card h3 { color: #fff; font-size: 1.15rem; margin-bottom: 8px; }
+.recipe-card p { color: var(--text-muted); font-size: 0.92rem; flex-grow: 1; }
+.recipe-card .meta {
+  margin-top: 14px; display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.82rem; color: var(--text-muted);
+}
+.recipe-card .tag {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-radius: 999px; padding: 3px 12px; color: #fff; font-weight: 600;
+}
+.recipe-card .open-hint { color: var(--accent); font-weight: 800; }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(8, 4, 18, 0.82);
+  z-index: 2000; display: none; align-items: flex-start; justify-content: center;
+  padding: 40px 16px; overflow-y: auto;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--bg-primary); border: 1px solid var(--border);
+  border-top: 4px solid var(--accent); border-radius: 14px;
+  max-width: 760px; width: 100%; padding: 30px; position: relative;
+  box-shadow: 0 0 50px var(--purple-glow);
+}
+.modal-close {
+  position: absolute; top: 16px; right: 18px;
+  background: none; border: none; color: var(--text-muted);
+  font-size: 1.8rem; cursor: pointer; line-height: 1; transition: color .2s ease;
+}
+.modal-close:hover { color: #fff; }
+.modal h2 { color: #fff; font-size: 1.6rem; margin-bottom: 8px; padding-right: 30px; }
+.modal .modal-sub { color: var(--text-muted); margin-bottom: 18px; }
+.step {
+  background: var(--bg-card); border-left: 3px solid var(--accent);
+  border-radius: 10px; padding: 18px; margin-bottom: 16px;
+}
+.step .step-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.step .step-num {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 30px; height: 30px; border-radius: 50%;
+  background: var(--accent); color: var(--bg-primary);
+  font-weight: 800; font-size: 0.9rem;
+}
+.step h4 { color: #fff; font-family: 'Playfair Display', serif; font-size: 1.1rem; }
+.step .produces { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 6px; }
+.step .produces strong { color: var(--accent-light); }
+.step .prompt-note { color: var(--text-muted); font-size: 0.82rem; font-style: italic; margin-top: 8px; }
+.step .step-copy { padding: 8px 16px; font-size: 0.85rem; margin-top: 4px; }
+.modal-actions { margin-top: 8px; text-align: center; }
+.modal-actions .btn { width: 100%; }
+@media (max-width: 768px) { .modal { padding: 22px; } }
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>The AI Prompt Chaining Playbook</h1>
+  <p class="tagline">12 prompt-chain recipes where each step feeds the next — to produce big deliverables start to finish</p>
+</div>
+
+<div class="container">
+
+  <div class="card intro-card">
+    <h2>What is prompt chaining (and why it beats one giant prompt)</h2>
+    <p>Prompt chaining means breaking a big deliverable into a sequence of focused prompts, where <strong style="color:#fff;">each step's output becomes the next step's input</strong>. Instead of asking Claude to "write my whole launch" in one shot, you guide it through research → structure → draft → polish.</p>
+    <p>One giant prompt forces the model to juggle every decision at once, so quality drifts and details get dropped. A chain lets you review and steer at each stage, keep what's good, and feed clean inputs forward — so the final result is sharper, more consistent, and actually usable.</p>
+    <p class="muted" style="margin-bottom:0;"><strong style="color:var(--accent-light);">How to use this playbook:</strong> click a recipe, run each step in order, and paste the previous step's output where the prompt tells you to. Copy a single step, or grab the entire chain at once.</p>
+    <div class="flow">
+      <span class="pill">Step 1 output</span><span class="arrow">&rarr;</span>
+      <span class="pill">feeds Step 2</span><span class="arrow">&rarr;</span>
+      <span class="pill">feeds Step 3</span><span class="arrow">&rarr;</span>
+      <span class="pill">Finished deliverable</span>
+    </div>
+  </div>
+
+  <div class="filter-bar" id="filterBar"></div>
+
+  <div class="recipe-grid" id="recipeGrid"></div>
+
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button class="modal-close" id="modalClose" aria-label="Close">&times;</button>
+    <h2 id="modalTitle"></h2>
+    <p class="modal-sub" id="modalSub"></p>
+    <div id="modalSteps"></div>
+    <div class="modal-actions">
+      <button class="btn" id="copyChainBtn">Copy Entire Chain</button>
+    </div>
+  </div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---------- Recipe data ---------- */
+var PREV = "[PASTE THE OUTPUT FROM THE PREVIOUS STEP HERE]";
+var RECIPES = [
+  {
+    id: 1, category: "Products", tag: "Digital Product",
+    title: "Build a Complete Digital Product",
+    summary: "Go from a fuzzy idea to a fully outlined, written, and packaged digital product ready to sell.",
+    steps: [
+      { title: "Validate & define the product", produces: "A sharp product concept, who it's for, and the exact problem it solves",
+        prompt: "I want to create a digital product. My rough idea is: [DESCRIBE YOUR IDEA]. My audience is [WHO YOU SERVE].\n\nAct as a digital product strategist. Help me sharpen this into a sellable product. Give me: (1) a one-sentence product concept, (2) the specific person it's for, (3) the painful problem it solves, (4) the transformation/outcome it delivers, and (5) 3 possible formats (e.g. workbook, mini-course, template pack) with a pro/con for each. Recommend the best format and why." },
+      { title: "Outline the full product", produces: "A complete section-by-section outline based on the chosen concept",
+        prompt: "Here is the product concept and format we agreed on:\n\n" + PREV + "\n\nNow create a detailed outline for this product. Break it into modules/sections. For each section give me: the title, the key outcome for the reader, and 3-5 bullet points of what it must cover. Order it as a logical journey from where the buyer starts to the transformation they want." },
+      { title: "Write the content", produces: "Fully written copy for each section of the outline",
+        prompt: "Here is the approved outline:\n\n" + PREV + "\n\nWrite the full content for Section 1 only, in a warm, clear, encouraging voice. Use short paragraphs, practical steps, and an example. End with a quick action step. When I say 'next', write the following section the same way, staying consistent with what you've already written." },
+      { title: "Name, package & price it", produces: "A product name, subtitle, bonus ideas, and pricing recommendation",
+        prompt: "Based on the finished product content here:\n\n" + PREV + "\n\nGive me: (1) 8 product name options with a short subtitle each, (2) 3 bonus add-ons that would increase the value, (3) a recommended price point with reasoning, and (4) a 2-sentence description I can use on a sales page." }
+    ]
+  },
+  {
+    id: 2, category: "Email", tag: "Email Sequence",
+    title: "Write a Full Launch Email Sequence",
+    summary: "Plan and write a complete launch sequence that builds anticipation, opens the cart, and closes sales.",
+    steps: [
+      { title: "Map the launch strategy", produces: "A day-by-day launch plan with the angle of each email",
+        prompt: "I'm launching [PRODUCT/OFFER] to [AUDIENCE] at [PRICE]. The cart is open for [X DAYS].\n\nAct as a launch strategist. Map out a complete email launch sequence. For each email give me: the day it sends, its single goal, the emotional angle, and a one-line summary. Include pre-launch warm-up, open-cart, value/objection emails, and closing-day urgency." },
+      { title: "Write the pre-launch & open-cart emails", produces: "The first batch of written emails from the plan",
+        prompt: "Here is the launch plan:\n\n" + PREV + "\n\nWrite the pre-launch and open-cart emails from this plan in full. For each: a subject line + alternate, preview text, and the body in a personal, story-led voice with a clear call to action. Keep them skimmable and on-brand for someone who serves [AUDIENCE]." },
+      { title: "Write the objection & value emails", produces: "The middle-sequence emails that handle hesitation",
+        prompt: "Continuing the same sequence and voice, here are the emails written so far:\n\n" + PREV + "\n\nNow write the mid-launch value and objection-handling emails from the plan. Address the top 3 reasons someone hesitates to buy [PRODUCT], one per email, each ending with a confident invitation to join." },
+      { title: "Write the closing-day urgency emails", produces: "The final cart-close emails of the sequence",
+        prompt: "Here is everything written so far in the sequence:\n\n" + PREV + "\n\nWrite the final closing-day emails: a 'cart closes tonight' email and a 'last call / few hours left' email. Keep the urgency honest and warm, recap the transformation, and make the deadline crystal clear. Match the voice of the earlier emails exactly." }
+    ]
+  },
+  {
+    id: 3, category: "Content", tag: "Content Calendar",
+    title: "Create a Month of Content from One Idea",
+    summary: "Expand a single core idea into 30 days of varied, platform-ready content.",
+    steps: [
+      { title: "Extract the core themes", produces: "4-5 content pillars pulled from your one big idea",
+        prompt: "My one big idea / message is: [YOUR CORE IDEA]. My audience is [AUDIENCE] and my platform is [PLATFORM].\n\nBreak this single idea into 4-5 content pillars (sub-themes) I could talk about all month. For each pillar, explain in one line why it matters to my audience." },
+      { title: "Generate 30 post angles", produces: "A 30-day list of post angles organized by pillar",
+        prompt: "Here are my content pillars:\n\n" + PREV + "\n\nUsing these pillars, give me 30 specific post angles (about 6-8 per pillar) for a month of content. Mix formats: teaching, story, myth-busting, behind-the-scenes, question, and quick tip. Number them 1-30 and label each with its pillar and format." },
+      { title: "Write the posts", produces: "Fully written, platform-ready posts for the angles",
+        prompt: "Here are my 30 post angles:\n\n" + PREV + "\n\nWrite out posts 1-7 in full for [PLATFORM], in my voice (warm, direct, encouraging). For each: a scroll-stopping hook, the body, and a CTA or engagement question. When I say 'continue', write the next batch the same way." },
+      { title: "Build the posting schedule", produces: "A calendar mapping each post to a day with a hashtag/keyword note",
+        prompt: "Based on the 30 angles here:\n\n" + PREV + "\n\nCreate a simple 30-day posting schedule as a table: Day, Pillar, Post title, Format, and 3 suggested hashtags or keywords. Spread the pillars evenly across the month so the feed feels varied." }
+    ]
+  },
+  {
+    id: 4, category: "Sales", tag: "Sales Page",
+    title: "Write a High-Converting Sales Page",
+    summary: "Build a persuasive long-form sales page section by section, grounded in real buyer psychology.",
+    steps: [
+      { title: "Research the buyer", produces: "A buyer profile with pains, desires, and objections",
+        prompt: "I'm selling [PRODUCT/OFFER] to [AUDIENCE] at [PRICE]. It helps them [MAIN OUTCOME].\n\nAct as a conversion copywriter. Build a buyer profile: their deepest pain points, their dream outcome, the objections that stop them buying, and the words/phrases they'd actually use to describe their problem. Be specific and emotional." },
+      { title: "Craft the messaging", produces: "Big idea, headline options, and the core promise",
+        prompt: "Here is the buyer research:\n\n" + PREV + "\n\nUsing it, give me: (1) one 'big idea' that frames this offer, (2) 6 headline options that speak to the pain or desire, (3) a subheadline, and (4) the single core promise of the offer in one sentence." },
+      { title: "Write the full sales page", produces: "A complete long-form sales page draft",
+        prompt: "Here is the messaging and the buyer research:\n\n" + PREV + "\n\nWrite a full long-form sales page using this. Include these sections in order: hook/headline, the problem, the cost of staying stuck, the solution (my offer), what's inside / how it works, benefits, who it's for, objection-busting FAQ, guarantee, and a strong closing CTA. Keep it human and persuasive, not hypey." },
+      { title: "Polish & punch up the CTAs", produces: "A sharpened final page with stronger hooks and calls to action",
+        prompt: "Here is the full sales page draft:\n\n" + PREV + "\n\nReview it as an editor. Tighten weak sentences, strengthen the opening hook, and rewrite every call-to-action button so it's specific and benefit-driven. Return the improved page and a short list of what you changed and why." }
+    ]
+  },
+  {
+    id: 5, category: "Brand", tag: "Brand Voice",
+    title: "Build Your Brand Voice & Apply It",
+    summary: "Define a clear, repeatable brand voice — then turn it into a reusable style guide and rewrite tool.",
+    steps: [
+      { title: "Discover your voice", produces: "Your core voice traits and personality",
+        prompt: "Here are 2-3 samples of how I naturally write or speak:\n\n[PASTE YOUR WRITING SAMPLES]\n\nMy brand is [WHAT YOU DO] for [AUDIENCE]. Analyze my samples and define my brand voice: 3-4 core voice traits (with a one-line definition each), my tone, the personality I project, and 5 words that describe how I sound." },
+      { title: "Build the style guide", produces: "A do/don't brand voice style guide",
+        prompt: "Here is my defined brand voice:\n\n" + PREV + "\n\nTurn this into a practical brand voice style guide I can reuse. Include: voice traits with examples, a 'we sound like / we don't sound like' list, preferred words and phrases to use, words to avoid, and 3 example sentences rewritten in my voice." },
+      { title: "Create the rewrite prompt", produces: "A reusable prompt that applies your voice to any text",
+        prompt: "Here is my brand voice style guide:\n\n" + PREV + "\n\nWrite me a reusable 'rewrite in my voice' prompt that I can paste any draft into. It should instruct you to apply all of these voice rules, keep the meaning, and flag anything that fights the voice. Make it copy-paste ready." },
+      { title: "Apply it to real content", produces: "A piece of your content rewritten in the new voice",
+        prompt: "Using the brand voice rewrite instructions here:\n\n" + PREV + "\n\nRewrite this piece of content in my brand voice:\n\n[PASTE A POST, EMAIL, OR PAGE]\n\nReturn the rewritten version, then note 2-3 specific changes you made to match the voice." }
+    ]
+  },
+  {
+    id: 6, category: "Email", tag: "Lead Magnet",
+    title: "Create a Lead Magnet + Delivery Sequence",
+    summary: "Design an irresistible freebie and the email sequence that delivers it and nurtures new subscribers.",
+    steps: [
+      { title: "Pick the perfect lead magnet", produces: "A lead magnet concept matched to your offer",
+        prompt: "I serve [AUDIENCE] and eventually want to sell them [PAID OFFER]. Suggest 5 lead magnet ideas that solve a quick, specific problem and naturally lead toward my paid offer. For each: the title, the format, the quick win it delivers, and how it bridges to the paid offer. Recommend the strongest one." },
+      { title: "Create the lead magnet content", produces: "The full content of the chosen freebie",
+        prompt: "Here is the lead magnet we chose:\n\n" + PREV + "\n\nWrite the complete content for this lead magnet in a clear, actionable, branded style. Include an intro that promises the quick win, the core content (steps/checklist/templates), and a closing that points them toward my paid offer without being pushy." },
+      { title: "Write the delivery + welcome sequence", produces: "A 4-email sequence delivering the freebie and warming the lead",
+        prompt: "Here is the finished lead magnet:\n\n" + PREV + "\n\nWrite a 4-email delivery sequence: (1) deliver the freebie + set expectations, (2) help them use it / quick win, (3) my story and what I'm about, (4) soft introduction to my paid offer. Give subject lines and full body copy in a warm, personal voice." },
+      { title: "Write the opt-in copy", produces: "Landing page copy that gets the freebie downloaded",
+        prompt: "Based on this lead magnet and sequence:\n\n" + PREV + "\n\nWrite the opt-in page copy: a benefit headline, 2-3 sub-bullets on what they'll get, a short paragraph on the quick win, and button text. Make the value obvious in under 10 seconds of reading." }
+    ]
+  },
+  {
+    id: 7, category: "Content", tag: "Webinar",
+    title: "Plan & Script a Webinar / Masterclass",
+    summary: "Build a high-value live training that teaches genuinely and transitions naturally into an offer.",
+    steps: [
+      { title: "Define the promise & outcome", produces: "A compelling webinar title, promise, and learning outcomes",
+        prompt: "I want to run a webinar/masterclass for [AUDIENCE] that leads into my offer [OFFER]. The topic is [TOPIC].\n\nGive me: 5 title options, the one big promise of the session, the 3 key things attendees will learn, and the transformation they'll feel by the end." },
+      { title: "Build the teaching outline", produces: "A segment-by-segment content outline with timing",
+        prompt: "Here is the webinar promise and outcomes:\n\n" + PREV + "\n\nCreate a segment-by-segment outline for a 45-minute webinar: hook/intro, the 3 teaching points (with key ideas under each), the transition to the offer, the offer presentation, and Q&A. Add rough timing for each segment." },
+      { title: "Write the full script", produces: "A word-for-word teaching script for the session",
+        prompt: "Here is the webinar outline:\n\n" + PREV + "\n\nWrite the full speaking script for the teaching portion (hook through the 3 teaching points). Write it the way I'd actually speak — conversational, with stories and clear takeaways. Mark where to pause, ask a question, or show a slide." },
+      { title: "Script the offer transition & pitch", produces: "A smooth pitch that flows from teaching into the offer",
+        prompt: "Here is the teaching script written so far:\n\n" + PREV + "\n\nNow write the offer transition and pitch. Bridge naturally from the last teaching point into my offer, present what's included and the result, handle the top 2 objections, stack the value, and give a clear call to action with a reason to act now. Keep the same voice." }
+    ]
+  },
+  {
+    id: 8, category: "Sales", tag: "Social Proof",
+    title: "Turn a Testimonial into Marketing Assets",
+    summary: "Transform one customer testimonial into a whole set of polished, ready-to-use marketing assets.",
+    steps: [
+      { title: "Mine the testimonial", produces: "The key themes, emotions, and proof points inside the testimonial",
+        prompt: "Here is a raw customer testimonial:\n\n[PASTE THE TESTIMONIAL]\n\nAnalyze it. Pull out: the before-state, the transformation, the strongest emotional lines, the specific results mentioned, and the objections it quietly overcomes. List them clearly." },
+      { title: "Write a polished case-study post", produces: "A story-driven social post built from the testimonial",
+        prompt: "Here is what we pulled from the testimonial:\n\n" + PREV + "\n\nWrite a story-driven social media post that turns this into a mini case study: their struggle, the turning point, what they did, and the result. Keep the client's real voice where it's powerful and end with a soft CTA. Do not invent facts beyond what's in the analysis." },
+      { title: "Create quote graphics & short-form copy", produces: "Pull-quotes, captions, and ad-style copy",
+        prompt: "Using the same testimonial analysis here:\n\n" + PREV + "\n\nGive me: (1) 5 short pull-quotes for graphics, (2) 3 caption options to pair with them, and (3) one short testimonial-led ad/email snippet. Keep everything truthful to the original testimonial." },
+      { title: "Build a sales-page proof block", produces: "A formatted social-proof section for your sales page",
+        prompt: "Here are all the testimonial assets so far:\n\n" + PREV + "\n\nWrite a social-proof block for my sales page using this: a headline that frames the result, the testimonial formatted for skimming, and a one-line takeaway that ties it to my offer's promise." }
+    ]
+  },
+  {
+    id: 9, category: "Products", tag: "Offer Design",
+    title: "Research an Audience & Build an Offer",
+    summary: "Deeply understand a target audience, then design an offer they're genuinely eager to buy.",
+    steps: [
+      { title: "Map the audience", produces: "A rich profile of who they are and what they struggle with",
+        prompt: "My target audience is [DESCRIBE AUDIENCE]. Act as a market researcher. Build a detailed profile: their daily frustrations, their goals and desires, the language they use, where they hang out online, what they've already tried, and why it hasn't worked. Be specific and realistic." },
+      { title: "Find the burning problem", produces: "The single most urgent, sellable problem to solve",
+        prompt: "Here is my audience profile:\n\n" + PREV + "\n\nFrom this, identify the ONE problem that is most urgent, most painful, and that people would gladly pay to solve. Explain why it beats the other problems. Then describe the dream outcome they want on the other side of it." },
+      { title: "Design the offer", produces: "A structured offer that solves the burning problem",
+        prompt: "Here is the burning problem and dream outcome:\n\n" + PREV + "\n\nDesign an offer that solves it. Give me: the core deliverable, the format, what's included (modules/components), 2-3 bonuses that remove obstacles, the transformation promise, and a suggested price with reasoning." },
+      { title: "Pressure-test & name it", produces: "A validated, named offer with a one-liner",
+        prompt: "Here is my offer:\n\n" + PREV + "\n\nPressure-test it like a skeptical buyer: where might it feel weak, confusing, or risky, and how do I fix each? Then give me 6 name options and a single compelling one-liner that sells the offer in one sentence." }
+    ]
+  },
+  {
+    id: 10, category: "Content", tag: "Repurposing",
+    title: "Repurpose One Post into 10 Pieces",
+    summary: "Take one strong post and multiply it into 10 fresh pieces across formats and platforms.",
+    steps: [
+      { title: "Extract the core message", produces: "The key ideas and best lines from your original post",
+        prompt: "Here is a post that performed well:\n\n[PASTE YOUR POST]\n\nBreak it down: the core message in one sentence, the 3-5 key ideas inside it, the strongest lines/quotes, and the underlying lesson. This is the raw material I'll repurpose." },
+      { title: "Plan 10 repurposed pieces", produces: "A list of 10 new formats/angles from the same content",
+        prompt: "Here is the breakdown of my original post:\n\n" + PREV + "\n\nGive me 10 specific ways to repurpose this into new pieces across formats — e.g. a carousel, an email, a short video script, a thread, a quote graphic, a LinkedIn post, a story prompt. For each, note the format, platform, and the angle." },
+      { title: "Create the repurposed pieces", produces: "The first batch of fully written repurposed content",
+        prompt: "Here is the repurposing plan:\n\n" + PREV + "\n\nWrite out the first 5 pieces in full, each formatted for its platform and in my voice. Keep them distinct, not copy-paste duplicates. When I say 'continue', write pieces 6-10 the same way." }
+    ]
+  },
+  {
+    id: 11, category: "Email", tag: "Welcome Sequence",
+    title: "Build a 7-Day Email Welcome Sequence",
+    summary: "Welcome new subscribers, build trust fast, and naturally lead them toward your offer over 7 days.",
+    steps: [
+      { title: "Plan the 7-day arc", produces: "A day-by-day plan with the goal of each email",
+        prompt: "New subscribers join my list after [HOW THEY JOIN]. I serve [AUDIENCE] and want to eventually offer [OFFER].\n\nPlan a 7-day welcome sequence. For each day give: the email's single goal, the theme, and the emotional shift I want (e.g. relief, trust, excitement). Arc it from welcome → connection → value → soft offer." },
+      { title: "Write days 1-3", produces: "The welcome and connection emails",
+        prompt: "Here is the 7-day plan:\n\n" + PREV + "\n\nWrite emails for days 1-3 in full: the welcome + quick win, my story / why I do this, and a high-value teaching email. Give subject lines and warm, personal body copy that sounds like a real person, not a brand." },
+      { title: "Write days 4-7", produces: "The value-to-offer emails that close the sequence",
+        prompt: "Here are the emails written so far:\n\n" + PREV + "\n\nWrite days 4-7, keeping the exact same voice: a belief-shifting email, a social-proof email, a soft pitch for my offer, and a final email that invites them to take the next step. Make each one flow naturally from the last." },
+      { title: "Optimize subject lines & flow", produces: "Stronger subject lines and a smoother overall sequence",
+        prompt: "Here is the full 7-day sequence:\n\n" + PREV + "\n\nReview the whole sequence. Give me 2 stronger subject-line options per email, flag any place the flow or energy dips, and suggest one small tweak per email to improve opens and connection." }
+    ]
+  },
+  {
+    id: 12, category: "Products", tag: "Coaching Program",
+    title: "Create a Coaching Program from Scratch",
+    summary: "Design a complete, sellable coaching program — curriculum, structure, materials, and pitch.",
+    steps: [
+      { title: "Define the transformation", produces: "The clear start point, end point, and promise of the program",
+        prompt: "I want to create a coaching program for [AUDIENCE] around [TOPIC/RESULT]. Define the transformation: where clients start (point A), where they end up (point B), the core promise, and 4-6 milestones they'll hit along the way." },
+      { title: "Build the curriculum", produces: "A module-by-module curriculum mapped to the milestones",
+        prompt: "Here is the transformation and milestones:\n\n" + PREV + "\n\nDesign a module-by-module curriculum that moves clients from A to B. For each module: the title, the milestone it delivers, the key lessons, and the action/homework. Sequence it as a logical journey." },
+      { title: "Design the structure & format", produces: "The delivery model: length, calls, materials, support",
+        prompt: "Here is the curriculum:\n\n" + PREV + "\n\nDesign how I'll deliver this program. Recommend: total length, call cadence (group vs 1:1), what materials each module needs (worksheets, templates), the support/accountability model, and how clients track progress. Justify each choice." },
+      { title: "Create materials & the sales pitch", produces: "Module worksheets plus a pitch to sell the program",
+        prompt: "Here is the full program structure:\n\n" + PREV + "\n\nFirst, write a worksheet/action sheet for Module 1 (prompts + space to reflect). Then write a short sales pitch for the whole program: the transformation, what's included, who it's for, the price framing, and a strong call to action." }
+    ]
+  }
+];
+
+/* ---------- Render grid ---------- */
+var grid = document.getElementById('recipeGrid');
+var filterBar = document.getElementById('filterBar');
+
+function renderGrid(filter) {
+  grid.innerHTML = '';
+  RECIPES.filter(function(r){ return !filter || filter === 'All' || r.category === filter; })
+    .forEach(function(r){
+      var card = document.createElement('div');
+      card.className = 'recipe-card';
+      card.setAttribute('data-id', r.id);
+      card.innerHTML =
+        '<div class="num">' + r.id + '</div>' +
+        '<h3>' + r.title + '</h3>' +
+        '<p>' + r.summary + '</p>' +
+        '<div class="meta"><span class="tag">' + r.tag + ' &middot; ' + r.steps.length + ' steps</span>' +
+        '<span class="open-hint">Open &rarr;</span></div>';
+      card.addEventListener('click', function(){ openModal(r.id); });
+      grid.appendChild(card);
+    });
+}
+
+/* ---------- Filters ---------- */
+var cats = ['All'];
+RECIPES.forEach(function(r){ if (cats.indexOf(r.category) === -1) cats.push(r.category); });
+cats.forEach(function(c, i){
+  var b = document.createElement('button');
+  b.className = 'filter-btn' + (i === 0 ? ' active' : '');
+  b.textContent = c;
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.filter-btn').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    renderGrid(c);
+  });
+  filterBar.appendChild(b);
+});
+
+/* ---------- Modal ---------- */
+var overlay = document.getElementById('modalOverlay');
+var modalTitle = document.getElementById('modalTitle');
+var modalSub = document.getElementById('modalSub');
+var modalSteps = document.getElementById('modalSteps');
+var copyChainBtn = document.getElementById('copyChainBtn');
+var currentRecipe = null;
+
+function buildChainText(r) {
+  var out = r.title.toUpperCase() + '\n' + r.summary + '\n\n';
+  r.steps.forEach(function(s, i){
+    out += 'STEP ' + (i + 1) + ': ' + s.title + '\n';
+    out += '(Produces: ' + s.produces + ')\n';
+    out += s.prompt + '\n\n----------\n\n';
+  });
+  return out.trim();
+}
+
+function openModal(id) {
+  var r = RECIPES.filter(function(x){ return x.id === id; })[0];
+  if (!r) return;
+  currentRecipe = r;
+  modalTitle.textContent = r.id + '. ' + r.title;
+  modalSub.textContent = r.summary;
+  modalSteps.innerHTML = '';
+  r.steps.forEach(function(s, i){
+    var stepId = 'prompt-' + r.id + '-' + i;
+    var div = document.createElement('div');
+    div.className = 'step';
+    div.innerHTML =
+      '<div class="step-head"><span class="step-num">' + (i + 1) + '</span>' +
+      '<h4>' + s.title + '</h4></div>' +
+      '<p class="produces"><strong>Produces:</strong> ' + s.produces + '</p>' +
+      '<div class="prompt-box" id="' + stepId + '">' + escapeHtml(s.prompt) + '</div>' +
+      '<p class="prompt-note">' + (i === 0
+          ? 'Fill in the brackets, then run this in Claude. Save the output for the next step.'
+          : 'Paste the previous step’s output where indicated, then run it.') + '</p>' +
+      '<button class="btn step-copy" data-copy-target="' + stepId + '">Copy Step ' + (i + 1) + '</button>';
+    modalSteps.appendChild(div);
+  });
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal() {
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+  currentRecipe = null;
+}
+
+function escapeHtml(t) {
+  return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });
+document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && overlay.classList.contains('open')) closeModal(); });
+copyChainBtn.addEventListener('click', function(){ if (currentRecipe) copyText(buildChainText(currentRecipe), copyChainBtn); });
+
+/* init */
+renderGrid('All');
+</script>
+</body>
+</html>

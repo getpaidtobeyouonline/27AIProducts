@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Cheat Code Bible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #A89BC2;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 0;
+}
+/* Gold top and bottom bars */
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  background: var(--gold-gradient);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent; color: var(--accent);
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px rgba(255, 255, 255,0.6); }
+.btn.copied { background: var(--accent-light); }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255, 255, 255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.gold { color: var(--text-secondary); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* ---- Cheat Code Bible specific ---- */
+.layout { display: grid; grid-template-columns: 260px 1fr; gap: 32px; align-items: start; }
+.toc {
+  position: sticky; top: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px; padding: 18px 16px;
+  max-height: calc(100vh - 48px); overflow-y: auto;
+}
+.toc h3 { color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 12px; }
+.toc ol { list-style: none; counter-reset: toc; }
+.toc li { counter-increment: toc; margin-bottom: 2px; }
+.toc a {
+  display: block; color: var(--text-muted); text-decoration: none;
+  font-size: 0.85rem; padding: 6px 10px 6px 30px; border-radius: 6px;
+  position: relative; transition: all .15s ease; line-height: 1.35;
+}
+.toc a::before {
+  content: counter(toc); position: absolute; left: 8px; top: 6px;
+  color: var(--accent); font-weight: 800; font-size: 0.78rem;
+}
+.toc a:hover { color: var(--text-primary); background: var(--bg-secondary); }
+.toc a.active { color: var(--bg-primary); background: var(--accent); font-weight: 800; }
+.toc a.active::before { color: var(--bg-primary); }
+
+.toc-toggle { display: none; }
+
+.section { scroll-margin-top: 24px; }
+.section .num {
+  display: inline-block; min-width: 34px; height: 34px; line-height: 34px;
+  text-align: center; background: var(--gold-gradient); color: var(--bg-primary);
+  border-radius: 8px; font-family: 'Playfair Display', serif; font-weight: 900;
+  margin-right: 10px; font-size: 1rem;
+}
+.section h2 { color: var(--text-secondary); font-size: 1.5rem; display: flex; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+.section h2 .title-txt { flex: 1; }
+.section p { margin-bottom: 12px; }
+.section h4 { color: var(--text-primary); margin: 16px 0 6px; font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1.02rem; }
+.section ul, .section ol { margin: 8px 0 12px 22px; }
+.section li { margin-bottom: 8px; }
+.section li strong { color: var(--accent-light); }
+
+.code-wrap { margin: 14px 0 6px; }
+.code-box {
+  background: #160826;
+  border: 2px solid var(--accent);
+  border-radius: 8px; padding: 16px 18px;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.9rem; line-height: 1.55;
+  font-family: 'Nunito', sans-serif;
+}
+.code-label { color: var(--text-secondary); font-weight: 800; font-size: 0.8rem; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; display: block; }
+.copy-row { margin-top: 10px; }
+
+.beforeafter { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0; }
+.ba-cell { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 8px; padding: 14px; font-size: 0.88rem; }
+.ba-cell .tag { display: inline-block; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 8px; border-radius: 5px; margin-bottom: 8px; }
+.ba-before .tag { background: #4a2740; color: #ffb3c8; }
+.ba-after .tag { background: #2a4a2a; color: #b3ffb3; }
+
+.quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+.quick-item { background: var(--bg-secondary); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 8px; padding: 12px 14px; font-size: 0.88rem; }
+.quick-item b { color: var(--accent-light); display: block; margin-bottom: 4px; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 16px; }
+  .toc { position: static; max-height: none; }
+  .toc-toggle {
+    display: block; width: 100%; text-align: left; margin-top: 10px;
+    background: var(--bg-secondary); color: var(--text-secondary);
+    border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px;
+    font-family: 'Nunito', sans-serif; font-weight: 800; cursor: pointer;
+  }
+  .toc ol.collapsed { display: none; }
+  .beforeafter { grid-template-columns: 1fr; }
+  .quick-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .section h2 { font-size: 1.25rem; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="page-header">
+  <h1>Claude Cheat Code Bible</h1>
+  <p class="tagline">The shortcuts, tricks and techniques that make Claude produce extraordinary outputs.</p>
+</div>
+
+<div class="container">
+  <div class="layout">
+
+    <!-- ===== STICKY TOC ===== -->
+    <aside class="toc">
+      <h3>Contents</h3>
+      <button class="toc-toggle" id="tocToggle" aria-expanded="false">Show contents ▾</button>
+      <ol id="tocList" class="collapsed">
+        <li><a href="#s1">The 10 Claude Commands That Change Everything</a></li>
+        <li><a href="#s2">How to Give Claude a Persona</a></li>
+        <li><a href="#s3">Chain Prompting Method</a></li>
+        <li><a href="#s4">Upload Your Own Documents</a></li>
+        <li><a href="#s5">The Memory Trick — Claude Projects</a></li>
+        <li><a href="#s6">The Revision Prompt</a></li>
+        <li><a href="#s7">Get Claude to Critique Its Own Work</a></li>
+        <li><a href="#s8">The Multi-Output Method</a></li>
+        <li><a href="#s9">Build Interactive HTML Tools With No Coding</a></li>
+        <li><a href="#s10">The Role-Play Method</a></li>
+        <li><a href="#s11">Claude Time-Savers Nobody Talks About</a></li>
+        <li><a href="#s12">Format Control</a></li>
+        <li><a href="#s13">The Temperature Trick</a></li>
+        <li><a href="#s14">Quick Reference Card</a></li>
+      </ol>
+    </aside>
+
+    <!-- ===== CONTENT ===== -->
+    <main>
+
+      <!-- 1 -->
+      <section class="section card" id="s1">
+        <h2><span class="num">1</span><span class="title-txt">The 10 Claude Commands That Change Everything</span></h2>
+        <p>These ten phrases are the backbone of getting world-class work out of Claude. None of them require special syntax. They simply tell Claude how to <em>think</em> about your request instead of just answering it. Add any one of them to the end of a normal prompt and the quality jumps instantly.</p>
+        <ol>
+          <li><strong>Write this in my voice</strong> — paste a sample of your own writing first, then ask Claude to match the tone, rhythm and vocabulary. <span class="muted">Example: "Here are 3 of my emails. Write a new one about our launch in this exact voice."</span></li>
+          <li><strong>Critique this before I read it</strong> — makes Claude pressure-test its own draft and flag weaknesses up front. <span class="muted">Example: "Critique this sales page before I read it — what would make a buyer hesitate?"</span></li>
+          <li><strong>Give me 10 variations</strong> — turns one idea into a menu so you can pick the strongest. <span class="muted">Example: "Give me 10 variations of this headline, each a different angle."</span></li>
+          <li><strong>Act as my editor</strong> — switches Claude from writer to ruthless line editor. <span class="muted">Example: "Act as my editor. Tighten this paragraph and cut anything weak."</span></li>
+          <li><strong>Steelman this idea</strong> — Claude builds the strongest possible case for a position. <span class="muted">Example: "Steelman the argument that I should raise my prices."</span></li>
+          <li><strong>What am I missing</strong> — surfaces blind spots and gaps you didn't think to ask about. <span class="muted">Example: "Here's my launch plan. What am I missing?"</span></li>
+          <li><strong>Write this for a [beginner/expert]</strong> — sets the reading level and assumed knowledge. <span class="muted">Example: "Explain compound interest for a complete beginner."</span></li>
+          <li><strong>Compress this to under 100 words</strong> — forces clarity and cuts filler. <span class="muted">Example: "Compress this intro to under 100 words without losing the hook."</span></li>
+          <li><strong>Expand this with more detail</strong> — adds depth, examples and specifics to a thin draft. <span class="muted">Example: "Expand step 3 with a concrete example and a common mistake."</span></li>
+          <li><strong>Now make it more conversational</strong> — strips out stiffness and makes it sound human. <span class="muted">Example: "Now make it more conversational, like I'm talking to one friend."</span></li>
+        </ol>
+        <div class="code-wrap">
+          <span class="code-label">Example prompt — stack three of them</span>
+          <div class="code-box" id="code1">Here are two paragraphs I wrote. First, study my voice. Then rewrite the draft below in my voice, make it more conversational, and before you show me the final version, critique it and tell me the one thing that would make a reader stop reading.
+
+[paste your writing sample]
+
+DRAFT:
+[paste the text you want rewritten]</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code1">Copy prompt</button></div>
+        </div>
+      </section>
+
+      <!-- 2 -->
+      <section class="section card" id="s2">
+        <h2><span class="num">2</span><span class="title-txt">How to Give Claude a Persona</span></h2>
+        <p>A persona is a specific identity you assign to Claude before it answers — a role, a background, a goal and a tone. Instead of getting generic "AI-sounding" text, you get answers filtered through expertise and a point of view.</p>
+        <p><strong>Why it works:</strong> Claude has read millions of examples of how a copywriter, a CFO, or a fitness coach actually talks and reasons. When you name the role, you pull that specific pattern to the front and the model stops averaging across everything. The more specific the persona, the sharper the output.</p>
+        <div class="code-wrap">
+          <span class="code-label">Complete persona setup prompt</span>
+          <div class="code-box" id="code2">You are Maya, a direct-response copywriter with 15 years of experience selling digital products to busy women aged 35–55. You believe clarity beats clever, you hate jargon, and you always lead with the customer's pain. Your tone is warm but confident — never salesy or hypey.
+
+Before you write anything, restate who the reader is and what they're afraid of. Then write the copy. After the copy, give me one note on what you'd test next.
+
+First task: write the opening 3 sentences of a sales page for a $27 journaling product.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code2">Copy prompt</button></div>
+        </div>
+        <h4>Before vs After</h4>
+        <div class="beforeafter">
+          <div class="ba-cell ba-before"><span class="tag">No persona</span>"Journaling is a great way to improve your mental health and reduce stress. Our journal helps you build a daily habit. Get started today!"</div>
+          <div class="ba-cell ba-after"><span class="tag">With persona</span>"You already know you should journal. You've started three of them. They're all in a drawer, half-blank, quietly making you feel like you quit. This one is built for the version of you that's busy — five lines, ninety seconds, done before your coffee's cold."</div>
+        </div>
+      </section>
+
+      <!-- 3 -->
+      <section class="section card" id="s3">
+        <h2><span class="num">3</span><span class="title-txt">Chain Prompting Method</span></h2>
+        <p>Chain prompting means you break a big job into a sequence of smaller prompts, where each prompt uses the answer from the one before it. Instead of asking for everything at once (and getting shallow results), you build the output layer by layer — just like you'd actually do the work yourself.</p>
+        <p>In plain English: don't ask Claude to "create my whole product." Ask it to pick the topic, then outline it, then write it, then polish it — one step at a time, feeding each result into the next.</p>
+        <h4>A 4-step chain to build a digital product</h4>
+        <ol>
+          <li><strong>Step 1 — Ideate:</strong> "I sell to new freelancers. Give me 10 low-priced digital product ideas they'd buy instantly. For each, give the title and the exact pain it solves."</li>
+          <li><strong>Step 2 — Choose &amp; outline:</strong> "I'm choosing idea #4: 'The First-Client Pricing Toolkit.' Build a complete outline with sections, what each section delivers, and the order."</li>
+          <li><strong>Step 3 — Write:</strong> "Using that outline, write Section 1 in full. Friendly, practical, no fluff. Include one fill-in template the reader can use."</li>
+          <li><strong>Step 4 — Polish &amp; package:</strong> "Now review everything you wrote, tighten it, fix any repetition, and write a one-paragraph sales description plus 3 title options for the finished product."</li>
+        </ol>
+        <p class="muted">Each step builds on the previous output: Step 2 only works because Step 1 produced a real idea; Step 3 only works because Step 2 produced the structure; Step 4 only works because Step 3 produced the content. You stay in control at every handoff.</p>
+        <div class="code-wrap">
+          <span class="code-label">Example prompt — kick off the chain</span>
+          <div class="code-box" id="code3">We're going to build a digital product together in steps. Don't skip ahead — wait for me at each step.
+
+STEP 1 only for now: I sell to new freelancers. Give me 10 low-priced digital product ideas they'd buy instantly. For each, give the title and the exact pain it solves. Then ask me which one to develop.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code3">Copy prompt</button></div>
+        </div>
+      </section>
+
+      <!-- 4 -->
+      <section class="section card" id="s4">
+        <h2><span class="num">4</span><span class="title-txt">Upload Your Own Documents</span></h2>
+        <p>One of Claude's most underused powers: you can hand it your own material and ask questions about <em>your</em> content instead of generic knowledge. Click the paperclip / attach icon in the message box, select your file, then ask your question in the same message.</p>
+        <h4>What file types work</h4>
+        <p>PDFs, Word docs (.docx), plain text (.txt), spreadsheets (.csv / .xlsx), images and screenshots (.png / .jpg), and code files. You can attach several at once and ask Claude to compare or combine them.</p>
+        <h4>5 questions to ask about an uploaded document</h4>
+        <ol>
+          <li>"Summarise this in 5 bullet points a busy person could read in 30 seconds."</li>
+          <li>"Pull out every action item, deadline, and who's responsible into a table."</li>
+          <li>"What are the 3 weakest arguments in here, and how would I strengthen them?"</li>
+          <li>"Rewrite this for someone with zero background in the topic."</li>
+          <li>"Find anything that contradicts itself or is unclear, and list it."</li>
+        </ol>
+        <div class="code-wrap">
+          <span class="code-label">Example prompt — paste after attaching a file</span>
+          <div class="code-box" id="code4">I've attached my [contract / report / draft]. Do three things:
+1. Summarise it in 5 plain-English bullets.
+2. Flag anything risky, unclear, or missing.
+3. List the 3 questions I should ask before I act on this.
+
+Don't add anything that isn't in the document.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code4">Copy prompt</button></div>
+        </div>
+      </section>
+
+      <!-- 5 -->
+      <section class="section card" id="s5">
+        <h2><span class="num">5</span><span class="title-txt">The Memory Trick — Claude Projects</span></h2>
+        <p>A <strong>Claude Project</strong> is a dedicated workspace where you store instructions and reference files once, and every new chat inside that project automatically remembers them. No more re-explaining your business, your tone, or your audience in every conversation.</p>
+        <h4>How to set one up</h4>
+        <ol>
+          <li>In the sidebar, click <strong>Projects → Create Project</strong> and name it (e.g. "My Online Business").</li>
+          <li>Open the project's <strong>Instructions</strong> and paste a description of who you are, what you sell, and how you want Claude to respond.</li>
+          <li>Add reference files (your brand guide, past work, customer notes) to the project knowledge.</li>
+          <li>Start any chat inside the project — it now answers with full context every time.</li>
+        </ol>
+        <div class="code-wrap">
+          <span class="code-label">Project-instructions template — online business owner</span>
+          <div class="code-box" id="code5">ABOUT ME
+I run an online business selling [products] to [audience]. My goal is to [main goal, e.g. grow to 1,000 customers].
+
+MY VOICE
+Warm, direct, encouraging. Short sentences. No corporate jargon, no hype, no emojis. I write like I'm talking to one real person.
+
+WHAT I WANT FROM YOU
+- Always ask clarifying questions before long tasks if anything is unclear.
+- Give me options, not just one answer, when it's a creative task.
+- Be honest if something won't work — don't just agree with me.
+- Default to practical and actionable over theoretical.
+
+FORMATTING
+Use clear headers and short paragraphs. Put any step-by-step process in a numbered list. End strategic answers with one "next step I'd take" line.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code5">Copy template</button></div>
+        </div>
+      </section>
+
+      <!-- 6 -->
+      <section class="section card" id="s6">
+        <h2><span class="num">6</span><span class="title-txt">The Revision Prompt</span></h2>
+        <p>The single highest-leverage move in this whole guide: never accept Claude's first draft. The first draft is raw material. The magic is in the revision — and one line unlocks it.</p>
+        <div class="code-wrap">
+          <span class="code-label">The one line</span>
+          <div class="code-box" id="code6">That's a solid first draft. Now make it 10x better — cut anything weak, sharpen the strongest parts, and tell me what you changed and why.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code6">Copy prompt</button></div>
+        </div>
+        <h4>5 variations</h4>
+        <ol>
+          <li>"Make this tighter — cut 30% of the words without losing meaning."</li>
+          <li>"Punch up the opening so a reader can't scroll past it."</li>
+          <li>"This is too safe. Give me a bolder, more opinionated version."</li>
+          <li>"Read this as a skeptical customer — rewrite to answer their doubts."</li>
+          <li>"Same message, but make every sentence carry its weight. No filler."</li>
+        </ol>
+        <h4>Before vs After</h4>
+        <div class="beforeafter">
+          <div class="ba-cell ba-before"><span class="tag">First draft</span>"In today's fast-paced world, it is more important than ever to manage your time effectively in order to achieve your goals and live a balanced life."</div>
+          <div class="ba-cell ba-after"><span class="tag">After revision</span>"You don't have a time problem. You have a too-many-priorities problem. Pick three. The rest can wait."</div>
+        </div>
+      </section>
+
+      <!-- 7 -->
+      <section class="section card" id="s7">
+        <h2><span class="num">7</span><span class="title-txt">Get Claude to Critique Its Own Work</span></h2>
+        <p>You can make Claude its own toughest reviewer. By asking it to grade and stress-test its answer <em>before</em> you read it, you skip a whole round of back-and-forth and get a stronger result the first time.</p>
+        <div class="code-wrap">
+          <span class="code-label">The exact prompt</span>
+          <div class="code-box" id="code7">Write the [email / page / post]. Then, before I read it, switch roles and critique your own draft like a brutal senior editor: score it 1–10, name the single weakest sentence, and list 3 specific fixes. Finally, apply those fixes and give me the improved version only.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code7">Copy prompt</button></div>
+        </div>
+        <p><strong>Why it works:</strong> generating and evaluating are different mental modes. When you force Claude to flip from "writer" to "critic," it applies standards it ignored while drafting — and then fixes them. You get the polished version, not the rough one.</p>
+        <h4>Example</h4>
+        <p class="muted">Ask the prompt above for a webinar invite email. Claude writes the email, then notes "Score: 6/10 — the subject line is vague and the CTA is buried," rewrites the subject line to a curiosity hook, moves the call-to-action higher, and hands you only the improved email.</p>
+      </section>
+
+      <!-- 8 -->
+      <section class="section card" id="s8">
+        <h2><span class="num">8</span><span class="title-txt">The Multi-Output Method</span></h2>
+        <p>Instead of writing one option and tweaking it forever, ask Claude for many at once. You compare angles side by side and keep the winner — it's faster and almost always lands on something better than your first instinct.</p>
+        <h4>The exact formula</h4>
+        <div class="code-wrap">
+          <span class="code-label">Formula</span>
+          <div class="code-box" id="code8a">Give me [number] variations of [thing]. Make each one a genuinely different [angle / emotion / format] — not reworded versions of the same idea. Number them and add a one-line note on who each one is best for.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code8a">Copy formula</button></div>
+        </div>
+        <h4>Example — 5 Instagram hook variations</h4>
+        <div class="code-wrap">
+          <span class="code-label">Example prompt</span>
+          <div class="code-box" id="code8b">Give me 5 variations of an Instagram hook for a post about quitting a 9-to-5 to sell digital products. Make each a different angle (fear, curiosity, contrarian, story, bold claim). Number them and tell me who each one is best for.
+
+Sample output:
+1. Fear — "Your job is the riskiest income you have. You just can't see it yet."
+2. Curiosity — "I made more last month from a $27 PDF than my old salary. Here's how."
+3. Contrarian — "Stop building a 'side hustle.' Build the thing you'll quit for."
+4. Story — "18 months ago I cried in a work bathroom. Today I set my own hours."
+5. Bold claim — "You can launch your first digital product this weekend. Seriously."</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code8b">Copy prompt</button></div>
+        </div>
+      </section>
+
+      <!-- 9 -->
+      <section class="section card" id="s9">
+        <h2><span class="num">9</span><span class="title-txt">Build Interactive HTML Tools With No Coding</span></h2>
+        <p>Claude can write a complete, working HTML file — page, styling and interactivity all in one — that you save and open in any browser. You don't write a single line of code; you describe what you want and what it should do.</p>
+        <div class="code-wrap">
+          <span class="code-label">Basic app-build prompt</span>
+          <div class="code-box" id="code9">Build me a single self-contained HTML file (all CSS and JavaScript inline, no external files) for a simple [tool name].
+
+It should:
+- Let the user [main action]
+- Show [output] when they click a button
+- Look clean and modern with a [colour] theme, rounded cards, and work on mobile
+
+Give me the complete file in one code block so I can copy it, save it as index.html, and open it in my browser.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code9">Copy prompt</button></div>
+        </div>
+        <h4>10 things Claude can build in one prompt</h4>
+        <ul>
+          <li>A budget or savings calculator</li>
+          <li>A daily affirmation / quote generator</li>
+          <li>A habit tracker with checkboxes that saves to the browser</li>
+          <li>A pricing calculator for your services</li>
+          <li>A countdown timer for a launch</li>
+          <li>A simple quiz that gives a result at the end</li>
+          <li>A meal or workout planner</li>
+          <li>A tip / split-the-bill calculator</li>
+          <li>A gratitude journal that stores entries locally</li>
+          <li>A landing page with an email-capture form layout</li>
+        </ul>
+      </section>
+
+      <!-- 10 -->
+      <section class="section card" id="s10">
+        <h2><span class="num">10</span><span class="title-txt">The Role-Play Method</span></h2>
+        <p>Tell Claude to <em>be</em> someone specific and respond in character. This unlocks feedback and perspectives you'd normally have to hire for. Use it to rehearse, pressure-test, and refine before anything goes public.</p>
+        <h4>Four role-play setups</h4>
+        <div class="code-wrap">
+          <span class="code-label">As your editor</span>
+          <div class="code-box" id="code10a">Be my editor — a sharp, no-nonsense one who's edited bestsellers. I'll paste my writing. Don't be polite for the sake of it. Mark what's weak, what's confusing, and what's boring, then show me how to fix each one.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code10a">Copy prompt</button></div>
+        </div>
+        <div class="code-wrap">
+          <span class="code-label">As your target customer</span>
+          <div class="code-box" id="code10b">You are my ideal customer: a 42-year-old working mum who wants more income but is short on time and skeptical of online courses. I'll show you my offer. React honestly in her voice — what excites you, what makes you doubt, and what would make you finally buy.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code10b">Copy prompt</button></div>
+        </div>
+        <div class="code-wrap">
+          <span class="code-label">As your business coach</span>
+          <div class="code-box" id="code10c">Be my business coach. You're encouraging but you hold me accountable and you don't let me hide behind busywork. I'll tell you my goal and what I did this week. Ask me hard questions, then give me the 3 highest-leverage moves for next week.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code10c">Copy prompt</button></div>
+        </div>
+        <div class="code-wrap">
+          <span class="code-label">As your harshest critic</span>
+          <div class="code-box" id="code10d">Play my harshest critic — the person most likely to tear this idea apart. I'll describe my plan. Attack it: find every flaw, every reason it could fail, every objection. Be tough but fair, and end with the one weakness I most need to fix.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code10d">Copy prompt</button></div>
+        </div>
+      </section>
+
+      <!-- 11 -->
+      <section class="section card" id="s11">
+        <h2><span class="num">11</span><span class="title-txt">Claude Time-Savers Nobody Talks About</span></h2>
+        <p>Eight quiet workflow wins that save hours every week:</p>
+        <ul>
+          <li><strong>Continue from where it left off</strong> — "Keep going from where you stopped." Claude picks up mid-thought without restarting.</li>
+          <li><strong>Summarise long docs</strong> — "Summarise this 40-page report into one page I can act on."</li>
+          <li><strong>Convert formats</strong> — "Turn this paragraph into a clean bulleted list" or "Make this into a table."</li>
+          <li><strong>Extract key points</strong> — "Pull out just the 5 most important takeaways from this."</li>
+          <li><strong>Create tables from text</strong> — "Turn this messy list into a table with columns: Name, Price, Notes."</li>
+          <li><strong>Write in multiple tones</strong> — "Give me this same message in 3 tones: professional, casual, and playful."</li>
+          <li><strong>Translate between reading levels</strong> — "Rewrite this so a 12-year-old understands it" or "Make it sound more expert."</li>
+          <li><strong>Build on existing content</strong> — "Here's last month's newsletter. Write this month's in the same structure and voice."</li>
+        </ul>
+        <div class="code-wrap">
+          <span class="code-label">Example prompt — stack several time-savers</span>
+          <div class="code-box" id="code11">Here's a long article I wrote. Do all of this:
+1. Summarise it in 5 key takeaways.
+2. Turn those takeaways into a table (Takeaway | Why it matters | One action).
+3. Then rewrite the whole thing one reading level simpler.
+
+[paste article]</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code11">Copy prompt</button></div>
+        </div>
+      </section>
+
+      <!-- 12 -->
+      <section class="section card" id="s12">
+        <h2><span class="num">12</span><span class="title-txt">Format Control</span></h2>
+        <p>You can dictate the exact shape of the output. Just tell Claude the format you want — these phrases do it reliably:</p>
+        <ul>
+          <li><strong>Bullet points:</strong> "Put this in short bullet points, no full sentences."</li>
+          <li><strong>Numbered list:</strong> "Give me this as a numbered step-by-step list."</li>
+          <li><strong>Table:</strong> "Format this as a table with columns: [X], [Y], [Z]."</li>
+          <li><strong>Script:</strong> "Write this as a 60-second video script with [HOOK], [BODY], [CTA] labels."</li>
+          <li><strong>Dialogue:</strong> "Write this as a back-and-forth conversation between a coach and a client."</li>
+          <li><strong>Q&amp;A:</strong> "Turn this into a FAQ — question, then a short answer."</li>
+          <li><strong>Headers/subheaders:</strong> "Organise this with clear headers and subheaders I can skim."</li>
+          <li><strong>One sentence per line:</strong> "Write this one sentence per line so it's easy to edit and read aloud."</li>
+        </ul>
+        <div class="code-wrap">
+          <span class="code-label">Example prompt</span>
+          <div class="code-box" id="code12">Take the content below and give it to me three ways:
+1. As 5 skimmable bullet points.
+2. As a 3-column table (Point | Example | Action).
+3. As a short FAQ (3 questions, short answers).
+
+[paste content]</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code12">Copy prompt</button></div>
+        </div>
+      </section>
+
+      <!-- 13 -->
+      <section class="section card" id="s13">
+        <h2><span class="num">13</span><span class="title-txt">The Temperature Trick</span></h2>
+        <p>In the chat app you don't have a slider, but you control "temperature" — how creative vs precise Claude is — with your words. The right language pushes it toward wild ideas or toward tight, factual accuracy.</p>
+        <h4>To make it more creative</h4>
+        <p class="muted">"Be bold and unexpected. Don't play it safe. Give me surprising, original angles — even ones that feel risky. Push past the obvious first ideas."</p>
+        <h4>To make it more precise</h4>
+        <p class="muted">"Be precise, factual and literal. Don't embellish. Stick strictly to what's known, keep it concise, and flag anything you're unsure about."</p>
+        <h4>Same prompt, two ways</h4>
+        <div class="beforeafter">
+          <div class="ba-cell ba-after"><span class="tag">Creative</span>Prompt: "Name my budgeting app — be bold and unexpected." → "Spendigo, Coinquer, The Money Diet, Wallet Whisperer, Spent."</div>
+          <div class="ba-cell ba-before"><span class="tag">Precise</span>Prompt: "Name my budgeting app — clear, literal, easy to spell." → "BudgetEasy, SimpleSpend, MoneyTrack, PlanMyCash, ClearBudget."</div>
+        </div>
+        <div class="code-wrap">
+          <span class="code-label">Example prompt — ask for both</span>
+          <div class="code-box" id="code13">I need taglines for a journaling product. Give me two sets:
+SET A — creative: be bold, surprising, even a little weird.
+SET B — precise: clear, literal, instantly understood.
+5 taglines in each set.</div>
+          <div class="copy-row"><button class="btn" data-copy-target="code13">Copy prompt</button></div>
+        </div>
+      </section>
+
+      <!-- 14 -->
+      <section class="section card" id="s14">
+        <h2><span class="num">14</span><span class="title-txt">Quick Reference Card</span></h2>
+        <p>The most important commands in this guide, in one place. Tap <strong>Copy All Commands</strong> to grab the whole list as a cheat sheet.</p>
+        <div class="copy-row" style="margin-bottom:8px;"><button class="btn" id="copyAllBtn">Copy All Commands</button></div>
+        <div class="quick-grid">
+          <div class="quick-item"><b>Write in my voice</b>Paste a sample, then ask Claude to match your tone.</div>
+          <div class="quick-item"><b>Critique before I read it</b>Force a self-review for a stronger first result.</div>
+          <div class="quick-item"><b>Give me 10 variations</b>Turn one idea into a menu and pick the best.</div>
+          <div class="quick-item"><b>Act as my editor</b>Switch Claude from writer to ruthless editor.</div>
+          <div class="quick-item"><b>Steelman this idea</b>Get the strongest possible case for a position.</div>
+          <div class="quick-item"><b>What am I missing</b>Surface blind spots and gaps.</div>
+          <div class="quick-item"><b>Write for a beginner/expert</b>Set the reading level and assumed knowledge.</div>
+          <div class="quick-item"><b>Compress to under 100 words</b>Force clarity, cut the filler.</div>
+          <div class="quick-item"><b>Expand with more detail</b>Add depth, examples and specifics.</div>
+          <div class="quick-item"><b>Make it more conversational</b>Strip stiffness, sound human.</div>
+          <div class="quick-item"><b>Make it 10x better</b>Never accept the first draft — revise.</div>
+          <div class="quick-item"><b>Be a persona</b>Assign a role, background, goal and tone.</div>
+          <div class="quick-item"><b>Build me a chain</b>Break big jobs into step-by-step prompts.</div>
+          <div class="quick-item"><b>Be bold / be precise</b>Dial creativity up or down with your words.</div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. Use: <button class="btn copy-btn" data-copy-target="ID">Copy</button>
+   or call copyText(text, buttonEl). */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+
+/* ---- TOC active-section highlighting ---- */
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('#tocList a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function setActive(id){
+    links.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting) setActive(en.target.id);
+      });
+    }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+    sections.forEach(function(s){ if (s) obs.observe(s); });
+  } else {
+    window.addEventListener('scroll', function(){
+      var pos = window.scrollY + 120, current = sections[0];
+      sections.forEach(function(s){ if (s && s.offsetTop <= pos) current = s; });
+      if (current) setActive(current.id);
+    });
+  }
+  /* smooth-scroll + collapse TOC on mobile after click */
+  links.forEach(function(a){
+    a.addEventListener('click', function(){
+      if (window.innerWidth <= 900) {
+        var list = document.getElementById('tocList');
+        var toggle = document.getElementById('tocToggle');
+        list.classList.add('collapsed');
+        toggle.textContent = 'Show contents ▾';
+        toggle.setAttribute('aria-expanded', 'false');
+      }
+    });
+  });
+})();
+
+/* ---- Mobile TOC toggle ---- */
+(function(){
+  var toggle = document.getElementById('tocToggle');
+  var list = document.getElementById('tocList');
+  function sync(){
+    if (window.innerWidth > 900) { list.classList.remove('collapsed'); }
+    else if (!toggle.getAttribute('aria-expanded') || toggle.getAttribute('aria-expanded') === 'false') {
+      list.classList.add('collapsed');
+    }
+  }
+  toggle.addEventListener('click', function(){
+    var open = list.classList.toggle('collapsed') === false;
+    toggle.textContent = open ? 'Hide contents ▴' : 'Show contents ▾';
+    toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  window.addEventListener('resize', sync);
+  sync();
+})();
+
+/* ---- Copy All Commands (section 14) ---- */
+(function(){
+  var btn = document.getElementById('copyAllBtn');
+  if (!btn) return;
+  btn.addEventListener('click', function(){
+    var items = document.querySelectorAll('#s14 .quick-item');
+    var lines = ['CLAUDE CHEAT CODE BIBLE — QUICK REFERENCE', ''];
+    items.forEach(function(it){
+      var b = it.querySelector('b');
+      var title = b ? b.textContent.trim() : '';
+      var desc = it.textContent.replace(title, '').trim();
+      lines.push('• ' + title + ' — ' + desc);
+    });
+    copyText(lines.join('\n'), btn);
+  });
+})();
+</script>
+</body>
+</html>

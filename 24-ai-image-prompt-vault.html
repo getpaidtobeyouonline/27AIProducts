@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The AI Image Prompt Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #1A0A2E;
+  --bg-secondary: #2D1B4E;
+  --bg-card: #3D2660;
+  --accent: #FFFFFF;
+  --accent-light: #EDE9F5;
+  --text-primary: #FFFFFF;
+  --text-secondary: #FFFFFF;
+  --text-muted: #C7BCDD;
+  --border: #5B3F8C;
+  --purple-glow: rgba(139, 92, 246, 0.3);
+  --white-glow: rgba(255, 255, 255, 0.18);
+  --gold-gradient: linear-gradient(90deg, #FFFFFF, #EDE9F5, #FFFFFF);
+  --bg-gradient: linear-gradient(135deg, #1A0A2E 0%, #0D0D1A 100%);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.gold-bar-top, .gold-bar-bottom {
+  position: fixed; left: 0; right: 0; height: 4px;
+  background: var(--gold-gradient); z-index: 1000;
+}
+.gold-bar-top { top: 0; }
+.gold-bar-bottom { bottom: 0; }
+h1, h2, h3, .heading { font-family: 'Playfair Display', serif; }
+h1 { font-weight: 900; }
+h2, h3 { font-weight: 700; }
+.section-header { font-family: 'Playfair Display', serif; color: var(--text-secondary); font-weight: 700; }
+.container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+.page-header { text-align: center; padding: 48px 20px 24px; }
+.page-header h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  color: #FFFFFF;
+  margin-bottom: 12px;
+}
+.tagline { color: var(--text-muted); font-size: 1.1rem; max-width: 700px; margin: 0 auto; }
+.card {
+  background: var(--bg-card);
+  border-left: 3px solid var(--accent);
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 20px;
+  transition: box-shadow .3s ease, transform .2s ease;
+}
+.card:hover { box-shadow: 0 0 30px var(--purple-glow); }
+.btn {
+  background: var(--accent); color: var(--bg-primary);
+  font-family: 'Nunito', sans-serif; font-weight: 800;
+  border: none; border-radius: 8px; padding: 12px 22px;
+  cursor: pointer; font-size: 0.95rem; transition: all .2s ease;
+}
+.btn:hover { background: #EDE9F5; box-shadow: 0 0 18px var(--white-glow); }
+.btn.copied { background: #EDE9F5; }
+input, textarea, select {
+  width: 100%; background: var(--bg-secondary); color: var(--text-primary);
+  border: 1px solid var(--border); border-radius: 8px; padding: 12px;
+  font-family: 'Nunito', sans-serif; font-size: 0.95rem;
+}
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 2px rgba(255,255,255,0.25); }
+label { display: block; color: var(--text-muted); font-weight: 600; margin-bottom: 6px; }
+.prompt-box {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px; padding: 16px; margin: 12px 0;
+  white-space: pre-wrap; color: var(--text-primary);
+  font-size: 0.92rem;
+}
+.muted { color: var(--text-muted); }
+.site-footer {
+  text-align: center; padding: 40px 20px 48px;
+  font-family: 'Playfair Display', serif; color: var(--text-secondary);
+  font-size: 1.3rem;
+}
+@media (max-width: 768px) { .container { padding: 16px; } .page-header { padding: 32px 16px 16px; } }
+
+/* Product 24 specific */
+.controls { display: grid; grid-template-columns: 2fr 1.4fr auto; gap: 14px; align-items: end; margin-bottom: 18px; }
+.controls .field { margin: 0; }
+.meta-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 20px; }
+.results-count { color: var(--text-muted); font-weight: 600; font-size: 0.95rem; }
+.note { color: var(--text-muted); font-size: 0.88rem; font-style: italic; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+.card .badge {
+  display: inline-block; background: var(--bg-secondary); color: var(--text-muted);
+  border: 1px solid var(--border); border-radius: 999px;
+  padding: 4px 12px; font-size: 0.75rem; font-weight: 700; letter-spacing: .3px;
+  text-transform: uppercase; margin-bottom: 12px;
+}
+.card h3 { color: var(--text-primary); font-size: 1.15rem; margin-bottom: 10px; line-height: 1.3; }
+.card .ptext {
+  background: var(--bg-secondary); border: 1px solid var(--border);
+  border-left: 3px solid var(--accent); border-radius: 8px;
+  padding: 14px; margin-bottom: 16px; color: var(--text-primary);
+  font-size: 0.9rem; line-height: 1.55; white-space: pre-wrap;
+}
+.card .btn { width: 100%; }
+.load-wrap { text-align: center; margin: 32px 0 12px; }
+.empty { text-align: center; color: var(--text-muted); padding: 48px 16px; font-size: 1.05rem; }
+@media (max-width: 768px) {
+  .controls { grid-template-columns: 1fr; }
+  .grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="gold-bar-top"></div>
+
+<div class="container">
+  <div class="page-header">
+    <h1>The AI Image Prompt Vault</h1>
+    <p class="tagline">150+ copy-and-paste image prompts for product covers, Beacons graphics and branding &mdash; for Midjourney, DALL&middot;E and more</p>
+  </div>
+
+  <div class="card">
+    <div class="controls">
+      <div class="field">
+        <label for="search">Search prompts</label>
+        <input type="text" id="search" placeholder="Search by title or prompt text…" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="category">Category</label>
+        <select id="category"></select>
+      </div>
+      <div class="field">
+        <label style="opacity:0;">Clear</label>
+        <button class="btn" id="clearBtn" type="button">Clear filters</button>
+      </div>
+    </div>
+    <div class="meta-row">
+      <span class="results-count" id="resultsCount">Showing 0 prompts</span>
+      <span class="note">Works in Midjourney, DALL&middot;E, Leonardo &amp; Ideogram &mdash; drop the <code>--ar</code> hint for DALL&middot;E.</span>
+    </div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none;">No prompts match your filters. Try clearing them.</div>
+
+  <div class="load-wrap">
+    <button class="btn" id="loadMore" type="button">Load more prompts</button>
+  </div>
+</div>
+
+<div class="site-footer"><div style="margin-bottom:20px;"><p style="color:#C7BCDD;font-family:'Nunito',sans-serif;font-size:0.95rem;font-weight:600;margin-bottom:12px;">Join my free Skool communities</p><a href="https://www.skool.com/group2-8063/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Learn to Earn with AI &rarr;</a><a href="https://www.skool.com/group1-1795/about" target="_blank" rel="noopener" style="display:inline-block;margin:6px;padding:12px 24px;background:#FFFFFF;color:#1A0A2E;font-family:'Nunito',sans-serif;font-weight:800;font-size:0.95rem;text-decoration:none;border-radius:8px;">Digital Product CEO &rarr;</a></div>GetPaidToBeYouOnline</div>
+
+<div class="gold-bar-bottom"></div>
+
+<script>
+/* Universal copy-button helper. */
+function copyText(text, btn) {
+  function done() {
+    if (!btn) return;
+    var orig = btn.dataset.origText || btn.textContent;
+    btn.dataset.origText = orig;
+    btn.textContent = '✓ Copied';
+    btn.classList.add('copied');
+    setTimeout(function(){ btn.textContent = orig; btn.classList.remove('copied'); }, 2000);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
+}
+function fallbackCopy(text) {
+  var ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+document.addEventListener('click', function(e){
+  var btn = e.target.closest('[data-copy-target]');
+  if (!btn) return;
+  var el = document.getElementById(btn.dataset.copyTarget);
+  if (el) copyText(el.innerText || el.value, btn);
+});
+</script>
+
+<script>
+/* ===== The AI Image Prompt Vault — prompt data ===== */
+var PROMPTS = [
+  /* ---------- Digital Product Covers (ebook/guide mockups) ---------- */
+  { c:"Digital Product Covers", t:"Luxe eBook Cover — Soft Plum", p:"3D mockup of a premium eBook cover floating against a deep plum gradient background, elegant serif title in white, thin gold-free metallic-white accent line, soft studio lighting, subtle paper texture, feminine luxury branding, centered composition, high detail, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Minimalist Guide Cover — Cream & Lilac", p:"Flat-lay digital guide cover in cream and soft lilac, clean sans-serif title, single line-art botanical icon, generous negative space, matte finish, bright airy lighting, modern feminine aesthetic, top-down composition, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Workbook Cover — Velvet Purple", p:"Mockup of a spiral-bound workbook cover in velvet purple, embossed white title, soft directional light from upper left, dreamy depth of field, professional product photography style, business coach branding, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Course Booklet — Pastel Gradient", p:"Modern course booklet cover with a smooth pastel pink-to-lavender gradient, bold white headline, small geometric accent shapes, clean studio backdrop, soft shadows, contemporary online-creator look, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Strategy Guide — Dark Academia", p:"eBook cover in dark academia style, deep aubergine background, classic white serif typography, faint marble texture, candle-soft warm-neutral glow, sophisticated and editorial, centered title block, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Recipe eGuide — Neutral Earth", p:"Digital recipe guide cover in warm neutral earth tones, beige and clay, hand-drawn whisk icon, friendly rounded title font, soft natural window light, cozy lifestyle brand feel, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Planner Cover — Blush & White", p:"Daily planner cover mockup in blush and white, delicate floral border, refined white title text, satin-matte surface, even soft lighting, feminine productivity branding, top-down flat composition, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Manifesto Cover — Cosmic Purple", p:"Bold manifesto eBook cover with a cosmic purple nebula background, large confident white type, scattered tiny stars, glowing soft rim light, empowering spiritual-business aesthetic, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Toolkit Cover — Modern Mono", p:"Monochrome purple toolkit cover, layered translucent shapes, crisp white sans-serif title, subtle grid background, clean tech-forward feel, sharp studio lighting, centered layout, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Self-Help Cover — Watercolor Wash", p:"Self-help eBook cover with a soft purple and pink watercolor wash, elegant white script title, organic painterly edges, gentle diffused light, calming wellness brand mood, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Business Playbook — Editorial White", p:"Premium business playbook cover, clean white background, single bold purple title, thin underline accent, lots of whitespace, crisp magazine-editorial styling, bright even lighting, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Journal Cover — Marble & Lavender", p:"Mockup of a journal cover with white marble texture and lavender accents, refined serif title, soft gold-free silver foil-style line, gentle studio light, luxe stationery branding, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Masterclass eBook — Gradient Mesh", p:"eBook cover with a vibrant purple-to-magenta gradient mesh, modern white geometric title, soft glow highlights, futuristic creator-economy aesthetic, centered composition, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Checklist Cover — Soft Sage Accent", p:"Minimal checklist guide cover in off-white with soft sage and plum accents, clean checkmark icon, tidy sans-serif heading, airy bright lighting, calm organized brand feel, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Money Mindset Cover — Royal Purple", p:"Money mindset eBook cover, rich royal purple background, elegant white serif title, subtle abstract light streaks, premium confident mood, soft top lighting, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Templates Pack Cover — Layered Cards", p:"3D mockup of a templates pack cover shown as overlapping floating cards in purple and white, clean modern title, soft drop shadows, bright studio backdrop, organized creator-product look, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Wellness Guide — Misty Morning", p:"Wellness eGuide cover with a misty lavender morning-sky background, soft white script title, faint sun glow, serene minimalist composition, gentle diffused light, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Productivity Cover — Bold Brutalist", p:"Bold brutalist productivity guide cover, flat deep-purple background, oversized white block typography, single bright accent square, high contrast, sharp clean lighting, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Faith & Growth Cover — Gentle Glow", p:"Faith and personal growth eBook cover, soft purple background with a gentle warm-white light glow from above, elegant serif title, peaceful uplifting mood, centered layout, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Pricing Guide Cover — Tech Gradient", p:"Pricing guide eBook cover with a sleek dark-purple to indigo gradient, crisp white modern title, thin glowing line accents, professional SaaS-style aesthetic, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Branding Kit Cover — Duotone Pop", p:"Branding kit cover in purple-and-white duotone, playful overlapping shapes, bold confident title, clean flat illustration style, bright even lighting, modern creator brand, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Mindfulness Cover — Linen Texture", p:"Mindfulness eBook cover with a soft linen-texture background in muted lavender, hand-lettered white title, single pressed-flower motif, calm natural light, organic wellness brand, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Launch Guide Cover — Confetti Energy", p:"Energetic launch guide eBook cover, deep purple background with scattered white confetti shapes, bold celebratory white title, dynamic diagonal composition, bright glow, --ar 4:5" },
+  { c:"Digital Product Covers", t:"Beginner Guide Cover — Friendly Pastel", p:"Friendly beginner's guide cover in soft pastel purple, rounded approachable white title, simple smiling line-art icon, cheerful airy lighting, welcoming creator brand, --ar 4:5" },
+
+  /* ---------- Beacons / Link-in-Bio Graphics ---------- */
+  { c:"Beacons / Link-in-Bio", t:"Vertical Banner — Soft Purple Header", p:"Tall vertical link-in-bio header banner, soft purple gradient background, centered white serif name, thin decorative line accent, lots of clean space for links below, mobile-first composition, --ar 9:16" },
+  { c:"Beacons / Link-in-Bio", t:"Bio Background — Dreamy Clouds", p:"Vertical phone-screen background of dreamy lavender clouds with subtle white light, soft and airy, plenty of empty center space for link buttons, ethereal feminine mood, --ar 9:16" },
+  { c:"Beacons / Link-in-Bio", t:"Link Button Set — Rounded White", p:"Set of rounded link-in-bio buttons in white with soft purple shadows on a deep plum background, clean minimal icons, modern UI style, flat design, evenly spaced, --ar 9:16" },
+  { c:"Beacons / Link-in-Bio", t:"Profile Header — Abstract Waves", p:"Link-in-bio profile header with flowing abstract purple-and-white waves, smooth gradients, soft glow, room for a centered circular avatar, contemporary creator aesthetic, --ar 16:9" },
+  { c:"Beacons / Link-in-Bio", t:"Bio Background — Starry Night Purple", p:"Vertical link-in-bio background of a deep purple starry night with tiny twinkling white stars, calm cosmic vibe, generous open space for buttons, dreamy mood, --ar 9:16" },
+  { c:"Beacons / Link-in-Bio", t:"Featured Tile — New Offer", p:"Square link-in-bio featured tile announcing a new offer, soft purple background, bold white headline, small sparkle accents, clean modern layout, bright glow, --ar 1:1" },
+  { c:"Beacons / Link-in-Bio", t:"Bio Banner — Minimal Line Art", p:"Minimal link-in-bio banner, off-white background with delicate purple line-art botanicals in the corners, elegant centered name text, calm refined branding, --ar 16:9" },
+  { c:"Beacons / Link-in-Bio", t:"Avatar Frame — Glowing Ring", p:"Circular avatar frame graphic, soft glowing white-to-lavender ring on a transparent-style purple background, modern profile picture border, gentle radiance, --ar 1:1" },
+  { c:"Beacons / Link-in-Bio", t:"Bio Background — Soft Gradient Mesh", p:"Vertical link-in-bio background with a smooth purple, lilac and white gradient mesh, soft blurred color blobs, calm modern feel, ample space for stacked link buttons, --ar 9:16" },
+  { c:"Beacons / Link-in-Bio", t:"Promo Tile — Free Download", p:"Square promotional tile for a free download, deep purple background, white headline and small gift-box icon, clean rounded button shape, friendly inviting mood, --ar 1:1" },
+  { c:"Beacons / Link-in-Bio", t:"Bio Header — Editorial Serif", p:"Wide link-in-bio header in editorial style, clean white background, large purple serif name, thin underline, minimal and sophisticated, generous whitespace, --ar 16:9" },
+  { c:"Beacons / Link-in-Bio", t:"Background — Velvet Texture", p:"Vertical link-in-bio background of soft velvet purple fabric texture with gentle highlights, luxe tactile feel, calm even lighting, open center for buttons, --ar 9:16" },
+  { c:"Beacons / Link-in-Bio", t:"Link Tile — Shop My Products", p:"Square 'shop my products' link tile, lilac gradient background, bold white text, tiny shopping-bag line icon, clean modern e-commerce vibe, soft shadow, --ar 1:1" },
+  { c:"Beacons / Link-in-Bio", t:"Bio Background — Pastel Sunrise", p:"Vertical link-in-bio background of a soft pastel sunrise in lavender, peach and cream, gentle gradient, dreamy uplifting mood, open space for link buttons, --ar 9:16" },
+  { c:"Beacons / Link-in-Bio", t:"Header Banner — Geometric Accent", p:"Link-in-bio header banner with a deep purple background and crisp white geometric accent lines in one corner, modern minimal name layout, sharp clean styling, --ar 16:9" },
+  { c:"Beacons / Link-in-Bio", t:"Featured Card — Book a Call", p:"Square 'book a call' featured card, soft purple gradient, white headline, small calendar line icon, clean professional coaching aesthetic, gentle glow, --ar 1:1" },
+  { c:"Beacons / Link-in-Bio", t:"Background — Soft Bokeh Lights", p:"Vertical link-in-bio background of soft purple and white bokeh lights, dreamy blurred glow, calm and elegant, plenty of dark space for readable buttons, --ar 9:16" },
+  { c:"Beacons / Link-in-Bio", t:"Bio Header — Hand-Lettered Name", p:"Link-in-bio header with a clean lavender background and elegant white hand-lettered name, single small heart doodle, warm friendly personal-brand feel, --ar 16:9" },
+  { c:"Beacons / Link-in-Bio", t:"Link Tile — Join My Community", p:"Square 'join my community' link tile, plum background, bold white text, small people-group line icon, welcoming modern look, soft rounded corners, --ar 1:1" },
+  { c:"Beacons / Link-in-Bio", t:"Background — Marble & Lilac Veins", p:"Vertical link-in-bio background of soft white marble with delicate lilac veins, luxe minimal texture, bright clean lighting, open center space for buttons, --ar 9:16" },
+  { c:"Beacons / Link-in-Bio", t:"Promo Banner — Limited Offer", p:"Wide link-in-bio promo banner for a limited-time offer, deep purple to magenta gradient, bold white headline, subtle sparkle accents, energetic urgent mood, --ar 16:9" },
+  { c:"Beacons / Link-in-Bio", t:"Background — Soft Floral Pattern", p:"Vertical link-in-bio background with a subtle white floral line pattern on muted purple, delicate and feminine, calm even tone, room for stacked links, --ar 9:16" },
+
+  /* ---------- Social Media Posts & Carousels ---------- */
+  { c:"Social Media Posts", t:"Carousel Cover — Bold Tip", p:"Instagram carousel cover slide, deep purple background, oversized white headline 'Save This Tip', small swipe arrow, clean modern layout, bold readable typography, --ar 4:5" },
+  { c:"Social Media Posts", t:"Quote Post — Soft Gradient", p:"Square Instagram quote post, soft lavender-to-white gradient background, elegant centered white serif quote, tiny minimal accent line, calm inspirational mood, --ar 1:1" },
+  { c:"Social Media Posts", t:"Carousel Slide — Step Number", p:"Instagram carousel content slide with a large white step number on a purple background, short bold heading and small body text area, clean educational layout, --ar 4:5" },
+  { c:"Social Media Posts", t:"Story Background — Question Sticker", p:"Vertical Instagram story background, soft purple gradient with a clean empty space framed for a question sticker, minimal white accents, friendly engaging mood, --ar 9:16" },
+  { c:"Social Media Posts", t:"Promo Post — New Product Drop", p:"Square social post announcing a new product drop, vibrant purple background, bold white headline, small product mockup placeholder, energetic celebratory style, --ar 1:1" },
+  { c:"Social Media Posts", t:"Carousel Cover — Myth vs Fact", p:"Carousel cover slide split into two halves, deep purple and soft lilac, white 'Myth vs Fact' headline, clean contrasting layout, modern educational design, --ar 4:5" },
+  { c:"Social Media Posts", t:"Reel Cover — Behind the Scenes", p:"Vertical reel cover graphic, soft purple gradient with a play-button motif, bold white 'Behind the Scenes' text, modern creator aesthetic, gentle glow, --ar 9:16" },
+  { c:"Social Media Posts", t:"Quote Post — Affirmation Style", p:"Square affirmation post, dreamy purple watercolor background, elegant white script affirmation, small sparkle accents, soft uplifting feminine mood, --ar 1:1" },
+  { c:"Social Media Posts", t:"Carousel Slide — Checklist Item", p:"Carousel checklist slide on a white background, purple checkmark icons, clean dark-purple list text, tidy modern layout, bright airy feel, organized educational style, --ar 4:5" },
+  { c:"Social Media Posts", t:"Announcement Post — Going Live", p:"Square 'Going Live' announcement post, bold purple background, large white headline, small clock or calendar icon, energetic anticipatory mood, clean layout, --ar 1:1" },
+  { c:"Social Media Posts", t:"Story Background — Poll Sticker", p:"Vertical story background, soft lavender gradient with clean empty space for a poll sticker, minimal white decorative dots, playful friendly tone, --ar 9:16" },
+  { c:"Social Media Posts", t:"Carousel Cover — 5 Mistakes", p:"Carousel cover slide, deep plum background, oversized white '5 Mistakes' headline with a small warning icon, bold attention-grabbing layout, modern educational design, --ar 4:5" },
+  { c:"Social Media Posts", t:"Testimonial Post — Soft Card", p:"Square testimonial social post, soft purple background with a white rounded card, italic dark-purple quote text, small five-star icons, trustworthy elegant mood, --ar 1:1" },
+  { c:"Social Media Posts", t:"Reel Cover — Quick Tutorial", p:"Vertical reel cover, clean lavender background, bold white 'Quick Tutorial' text, small numbered badge, modern minimal creator style, bright lighting, --ar 9:16" },
+  { c:"Social Media Posts", t:"Carousel Slide — Big Stat", p:"Carousel content slide featuring a large white statistic number on a purple gradient, short supporting caption, clean impactful data-viz style, --ar 4:5" },
+  { c:"Social Media Posts", t:"Quote Post — Minimal Mono", p:"Square minimalist quote post, flat deep-purple background, clean white sans-serif quote centered, single thin underline, modern editorial feel, --ar 1:1" },
+  { c:"Social Media Posts", t:"Promo Post — Flash Sale", p:"Square flash-sale social post, bold purple-to-magenta gradient, big white 'Flash Sale' headline, small lightning icon, urgent energetic mood, --ar 1:1" },
+  { c:"Social Media Posts", t:"Carousel Cover — Free Guide", p:"Carousel cover slide promoting a free guide, soft purple background, white headline and small download icon, clean inviting layout, friendly lead-gen style, --ar 4:5" },
+  { c:"Social Media Posts", t:"Story Background — Link Swipe Up", p:"Vertical story background, deep purple gradient with an upward arrow motif and clean space for a swipe-up sticker, bold white prompt text, dynamic mood, --ar 9:16" },
+  { c:"Social Media Posts", t:"Quote Post — Sunrise Gradient", p:"Square inspirational quote post, soft sunrise gradient of lavender, peach and cream, elegant white serif quote, warm hopeful feminine mood, --ar 1:1" },
+  { c:"Social Media Posts", t:"Carousel Slide — Tip with Icon", p:"Carousel tip slide, white background with a purple circular icon at top, short bold dark-purple heading and body text, clean modern educational layout, --ar 4:5" },
+  { c:"Social Media Posts", t:"Welcome Post — Meet Me", p:"Square 'Meet Me' intro post, soft purple background with a circular photo placeholder, friendly white headline, small heart accents, warm personal-brand mood, --ar 1:1" },
+  { c:"Social Media Posts", t:"Reel Cover — Day in the Life", p:"Vertical reel cover, dreamy purple gradient, bold white 'Day in the Life' text, small clock icon, aesthetic lifestyle-creator vibe, gentle glow, --ar 9:16" },
+
+  /* ---------- Brand Backgrounds & Textures ---------- */
+  { c:"Brand Backgrounds & Textures", t:"Seamless Purple Gradient Mesh", p:"Seamless soft gradient mesh background in shades of purple, lilac and white, smooth blurred color transitions, calm modern brand backdrop, no text, high resolution, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Velvet Fabric Texture — Plum", p:"Close-up velvet fabric texture in deep plum, soft folds and gentle highlights, luxe tactile surface, even diffused lighting, premium brand background, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"White Marble with Lilac Veins", p:"High-resolution white marble texture with delicate lilac and purple veining, bright clean surface, elegant luxe background, soft even lighting, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Soft Bokeh Lights — Lavender", p:"Dreamy bokeh light background in lavender and white, soft blurred glowing orbs, gentle out-of-focus shimmer, calm elegant brand backdrop, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Abstract Liquid Swirl — Purple", p:"Abstract liquid marble swirl of purple, magenta and white paint, flowing organic patterns, glossy finish, vibrant modern brand background, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Subtle Linen Texture — Muted Mauve", p:"Subtle woven linen texture in muted mauve, soft natural fibers, calm minimal surface, gentle daylight, organic wellness brand background, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Starry Cosmic Sky — Deep Purple", p:"Deep purple cosmic sky with scattered tiny white stars and a faint nebula glow, dreamy spiritual brand backdrop, calm dark mood, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Watercolor Wash — Lilac & Cream", p:"Soft watercolor wash background in lilac, lavender and cream, painterly organic edges, gentle blended tones, airy feminine brand backdrop, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Geometric Pattern — White on Purple", p:"Clean geometric line pattern in white on a deep purple background, repeating minimal shapes, modern structured brand backdrop, sharp crisp design, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Frosted Glass Gradient — Purple", p:"Frosted glass effect background with a soft purple-to-white gradient behind it, blurred translucent layers, modern glassmorphism aesthetic, calm and clean, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Soft Floral Line Pattern", p:"Delicate white floral line-art pattern repeating on a muted lavender background, minimal feminine motif, calm even tone, elegant brand backdrop, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Silk Drape Texture — Lavender", p:"Flowing lavender silk drape texture with soft shimmering folds, smooth elegant highlights, luxe feminine background, gentle studio light, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Gradient Glow Orbs — Purple Pink", p:"Soft glowing gradient orbs in purple and pink floating on a dark background, dreamy modern blur, contemporary tech brand backdrop, gentle radiance, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Recycled Paper Texture — Cream", p:"Warm cream recycled paper texture with subtle fibers and a soft purple tint in the shadows, natural organic surface, calm daylight, eco brand background, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Abstract Brush Strokes — Purple White", p:"Abstract painterly brush strokes in purple and white on a neutral background, energetic artistic texture, modern creative brand backdrop, soft lighting, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Misty Gradient Sky — Dawn Lavender", p:"Soft misty gradient sky background in dawn lavender and pale cream, gentle blended haze, calm dreamy mood, serene brand backdrop, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Subtle Grid Lines — Indigo Purple", p:"Minimal subtle grid line pattern in faint white on a deep indigo-purple background, clean tech-forward structure, modern SaaS brand backdrop, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Pressed Flowers — Lavender Sprigs", p:"Flat-lay of pressed lavender sprigs on a soft cream background with gentle shadows, delicate botanical texture, calm natural brand backdrop, daylight, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Glossy Gradient — Plum to Magenta", p:"Smooth glossy gradient background transitioning from deep plum to bright magenta, sleek modern finish, vibrant energetic brand backdrop, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Soft Cloud Texture — Purple Sky", p:"Soft fluffy cloud texture in pale purple and white, dreamy gradient sky, gentle even light, ethereal calming brand background, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Confetti Sparkle — White on Plum", p:"Scattered white confetti and sparkle shapes on a deep plum background, festive celebratory texture, dynamic energetic brand backdrop, gentle glow, no text, --ar 16:9" },
+  { c:"Brand Backgrounds & Textures", t:"Terrazzo Pattern — Lilac Neutral", p:"Modern terrazzo pattern in lilac, cream and soft purple speckles on a light base, playful clean texture, contemporary brand backdrop, bright lighting, no text, --ar 16:9" },
+
+  /* ---------- Mockups (devices/flat-lays) ---------- */
+  { c:"Mockups", t:"Laptop Mockup — Purple Desk", p:"Open laptop on a clean white desk with soft purple accents, blank screen ready for a design, fresh flowers and a coffee cup nearby, bright airy lighting, top-angle product mockup, --ar 3:2" },
+  { c:"Mockups", t:"Phone Mockup — Floating Screen", p:"Modern smartphone floating against a soft purple gradient background, blank screen for an app or link-in-bio mockup, soft drop shadow, sleek studio lighting, --ar 4:5" },
+  { c:"Mockups", t:"Flat-Lay — Feminine Workspace", p:"Flat-lay of a feminine workspace on a cream surface, open notebook with blank cover, lavender sprigs, white pen, phone with empty screen, soft daylight, top-down mockup, --ar 1:1" },
+  { c:"Mockups", t:"Tablet Mockup — Cozy Reading", p:"Tablet propped on a soft blanket in muted purple tones, blank screen for an eBook mockup, warm cozy lighting, lifestyle product photography, --ar 3:2" },
+  { c:"Mockups", t:"Stacked Books Mockup — Plum", p:"Stack of three hardcover books with blank purple-and-white covers on a clean surface, soft shadows, bright studio light, ready for title placement, --ar 4:5" },
+  { c:"Mockups", t:"Desktop Scene — Coffee & Notes", p:"Desktop computer with a blank screen on a tidy desk, lavender coffee mug, notepad, soft purple desk mat, bright clean lighting, top-angle workspace mockup, --ar 3:2" },
+  { c:"Mockups", t:"Phone in Hand Mockup", p:"Manicured hand holding a smartphone with a blank screen against a soft lilac background, modern lifestyle mockup, gentle shadow, bright even light, --ar 4:5" },
+  { c:"Mockups", t:"Flat-Lay — Planner & Florals", p:"Top-down flat-lay of a blank-cover planner surrounded by soft purple florals, a white pen and a candle on a cream backdrop, calm daylight, feminine mockup, --ar 1:1" },
+  { c:"Mockups", t:"Magazine Mockup — Open Spread", p:"Open magazine with blank pages on a clean white surface with subtle purple props, soft shadows, editorial flat-lay mockup, bright studio lighting, --ar 3:2" },
+  { c:"Mockups", t:"Multi-Device Mockup — Brand Set", p:"Clean multi-device mockup showing a laptop, tablet and phone with blank screens arranged on a soft purple gradient surface, cohesive brand presentation, even lighting, --ar 16:9" },
+  { c:"Mockups", t:"Tote Bag Mockup — Lilac Canvas", p:"Canvas tote bag in soft lilac hanging against a neutral wall, blank front area for a logo, gentle natural light, lifestyle product mockup, --ar 4:5" },
+  { c:"Mockups", t:"Notebook Mockup — Desk Corner", p:"Spiral notebook with a blank purple cover on a clean desk corner with a sprig of greenery and a white mug, soft daylight, top-angle mockup, --ar 1:1" },
+  { c:"Mockups", t:"Phone Mockup — Story Frame", p:"Vertical smartphone mockup with a blank screen framed for an Instagram story, soft purple background, modern minimal styling, gentle shadow, --ar 9:16" },
+  { c:"Mockups", t:"Flat-Lay — Self-Care Bundle", p:"Top-down flat-lay of a self-care bundle on a cream surface with a blank-cover journal, candle, eye mask and lavender, soft cozy daylight, feminine mockup, --ar 1:1" },
+  { c:"Mockups", t:"Business Card Mockup — Floating", p:"Two business cards floating against a soft purple gradient with blank fronts and backs, sleek drop shadows, clean modern stationery mockup, studio lighting, --ar 3:2" },
+  { c:"Mockups", t:"Laptop on Bed — Cozy Creator", p:"Laptop with a blank screen resting on a soft bed with lavender pillows and a coffee cup, warm cozy morning light, lifestyle creator mockup, --ar 3:2" },
+  { c:"Mockups", t:"Framed Print Mockup — Wall", p:"Minimal framed print mockup on a soft mauve wall with a small plant beside it, blank frame interior, gentle daylight, clean interior styling, --ar 4:5" },
+  { c:"Mockups", t:"Flat-Lay — Tech & Florals", p:"Top-down flat-lay of a phone and earbuds with blank screen on a marble surface, lavender florals and a white notebook, bright airy light, modern mockup, --ar 1:1" },
+  { c:"Mockups", t:"iPad Mockup — Stylus Drawing", p:"Tablet with a stylus on a clean desk, blank screen ready for a design portfolio, soft purple accents, bright studio lighting, top-angle mockup, --ar 3:2" },
+  { c:"Mockups", t:"Mug Mockup — Lavender Ceramic", p:"Lavender ceramic mug on a clean surface against a soft purple background, blank front for a quote or logo, gentle shadow, cozy lifestyle mockup, --ar 1:1" },
+  { c:"Mockups", t:"Phone & Coffee Flat-Lay", p:"Flat-lay of a smartphone with a blank screen beside a latte and a small notebook on a cream backdrop with purple accents, bright daylight, top-down mockup, --ar 1:1" },
+
+  /* ---------- Logos & Icons ---------- */
+  { c:"Logos & Icons", t:"Monogram Logo — Elegant Serif", p:"Elegant monogram logo with intertwined initials in white on a deep purple background, refined serif lettering, thin decorative circle, luxe minimal branding, vector style, --ar 1:1" },
+  { c:"Logos & Icons", t:"Wordmark Logo — Modern Sans", p:"Clean modern wordmark logo in white sans-serif on a soft purple background, balanced spacing, single small accent dot, contemporary creator branding, vector flat design, --ar 16:9" },
+  { c:"Logos & Icons", t:"Floral Emblem Logo — Lavender", p:"Delicate floral emblem logo featuring a lavender sprig in fine white line-art inside a thin circular badge, soft purple background, feminine boutique branding, vector style, --ar 1:1" },
+  { c:"Logos & Icons", t:"Abstract Mark — Geometric Bloom", p:"Abstract geometric logo mark resembling a blooming shape, white and lilac on a deep purple background, clean modern symmetry, minimal vector branding, --ar 1:1" },
+  { c:"Logos & Icons", t:"Line Icon Set — Business Tools", p:"Minimal line-icon set in white on a purple background, including a lightbulb, chart, envelope and heart, consistent thin strokes, clean flat vector style, --ar 16:9" },
+  { c:"Logos & Icons", t:"Script Signature Logo", p:"Elegant white script signature logo on a soft lavender background, flowing handwritten lettering, refined personal-brand feel, vector style, --ar 16:9" },
+  { c:"Logos & Icons", t:"Badge Logo — Premium Circle", p:"Circular premium badge logo in white outline on a deep purple background, central initial, small stars and a curved tagline ribbon, classic vector branding, --ar 1:1" },
+  { c:"Logos & Icons", t:"Leaf Mark — Wellness Brand", p:"Simple wellness logo mark of a single white leaf forming a gentle curve on a soft purple background, calm organic minimal vector design, --ar 1:1" },
+  { c:"Logos & Icons", t:"Sparkle Icon — AI Creator", p:"Minimal four-point sparkle icon in white on a purple gradient background, clean modern AI-creator symbol, soft glow, flat vector style, --ar 1:1" },
+  { c:"Logos & Icons", t:"App Icon — Rounded Gradient", p:"Modern rounded-square app icon with a purple-to-magenta gradient and a simple white symbol centered, soft inner glow, sleek mobile-app style, --ar 1:1" },
+  { c:"Logos & Icons", t:"Crescent Moon Logo — Mystic", p:"Mystic logo with a thin white crescent moon and tiny stars on a deep purple background, delicate spiritual branding, minimal vector design, --ar 1:1" },
+  { c:"Logos & Icons", t:"Line Icon Set — Social Media", p:"Consistent white line-icon set for social media on a purple background, featuring heart, comment, share and bookmark symbols, thin strokes, flat vector, --ar 16:9" },
+  { c:"Logos & Icons", t:"Initial Logo — Geometric Block", p:"Bold geometric initial logo in white inside a rounded purple block, modern confident lettering, clean minimal vector branding, soft shadow, --ar 1:1" },
+  { c:"Logos & Icons", t:"Butterfly Mark — Transformation", p:"Elegant minimal butterfly logo mark in fine white line-art on a soft purple background, symbol of transformation, refined feminine vector branding, --ar 1:1" },
+  { c:"Logos & Icons", t:"Sun Ray Emblem — Empowerment", p:"Logo emblem of a stylized white sun with gentle rays on a deep purple background, uplifting empowerment symbol, clean circular vector design, --ar 1:1" },
+  { c:"Logos & Icons", t:"Line Icon Set — Education", p:"White line-icon set for an education brand on a purple background, including a book, graduation cap, pencil and lightbulb, uniform thin strokes, flat vector, --ar 16:9" },
+  { c:"Logos & Icons", t:"Diamond Mark — Luxe Minimal", p:"Minimal luxe logo mark of a single thin white diamond outline on a deep purple background, elegant premium symbol, clean vector style, --ar 1:1" },
+  { c:"Logos & Icons", t:"Heart & Hands Icon — Community", p:"Simple white line icon of two hands cupping a heart on a soft purple background, warm community symbol, clean minimal vector design, --ar 1:1" },
+  { c:"Logos & Icons", t:"Stacked Wordmark Logo", p:"Stacked two-line wordmark logo in white with a thin divider line between, on a lavender background, balanced modern typography, clean vector branding, --ar 1:1" },
+  { c:"Logos & Icons", t:"Lotus Logo — Soft Glow", p:"Elegant lotus flower logo in white line-art with a subtle glow on a deep purple background, serene wellness branding, symmetrical minimal vector design, --ar 1:1" },
+  { c:"Logos & Icons", t:"Arrow Growth Icon — Coaching", p:"Minimal white upward-arrow growth icon integrated with a small leaf on a purple background, coaching and growth symbol, clean flat vector style, --ar 1:1" },
+
+  /* ---------- Lead Magnet / Freebie Covers ---------- */
+  { c:"Lead Magnet / Freebie Covers", t:"Free Checklist Cover — Bright", p:"Lead magnet cover for a free checklist, clean white background with purple accents, bold 'Free Checklist' headline, small checkmark icons, friendly inviting layout, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Guide Cover — Soft Purple", p:"Freebie guide cover, soft purple gradient background, white serif title with a 'FREE' badge, small download arrow icon, clean lead-gen styling, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Cheat Sheet Cover — Bold Layout", p:"Lead magnet cheat sheet cover, deep purple background, oversized white headline, small list-style accent shapes, bold attention-grabbing freebie design, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Template Cover — Layered", p:"Freebie template pack cover shown as overlapping document cards in purple and white, bold 'Free Templates' title, soft shadows, clean modern lead magnet look, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Workbook Freebie — Welcoming", p:"Free workbook cover, soft lavender background with a rounded friendly title, small pencil icon and 'FREE' badge, warm welcoming lead-gen aesthetic, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Resource Library Cover", p:"Lead magnet cover for a free resource library, clean white background, purple folder icons, bold dark-purple headline, organized inviting layout, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Mini-Course Cover", p:"Freebie mini-course cover, purple gradient background, white headline with a small play-button icon, modern educational lead-gen styling, gentle glow, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Quick Start Guide Cover", p:"Free quick-start guide cover, soft purple background, bold white 'Quick Start' title with a numbered badge, clean energetic lead magnet design, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free eBook Cover — Elegant", p:"Lead magnet eBook cover, deep aubergine background, elegant white serif title and a subtle 'Free Download' ribbon, refined sophisticated freebie look, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Swipe File Cover — Modern", p:"Freebie swipe file cover, white background with purple accent blocks, bold modern title, small copy icon, clean professional lead magnet styling, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Planner Cover — Blush", p:"Lead magnet planner cover in blush and white with soft purple accents, delicate title, small calendar icon and 'FREE' tag, feminine inviting design, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Audit Worksheet Cover", p:"Free audit worksheet cover, clean light background, purple checklist motif, bold dark-purple headline, organized professional lead-gen aesthetic, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Prompts Pack Cover", p:"Freebie prompts pack cover, deep purple background with scattered white sparkle accents, bold 'Free Prompts' title, modern AI-creator lead magnet look, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Toolkit Freebie — Layered Cards", p:"Free toolkit cover shown as floating layered cards in lilac and white, bold title with a 'FREE' badge, soft drop shadows, organized modern lead magnet, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Calendar Cover — Soft", p:"Lead magnet content calendar cover, soft purple gradient, white headline with a small grid icon, clean friendly freebie styling, gentle lighting, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Starter Kit Cover — Bold", p:"Freebie starter kit cover, bold deep-purple background, oversized white 'Starter Kit' title, small toolbox icon, energetic inviting lead magnet design, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Tracker Cover — Minimal", p:"Lead magnet habit tracker cover, clean white background with subtle purple grid, minimal title and 'FREE' tag, calm organized freebie aesthetic, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Scripts Cover — Friendly", p:"Freebie scripts pack cover, soft lavender background, rounded friendly title with a small chat-bubble icon, warm approachable lead-gen design, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Roadmap Cover — Gradient", p:"Lead magnet roadmap cover, purple-to-magenta gradient background, bold white title with a dotted path motif, modern motivational freebie look, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Bundle Cover — Confetti", p:"Freebie bundle cover, deep plum background with white confetti accents, bold celebratory 'Free Bundle' title, energetic inviting lead magnet design, --ar 4:5" },
+  { c:"Lead Magnet / Freebie Covers", t:"Free Guide — Watercolor Soft", p:"Lead magnet guide cover with a soft purple watercolor wash, elegant white script title and a small 'FREE' badge, dreamy calming freebie aesthetic, --ar 4:5" },
+
+  /* ---------- Quote & Affirmation Graphics ---------- */
+  { c:"Quote & Affirmation Graphics", t:"Affirmation Card — I Am Enough", p:"Square affirmation graphic with a soft purple watercolor background, elegant white script reading 'I Am Enough', tiny sparkle accents, calm uplifting feminine mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Quote Tile — Minimal Mono", p:"Minimalist quote graphic, flat deep-purple background, clean centered white sans-serif quote with a single thin underline, modern editorial calm mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Affirmation — Abundance Flows", p:"Vertical affirmation graphic, dreamy lavender gradient background, elegant white serif text reading 'Abundance Flows To Me', soft glow, serene mood, --ar 4:5" },
+  { c:"Quote & Affirmation Graphics", t:"Quote Card — Marble Luxe", p:"Square quote graphic on a white marble background with lilac veins, refined dark-purple serif quote centered, thin accent line, luxe elegant mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Affirmation — Cosmic Stars", p:"Affirmation graphic with a deep purple starry-night background, glowing white serif text reading 'I Trust My Journey', tiny twinkling stars, dreamy spiritual mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Quote Tile — Bold Statement", p:"Square bold quote graphic, vibrant purple background, oversized confident white type, single accent shape, empowering high-energy mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Affirmation — Soft Floral", p:"Affirmation graphic with delicate white floral line-art framing a soft lavender background, gentle white script text, calm feminine wellness mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Quote Card — Sunrise Gradient", p:"Square inspirational quote graphic with a soft sunrise gradient of lavender, peach and cream, elegant white serif quote centered, warm hopeful mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Affirmation — I Am Worthy", p:"Vertical affirmation graphic, velvet purple background, elegant white script reading 'I Am Worthy of Success', soft glow, confident calming mood, --ar 4:5" },
+  { c:"Quote & Affirmation Graphics", t:"Quote Tile — Velvet Texture", p:"Square quote graphic on a velvet plum fabric texture, refined white serif quote with subtle shadow, luxe tactile elegant mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Affirmation — Bokeh Glow", p:"Affirmation graphic on a dreamy lavender bokeh-light background, soft white serif text reading 'I Radiate Confidence', gentle blurred glow, calm mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Quote Card — Linen Natural", p:"Square quote graphic on a soft muted-mauve linen texture, hand-lettered white quote, single pressed-flower motif, organic calm wellness mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Affirmation — Daily Gratitude", p:"Affirmation graphic, soft purple gradient background, elegant white script reading 'I Am Grateful Today', tiny sparkle, peaceful uplifting mood, --ar 4:5" },
+  { c:"Quote & Affirmation Graphics", t:"Quote Tile — Geometric Accent", p:"Square quote graphic, deep purple background with crisp white geometric accent lines in one corner, modern white sans-serif quote, clean confident mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Affirmation — Cloud Dream", p:"Affirmation graphic on a soft pale-purple cloud background, dreamy white serif text reading 'I Am Calm and Centered', ethereal serene mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Quote Card — Confetti Energy", p:"Square celebratory quote graphic, deep plum background with white confetti accents, bold white headline, dynamic energetic uplifting mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Affirmation — Self-Love Glow", p:"Affirmation graphic, soft purple watercolor background, elegant white script reading 'I Love Who I Am Becoming', gentle glow, tender feminine mood, --ar 4:5" },
+  { c:"Quote & Affirmation Graphics", t:"Quote Tile — Editorial Serif", p:"Square quote graphic, clean white background, large purple serif quote with a thin underline, generous whitespace, sophisticated editorial mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Affirmation — Abundant Energy", p:"Affirmation graphic with a glossy purple-to-magenta gradient, bold white text reading 'My Energy Attracts Abundance', sleek modern empowering mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Quote Card — Misty Dawn", p:"Square quote graphic on a misty dawn-lavender gradient sky, soft white serif quote centered, gentle haze, calm hopeful serene mood, --ar 1:1" },
+  { c:"Quote & Affirmation Graphics", t:"Affirmation — I Choose Joy", p:"Vertical affirmation graphic, soft lilac background with delicate sparkle accents, elegant white script reading 'I Choose Joy Today', bright uplifting mood, --ar 4:5" }
+];
+
+/* ===== App logic ===== */
+(function(){
+  var PAGE_SIZE = 24;
+  var shown = PAGE_SIZE;
+  var searchEl = document.getElementById('search');
+  var catEl = document.getElementById('category');
+  var clearEl = document.getElementById('clearBtn');
+  var gridEl = document.getElementById('grid');
+  var countEl = document.getElementById('resultsCount');
+  var emptyEl = document.getElementById('empty');
+  var loadEl = document.getElementById('loadMore');
+
+  // Build category dropdown
+  var cats = [];
+  PROMPTS.forEach(function(p){ if (cats.indexOf(p.c) === -1) cats.push(p.c); });
+  var opts = '<option value="">All categories (' + PROMPTS.length + ')</option>';
+  cats.forEach(function(c){
+    var n = PROMPTS.filter(function(p){ return p.c === c; }).length;
+    opts += '<option value="' + c.replace(/"/g,'&quot;') + '">' + c + ' (' + n + ')</option>';
+  });
+  catEl.innerHTML = opts;
+
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function getFiltered(){
+    var q = searchEl.value.trim().toLowerCase();
+    var cat = catEl.value;
+    return PROMPTS.filter(function(p){
+      if (cat && p.c !== cat) return false;
+      if (q && (p.t.toLowerCase().indexOf(q) === -1 && p.p.toLowerCase().indexOf(q) === -1)) return false;
+      return true;
+    });
+  }
+
+  function render(){
+    var list = getFiltered();
+    var slice = list.slice(0, shown);
+    if (list.length === 0) {
+      gridEl.innerHTML = '';
+      emptyEl.style.display = 'block';
+    } else {
+      emptyEl.style.display = 'none';
+      var html = '';
+      slice.forEach(function(p, i){
+        var id = 'pv-' + i;
+        html += '<div class="card">' +
+          '<span class="badge">' + esc(p.c) + '</span>' +
+          '<h3>' + esc(p.t) + '</h3>' +
+          '<div class="ptext" id="' + id + '">' + esc(p.p) + '</div>' +
+          '<button class="btn" data-copy-target="' + id + '">Copy prompt</button>' +
+          '</div>';
+      });
+      gridEl.innerHTML = html;
+    }
+    var showing = Math.min(shown, list.length);
+    countEl.textContent = 'Showing ' + showing + ' of ' + list.length + ' prompt' + (list.length === 1 ? '' : 's');
+    loadEl.style.display = (shown < list.length) ? 'inline-block' : 'none';
+  }
+
+  searchEl.addEventListener('input', function(){ shown = PAGE_SIZE; render(); });
+  catEl.addEventListener('change', function(){ shown = PAGE_SIZE; render(); });
+  clearEl.addEventListener('click', function(){ searchEl.value = ''; catEl.value = ''; shown = PAGE_SIZE; render(); searchEl.focus(); });
+  loadEl.addEventListener('click', function(){ shown += PAGE_SIZE; render(); });
+
+  render();
+})();
+</script>
+</body>
+</html>
